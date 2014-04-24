@@ -1,0 +1,172 @@
+%%%
+%%% Marcelo Barros de Almeida
+%%% Sertaozinho - 16/10/98
+%%%
+
+%%% Obs:
+%%% O arquivo padrao de estilo book.cls/book.sty foram levemente 
+%%% modificados para aceitar nomes em portugues e foram gravados
+%%% com os nomes boopt.cls/bookpt.sty
+%%%
+%%% Arquivos necessarios, alem do GTeX:
+%%% bookpt.cls 
+%%% bookpt.sty
+
+\documentclass[12pt,a4paper,oneside]{book}
+
+%%%
+%%% Pacotes utilizados
+%%%
+\usepackage{epsfig}
+\usepackage{cpdeetes}
+\renewcommand{\baselinestretch}{1.3}
+%\listfiles
+%problemas no Post Script
+\setlength{\topmargin}{-0.5in}
+
+\hyphenation{con-trol-le con-he-ci-men-to im-por-tan-cia com-pu-ta-do-ri-za-da 
+ge-ne-ra-li-za-cao di-fe-ren-te pro-ba-bi-li-da-de ge-ral-men-te a-pre-sen-tar 
+ma-te-ma-ti-ca-men-te me-ca-nis-mos e-ner-gia in-ter-mo-le-cu-lar o-ri-gi-nal 
+re-gu-la-ri-za-cao pro-ble-ma EUA pro-per-ty Addi-son a-nne-ling in-te-ra-cao }
+
+\begin{document}
+\renewcommand{\thepage}{}
+
+%\setlength{\oddsidemargin}{1cm}
+%\setlength{\evensidemargin}{1cm}
+%\setlength{\topmargin}{2.5cm}
+%\setlength{\textwidth}{16cm}
+%\setlength{\textheight}{25.2cm}
+
+%%%
+%%% Folha de rosto
+%%%
+\input{capa}
+
+%%%
+%%% Dedicatorias, agradecimentos
+%%%
+\input{agradec}
+
+%%%
+%%% Sumario
+%%%
+\tableofcontents
+
+%%%
+%%% Lista de figuras
+%%%
+\listoffigures
+
+%%%
+%%% Lista de tabelas
+%%%
+\listoftables
+
+%%%
+%%% Lista de abreviacoes
+%%%
+\input{abrev}
+
+%%%
+%%% Resumo em portugues
+%%%
+\input{resumopo}
+
+%%%
+%%% Capitulo 1 - Parte 1
+%%% 
+%%% Conteudo:
+%%%
+\input{intro}
+
+%%%
+%%% Capitulo 2
+%%% 
+%%% Conteudo:
+%%% Problemas mal colocados
+%%%
+\input{illposed.tex}
+\input{regul.tex}
+\input{energia.tex}
+\input{concmal.tex}
+
+
+%%%
+%%% Capitulo 3
+%%% 
+%%% Conteudo:
+%%% ========
+%%% Descricao de alguns modelos de redes e sua relacao coma regulariza\c{c}\~{a}o
+%%% e problemas inversos
+%%%
+\input{rbf.tex}
+\input{concrbf}
+
+%%%
+%%% Capitulo 4
+%%% 
+%%% Conteudo:
+%%% ========
+%%% Redes estocasticas, como hopfield e boltzmann. Fala tambem de 
+%%% simulated annealing e cadeias de markov.
+%%%
+\input{hopfield}
+\input{boltz}
+\input{boltzd}
+\input{concrede}
+
+%%%
+%%% Capitulo 5
+%%% 
+%%% Conteudo:
+%%% ========
+%%% Descreve o problema do virial
+%%%
+\input{termo}
+\input{virial} 
+\input{concvir}
+
+%%%
+%%% Capitulo 6
+%%% 
+%%% Conteudo:
+%%% ========
+%%% Descreve a solu\c{c}\~{a}o do problema do virial usando RBF, Boltzmann e PCA
+%%%
+\input{solucao1} 		% RBF
+\input{solucao2}		% boltzmann discretizada
+%\input{solucao3}		% utilizando-se PCA para redu\c{c}\~{a}o da dimens\~{a}o
+%\input{solucao4}		% redes de boltzmann
+\input{concsol}
+
+\input{concger}
+
+%%%
+%%% Resumo em ingles
+%%%
+\input{resumoin}
+
+%%%
+%%% Bibliografia
+%%% 
+
+\bibliography{neural}
+\bibliographystyle{unsrt}
+
+%%%
+%%% Apendices
+%%%
+\appendix
+\input{pca.tex} 	% A
+\input{vemuri.tex} 	% B
+%\input{simfs3}  	% C
+%\input{simrg3} 	% D
+\input{rgfinal} 	% D
+\input{cmpmet}	% E
+\input{boltzrs} 	% F
+\input{recursos} 	% G
+
+\end{document}
+
+

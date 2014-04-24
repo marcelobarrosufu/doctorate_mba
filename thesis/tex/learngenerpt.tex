@@ -1,0 +1,443 @@
+%==============================================
+\chapter{Aprendizagem estatística}
+\label{SEC-APREND-ESTAT-PT}
+%==============================================
+\section{Introdução}
+%==============================================
+
+Alguns conceitos relevantes de teoria da aprendizagem, 
+necessários para um melhor entendimento das Máquinas de Vetor 
+Suporte (SVMs) são introduzidos neste capítulo. 
+%
+A discussão do problema de aprendizagem será focada no 
+paradigma de aprendizagem supervisionada e suas 
+implicações na capacidade de aprendizagem e generalização do modelo. 
+%
+Uma breve introdução à Teoria de Aprendizagem Estatística 
+também é dada, levando em consideração definições 
+importantes como os princípios de minimização do risco 
+empírico e estrutural. 
+%
+Ao final, o conceito de dimensão Vapnik-Chervonenskis (VC) é apresentado.
+A dimensão VC pode ser considerada como uma medida do poder de
+classificação de uma família de funções e fornece limites para
+o risco empírico.
+
+%==============================================
+\section{Aprendizagem de máquina}
+%==============================================
+
+Um modelo de aprendizagem pode ser brevemente descrito pelo 
+diagrama apresentado na Figura \ref{FIG-LEARN-MACHINE-PT} (ver 
+\cite{VAPNIK9801} e \cite{VLADIMIR9801}).
+O primeiro componente do modelo são os dados, geralmente um conjunto de
+vetores $\mathbf{x} \in \Re^m$, amostrados de uma função de densidade de
+ probabilidade $p(\mathbf{x})$ normalmente desconhecida. Assume-se também que esta 
+distribuição é independente e identicamente distribuída (\emph{iid}).
+% ----------------------------------------------------------------
+\begin{figure}[htb]
+\centering
+\psfrag{Data}{Dados}
+\psfrag{x}{$x$}
+\psfrag{Machine}{\shortstack{Máquina de \\Aprendizagem}}
+\psfrag{y}{$y$}
+\psfrag{ys}{$\hat y$}
+\psfrag{System}{Sistema}
+\includegraphics[scale=.60]{figs/machine_learning.eps}
+\caption{\label{FIG-LEARN-MACHINE-PT}Diagrama de uma máquina de aprendizagem.}
+\end{figure}
+% ----------------------------------------------------------------
+Cada vetor de entrada $\mathbf{x}$ apresenta também a 
+sua correspondente saída $y \in \Re^1$ (considerada 
+aqui como escalar, sem perda de generalidade).
+O relacionamento entre $\mathbf{x}$ e $y$ é dado 
+por uma densidade condicional $p(y\mid\mathbf{x})$ que 
+é desconhecida na maioria dos casos.
+
+O que se espera é que, após observar vários pares de entrada e saída, a 
+máquina de aprendizagem realize uma das seguintes ações:
+%---
+\begin{enumerate}
+\item Imite o comportamento do sistema através da predição 
+de valores de $y$, gerando saídas $\hat y$ tão perto de $y$ 
+quanto possível.
+\item Encontre o operador que governa o sistema.
+Assumindo-se que o operador é $y=g(\mathbf{x})$, 
+a máquina de aprendizagem deve ser capaz de estimar 
+$g(\cdot)$.
+\end{enumerate}
+%---
+
+A segunda ação é relativamente mais complexa uma vez que ela implica o
+conhecimento ou a estimação da distribuição conjunta 
+$p_{\mathbf{x}y}(\mathbf{x},y)$. 
+Neste caso, a máquina de aprendizagem escolhe, de um universo de 
+funções $f(\mathbf{x},\mathbf w)$ com parâmetros 
+$\mathbf w  \in  \mathcal{W}$  (espaço de parâmetros), 
+aquela que melhor se ajusta ao sistema.
+Esta solução é difícil de ser encontrada e de natureza mal-colocada 
+\cite{VAPNIK9801}.
+
+A utilização de uma função $f(\mathbf{x},\mathbf w)$ pré-determinada,
+não necessariamente com melhor desempenho no universo de funções mas
+sim uma com parametrização $\mathbf w$ suficiente para modelar a 
+saída do sistema pode ser uma solução mais simples, estando ligada 
+com a primeira ação.
+
+\section{Processo de aprendizagem}
+
+Vapnik considera o processo de aprendizagem como 
+``\emph{um processo de escolher uma função apropriada a partir 
+de um conjunto de funções}'' \cite{VAPNIK9801}. 
+Apesar de existirem vários métodos de aprendizagem, alguns
+requerimentos gerais podem ser citados \cite{VLADIMIR9801}:
+%
+\begin{enumerate}
+\item Um conjunto flexível e grande o suficiente de funções candidatas
+	 $f(\mathbf{x},\mathbf w)$.
+\item Alguma forma de  conhecimento \emph{a priori} para controlar a complexidade do
+	modelo.
+\item Um princípio indutivo, isto é, uma idéia de como associar o conjunto de 
+	treinamento e o conhecimento \emph{a priori} de forma a estimar a função
+	que governa o sistema.
+	Alguns princípios indutivos são a regularização, a minimização do 
+	risco empírico, a minimização do risco estrutural e a inferência 
+	Baysiana \cite{VLADIMIR9801}.
+\item Um algoritmo de aprendizagem, ou seja, um procedimento que especifique
+	como implementar o princípio indutivo e como selecionar a melhor
+	função$f(\mathbf{x},\mathbf w)$.
+\end{enumerate}
+
+
+
+%==============================================
+\section{Funcional risco}
+%==============================================
+\label{SUBSEC-FUNC-RISK-PT}
+Uma medida de discrepância (ou perda) é necessária
+ao se escolher a melhor função que se ajusta ao conjunto de 
+treinamento. Esta medida será utilizada pela máquina de
+aprendizagem para selecionar uma função específica do 
+universo de funções de aproximação.
+
+Seja $\mathcal F$ um conjunto  em $\Re^m$ composto de todas as funções 
+$f(\mathbf x,\mathbf w)$  com parâmetros $\mathbf w \in \mathcal W$. 
+Sem perda de generalidade, considere a saída de $f(\mathbf x,\mathbf w)$
+como escalar, 
+%-----------------------------------
+\begin{equation}
+\begin{array}{rcl}
+f:\Re^m & \longmapsto & \Re^1 \\
+f(\mathbf x,\mathbf w) & \longmapsto & y. \\
+\end{array}
+\end{equation}
+%-----------------------------------
+Considere ainda um conjunto de treinamento com $p$ amostras,
+denotado por $\mathcal D = \{\mathbf x_i,y_i\}_{i=1}^{p}$. 
+Assume-se que as amostras são \emph{iid} e que a sua função de 
+densidade de probabilidade $p(\mathbf x)$ é desconhecida.
+
+Suponha agora que uma medida de perda possa ser dada pela função
+genérica $L(y,f(\mathbf x,\mathbf w))$. 
+Funções de perda comumente empregadas são a 
+função de perda quadrática:
+%----------------------------------
+\begin{equation}
+L(y,f(\mathbf x,\mathbf w)) = \left(y-f(\mathbf x,\mathbf w)\right)^2,
+\label{EQ-CAPLG-QUAD-LOSS-PT}
+\end{equation}
+%----------------------------------
+e a função de perda absoluta:
+%----------------------------------
+\begin{equation}
+L(y,f(\mathbf x,\mathbf w)) = \left|y-f(\mathbf x,\mathbf w)\right|.
+\end{equation}
+%----------------------------------
+Devido a natureza contínua de suas saídas, ambas são mais indicadas 
+para problemas de regressão. Já para problemas de classificação
+com somente duas classes, uma função de perda usual é dada por:
+%----------------------------------
+\begin{equation}
+L(y,f(\mathbf x,\mathbf w)) = \left\{
+\begin{array}{ll}
+0,\ \ \ & \mathrm{if}\ \ y = f(\mathbf x,\mathbf w) \\
+1,\ \ \ & \mathrm{if}\ \ y \neq f(\mathbf x,\mathbf w).
+\end{array}
+\right.
+\label{EQ-CAPLG-INDICATOR-PT}
+\end{equation}
+%----------------------------------
+Estas funções de perda podem ser utilizadas pra gerar um funcional risco dado por
+ \cite{VLADIMIR9801}:
+%----------------------------------
+\begin{equation}
+R(\mathbf w) = \int L(y,f(\mathbf x,\mathbf w)) 
+p_{\mathbf{x}y}(\mathbf x,y)d\mathbf x dy,
+\label{EQ-CAPLG-RISK-FUNCT-PT}
+\end{equation}
+%----------------------------------
+onde a função $p_{\mathbf{x}y}(\mathbf x,y)$ é a função de densidade
+de probabilidade conjunta de $\mathbf x$ e $y$.
+A tarefa da máquina de aprendizagem é encontrar o mínimo do 
+funcional $R(\mathbf w)$ sobre o conjunto de dados $\mathcal D$ em questão.
+Isto é equivalente a encontrar a função $f(\mathbf x,\mathbf w^*)$,
+onde  $\mathbf w^*$ representa o conjunto ótimo de parâmetros encontrado.
+Quando a densidade $p_{\mathbf{x}y}(\mathbf x,y)$
+é conhecida, o problema é bem colocado e pode ser facilmente resolvido.
+Entretanto, esta densidade é desconhecida, o problema se torna mal condicionado.
+e a sua solução não é mais trivial 
+(na realidade, a Equação \ref{EQ-CAPLG-RISK-FUNCT-PT}
+pode ser vista uma equação de Fredholm de primeira ordem \cite{WING9101},
+reconhecidamente um problema mal colocado).
+
+Uma forma de superar este problema é através do emprego de um \emph{princípio
+indutivo}. O princípio indutivo é uma tentativa de encontrar a lei que
+rege o sistema. Além disso, ele deve convergir em probabilidade 
+para o risco, utilizando um número finito de amostras.
+
+%==============================================
+\section{Princípio de minimização do risco empírico}
+%==============================================
+Uma vez que o funcional risco (Equação \ref{EQ-CAPLG-RISK-FUNCT-PT}) é
+geralmente desconhecido, uma medida indireta do funcional risco 
+$R(\mathbf w)$ precisa ser utilizada.
+O funcional risco empírico \cite{VAPNIK9801} usa somente o conjunto de 
+treinamento para criar uma aproximação do funcional risco, 
+descrito como:
+%--------------------------
+\begin{equation}
+R_{\mathrm{emp}}(\mathbf w) = \frac{1}{p}\sum\limits_{i=1}^{p}
+L(y_i,f(\mathbf x_i,\mathbf w))
+\end{equation}
+%----------------------------
+O princípio (indutivo) de minimização do risco empírico representa uma 
+maneira de se estimar a minimização do funcional risco em termos de
+uma função de perda. Isto contorna o problema de se conhecer ou 
+estimar a distribuição $p_{\mathbf{x}y}(\mathbf x,y)$, restando
+somente a determinação do vetor $\mathbf w$.
+A aproximação da função de perda (para um $\mathbf w$ fixo)
+é baseada na \emph{Lei dos Grandes Números}.
+Quando o número de amostras é grande o suficiente, a variável aleatória 
+$\mathbf z$, definida como \cite{HAYKIN9901}
+%-----------------------------------
+$$
+\mathbf z = L(y,f(\mathbf x,\mathbf w))
+$$
+%-----------------------------------
+%has an arithmetic mean that 
+converge para o valor esperado.
+
+Por exemplo, se uma função de perda quadrática é usada (Equação
+\ref{EQ-CAPLG-QUAD-LOSS-PT}), o risco empírico é dado por:
+%--------------------------
+\begin{equation}
+R_{\mathrm{emp}}(\mathbf w) = \frac{1}{p}\sum\limits_{i=1}^{p}
+(y_i-f(\mathbf x_i,\mathbf w))^2
+\end{equation}
+%----------------------------
+
+Entretanto, não se pode garantir que o risco empírico irá convergir
+para o funcional risco e são necessárias outras condições para garantir que
+um vetor de parâmetros $\mathbf w$ que minimiza 
+$R_{\mathrm{emp}}(\mathbf w)$ também minimize $R(\mathbf w)$.
+Em outras palavras, o princípio de minimização do risco empírico (ERM)
+precisa ser consistente, ou seja, quando o número de vetores se
+tornar grande, o ERM deve convergir para o valor esperado.
+
+Assumindo que $\mathbf w_e$ fornece um mínimo para o risco empírico
+$R_{\mathrm{emp}}(\mathbf w_e)$ e, correspondentemente, $\mathbf w_o$ é
+o mínimo do funcional risco $R(\mathbf w_o)$,  para um dado conjunto de 
+amostras de tamanho $p$, a Figura \ref{FIG-LEARN-ERM-CONSISTENCY-PT} 
+ilustra a consistência esperada para $R_{\mathrm{emp}}(\mathbf w)$.
+% ----------------------------------------------------------------
+\begin{figure}[htb]
+\centering
+\psfrag{EX}{Risco esperado}
+\psfrag{EM}{Risco empírico}
+\psfrag{p}{$p$}
+\includegraphics[scale=.45]{figs/erm_consistency.eps}
+\caption{Convergência esperada para ao risco empírico quando o
+número de vetores (p) se torna grande (eixo horizontal). }
+\label{FIG-LEARN-ERM-CONSISTENCY-PT}
+\end{figure}
+% ----------------------------------------------------------------
+Suponha que $\mathbf w ^*$ é um mínimo para o risco empírico.
+O princípio ERM é consistente se $R_{\mathrm{emp}}(\mathbf w^*)$  converge
+(em probabilidade) para $R(\mathbf w^*)$, isto é, se a seguinte inequação
+é  satisfeita \cite{VAPNIK8201}:
+%--------------------------
+\begin{equation}
+P\left(
+\underset{\mathbf w }{\sup}
+\left|R(\mathbf w^*) - R_{\mathrm{emp}}(\mathbf w^*)\right|> \epsilon
+\right) \rightarrow 0 \ \ \ \mathrm{as} \ \ \ p \to \infty
+\label{EQ-CAP2-CONV-PT}
+\end{equation}
+%----------------------------
+onde $\epsilon$ é uma  constante positiva pequena e $P(\cdot)$
+é a probabilidade.
+
+Esta consistência tem que ser assegurada para todas a funções de 
+aproximação e não deve depender de vetores específicos presentes
+no conjunto de dados.
+
+%==============================================
+\section{Dimensão VC}
+%==============================================
+
+Considere um problema de classificação com duas classes e
+uma função de perda dada pela Equação
+\ref{EQ-CAPLG-INDICATOR-PT}, também conhecida como função indicadora. 
+Vapnik define a dimensão VC (de  Vapnik-Chervonenskis) 
+da seguinte forma \cite{VAPNIK9801}:
+\begin{quote}
+``A dimensão VC de um conjunto de funções indicadoras  
+$f(\mathbf x, \mathbf w)$, $\mathbf{w} \in \mathcal W$, 
+é igual ao maior número $h$ de vetores $\mathbf x_1,\ldots,\mathbf x_p$ 
+que podem ser separados em duas classes diferentes 
+considerando-se as $2^p$ possíveis formas de combiná-los.''
+\end{quote}
+
+Em outras palavras, a dimensão VC permite medir o poder de classificação
+(capacidade) de um conjunto de funções indicadoras.
+Note que esta definição não assume nada a respeito da distribuição
+$p_{\mathbf{x}y}(\mathbf x,y)$ e considera somente uma amostragem de
+tamanho $p$ e não uma média sobre todas as possíveis amostragens 
+de tamanho $p$.
+
+Por exemplo, um conjunto de funções indicadoras lineares
+%------------------------------------
+\begin{equation}
+f(\mathbf x,\mathbf w) = \left\{
+\begin{array}{ll}
+0,\ \ \ & \mathrm{if}\ \ \sum\limits_{i=1}^{m}w_ix_i + w_0 < 0 \\
+1,\ \ \ & \mathrm{if}\ \ \sum\limits_{i=1}^{m}w_ix_i + w_0 \geq 0
+\end{array}
+\right.
+\end{equation}
+%------------------------------------
+possui dimensão VC $h=m+1$ (o número de parâmetros livres 
+\cite{HAYKIN9901}). 
+
+% ----------------------------------------------------------------
+\begin{figure}[htb]
+\centering
+\includegraphics[scale=.5]{figs/vcdimension2.eps}
+\caption[Dimensão VC para uma função indicadora linear em um espaço bi-dimensional]
+{Dimensão VC para uma função indicadora linear em um espaço bi-dimensional.
+Os três vetores podem ser combinados em $2^3=8$ configurações diferentes
+quando se considera que eles podem pertencer a duas classes distintas. 
+As classes são indicadas por círculos e quadrados.}
+\label{FIG-VCDIMENSION-PT}
+\end{figure}
+% ----------------------------------------------------------------
+
+
+A Figura \ref{FIG-VCDIMENSION-PT} 
+ilustra este caso para um espaço bi-dimensional \cite{Burges98}. 
+Três vetores estão representados em oito ($2^3$)
+situações possíveis quando somente duas classes
+são consideradas (classe de ``quadrados'' e de ``círculos'').
+Uma reta separa o espaço em duas parte e a seta representada 
+na figura indica o lado onde os pontos pertencem a classe ``círculo''.
+
+Uma função indicadora
+linear pode separar todos os oito casos, daí sua dimensão VC é 3.
+Se quatro ou mais vetores fossem usados neste caso, a função indicadora
+linear não conseguiria mais separar todos os casos e um conjunto de 
+funções indicadoras com dimensão VC maior teria que ser utilizada.
+
+Um resultado importante da teoria de dimensão VC é estimar a diferença
+entre o risco empírico e o funcional risco. A dimensão VC fornece
+condições necessárias para aproximar os limites da taxa de convergência
+uniforme (Equação \ref{EQ-CAP2-CONV-PT}).
+Ver Vapnik \cite{VAPNIK9801} para uma descrição detalhada a respeito de 
+limites de convergência.
+
+%==============================================
+\section{Princípio de minimização do risco estrutural}
+%==============================================
+
+Considere a função de perda descrita Equação \ref{EQ-CAPLG-INDICATOR-PT},
+com 0 e 1 como possíveis saídas. Um resultado importante proveniente
+da teoria de Aprendizagem Estatística é que, para um determinado
+valor $\eta$ na faixa $[0,1]$, o seguinte limite
+%
+\begin{equation}
+R(\mathbf w) \leq R_{\mathrm{emp}}(\mathbf w) + 
+\sqrt{
+\frac
+{h(\log(2p/h)+1)-\log(\eta/4)}
+{p}
+}
+\label{EQ-RISK-BOUND-PT}
+\end{equation}
+%
+é válido, com probabilidade ($1-\eta$),
+onde $h$ é a dimensão VC e o lado direito da Equação 
+\ref{EQ-RISK-BOUND-PT} é conhecido como ``risk bound'' \cite{VAPNIK9801,Burges98}.
+
+Para grandes conjuntos de dados\footnote{Um conjunto de 
+dados pode ser considerado grande quando
+a razão  $p/h$ é elevada, onde $h$ é a dimensão VC do conjunto 
+de funções de aproximação.
+Já pequenos conjuntos de dados estão associados com valores 
+modestos para a razão $p/h$, por exemplo
+$p/h < 20$ \cite{VAPNIK9801}.},
+o processo de minimização do funcional risco
+pode ser baseado somente no princípio indutivo ERM, uma vez que
+o último termo da Equação \ref{EQ-RISK-BOUND-PT} é
+muito menor do que o risco empírico.
+Este termo é denominado de ``VC confidence'' e está relacionado
+com a dimensão VC ou, em outras palavras, está relacionado
+com a estrutura da máquina de aprendizagem.
+
+Entretanto, para amostragens pequenas, a diferença entre o risco empírico
+e o funcional risco se torna grande, sendo necessário minimizar o
+termo ``VC confidence'' e o risco empírico simultaneamente. Neste caso,
+um novo princípio indutivo conhecido como ``Minimização do
+Risco Estrutural'' (SRM) é introduzido para minimzar o ``VC confidence''.
+O princípio da minimização do risco estrutural (SRM) usa a dimensão VC
+como um parâmetro de controle, gerando máquinas de aprendizagens com 
+complexidades diferentes. Além disso, ele provê uma maneira formal de
+se realizar a seleção de modelos, como será visto a seguir.
+% ----------------------------------------------------------------
+\begin{figure}[htb]
+\centering
+\psfrag{S1}{$S_1$}
+\psfrag{S2}{$S_2$}
+\psfrag{S3}{$S_3$}
+\psfrag{Sk}{$S_k$}
+\includegraphics[scale=.45]{figs/srm.eps}
+\caption{Estruturas aninhadas para modelos com diferentes graus de 
+complexidade.}
+\label{FIG-LEARN-SRM-PT}
+\end{figure}
+% ----------------------------------------------------------------
+
+Considere uma função de perda genérica
+$L(y,f(\mathbf x,\mathbf w))$
+onde cada vetor $\mathbf w$ está relacionado com uma estrutura 
+$S_k = \{ L(y,f(\mathbf x,\mathbf w_k))\}$. Supondo que estas estruturas podem
+ser organizadas de uma forma aninhada,
+$$
+S_1 \subset S_2 \subset \cdots \subset S_k \subset \cdots
+$$
+onde cada $S_k$ tem uma dimensão VC finita, as $S_k$ estruturas podem então ser
+organizadas em uma ordem crescente de dimensão VC, como a seguir:
+$$
+h_1 < h_2 < \cdots < h_k < \cdots
+$$
+Desta forma, o processo de construir uma máquina de aprendizagem inicia-se
+com uma seleção \emph{a priori} da estrutura, dada uma função de perda
+e uma função de aproximação. Por exemplo, se uma função polinomial é
+empregada como função de aproximação, o seu grau pode ser usado 
+como um parâmetro para selecionar estruturas diferentes.
+Além disso, uma relação ótima entre o erro (princípio ERM) 
+e a estrutura (princípio SRM), para um determinado conjunto 
+de dados, precisa ser estabelecido para
+uma adequada minimização do funcional risco.
+
+\section{Conclusão}
+
+Neste capítulo foram apresentados conceitos básicos da teoria de aprendizagem estatística, em especial os princípios de minimização do erro estrutural e empírico. São estes princípios que geram uma base sólida para a construção de máquinas de aprendizagem eficientes. No próximo capítulo será apresentado um tipo de máquina de aprendizagem denominada de Máquina de Vetor Suporte que emprega estes princípios em sua formulação.

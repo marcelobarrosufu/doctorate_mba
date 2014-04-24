@@ -1,0 +1,63 @@
+--------------------Configuration: svmbr - Win32 Release--------------------
+Begining build with project "D:\textotese\svmbr\svmbr.dsp", at root.
+Active configuration is Win32 (x86) Console Application (based on Win32 (x86) Console Application)
+
+Project's tools are:
+			"32-bit C/C++ Compiler for 80x86" with flags "/nologo /ML /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_CONSOLE" /D "_MBCS" /Fo"Release/" /Fd"Release/" /FD /c "
+			"Win32 Resource Compiler" with flags "/l 0x416 /d "NDEBUG" "
+			"Browser Database Maker" with flags "/nologo /o"Release/svmbr.bsc" "
+			"COFF Linker for 80x86" with flags "kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /nologo /subsystem:console /incremental:no /pdb:"Release/svmbr.pdb" /machine:I386 /out:"Release/svmbr.exe" "
+			"Custom Build" with flags ""
+			"<Component 0xa>" with flags ""
+
+Creating temp file "C:\DOCUME~1\ADMINI~1.DEX\CONFIG~1\Temp\RSP4.tmp" with contents </nologo /ML /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_CONSOLE" /D "_MBCS" /Fo"Release/" /Fd"Release/" /FD /c 
+"D:\textotese\svmbr\src\boostsolver.cpp"
+"D:\textotese\svmbr\src\cache.cpp"
+"D:\textotese\svmbr\src\cronometer.cpp"
+"D:\textotese\svmbr\src\data.cpp"
+"D:\textotese\svmbr\src\edrsolver.cpp"
+"D:\textotese\svmbr\src\kernel.cpp"
+"D:\textotese\svmbr\src\lineargs.cpp"
+"D:\textotese\svmbr\src\pqueue.cpp"
+"D:\textotese\svmbr\src\smosolver.cpp"
+"D:\textotese\svmbr\src\solver.cpp"
+"D:\textotese\svmbr\src\subset.cpp"
+"D:\textotese\svmbr\src\svm.cpp"
+"D:\textotese\svmbr\src\svmbr.cpp"
+>
+Creating command line "cl.exe @C:\DOCUME~1\ADMINI~1.DEX\CONFIG~1\Temp\RSP4.tmp" 
+Creating temp file "C:\DOCUME~1\ADMINI~1.DEX\CONFIG~1\Temp\RSP5.tmp" with contents <kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /nologo /subsystem:console /incremental:no /pdb:"Release/svmbr.pdb" /machine:I386 /out:"Release/svmbr.exe" 
+.\Release\boostsolver.obj
+.\Release\cache.obj
+.\Release\cronometer.obj
+.\Release\data.obj
+.\Release\edrsolver.obj
+.\Release\kernel.obj
+.\Release\lineargs.obj
+.\Release\pqueue.obj
+.\Release\smosolver.obj
+.\Release\solver.obj
+.\Release\subset.obj
+.\Release\svm.obj
+.\Release\svmbr.obj>
+Creating command line "link.exe @C:\DOCUME~1\ADMINI~1.DEX\CONFIG~1\Temp\RSP5.tmp" 
+Compiling...
+boostsolver.cpp
+cache.cpp
+cronometer.cpp
+data.cpp
+edrsolver.cpp
+kernel.cpp
+lineargs.cpp
+pqueue.cpp
+smosolver.cpp
+solver.cpp
+subset.cpp
+svm.cpp
+svmbr.cpp
+Generating Code...
+Linking...
+
+
+
+svmbr.exe - 0 error(s), 0 warning(s)

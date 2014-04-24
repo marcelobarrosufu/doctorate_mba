@@ -1,0 +1,1160 @@
+%!PS-Adobe-2.0 
+%%Creator: MATLAB, The Mathworks, Inc.
+%%Title: tempoave3d.ps
+%%CreationDate: 10/06/2002  14:01:04
+%%DocumentNeededFonts: Helvetica
+%%DocumentProcessColors: Cyan Magenta Yellow Black
+%%Pages: (atend)
+%%BoundingBox: (atend)
+%%EndComments
+
+%%BeginProlog
+% MathWorks dictionary
+/MathWorks 160 dict begin
+% definition operators
+/bdef {bind def} bind def
+/ldef {load def} bind def
+/xdef {exch def} bdef
+/xstore {exch store} bdef
+% operator abbreviations
+/c  /clip ldef
+/cc /concat ldef
+/cp /closepath ldef
+/gr /grestore ldef
+/gs /gsave ldef
+/mt /moveto ldef
+/np /newpath ldef
+/cm /currentmatrix ldef
+/sm /setmatrix ldef
+/rm /rmoveto ldef
+/rl /rlineto ldef
+/s /show ldef
+/sc {setcmykcolor} bdef
+/sr /setrgbcolor ldef
+/sg /setgray ldef
+/w /setlinewidth ldef
+/j /setlinejoin ldef
+/cap /setlinecap ldef
+/rc {rectclip} bdef
+/rf {rectfill} bdef
+% page state control
+/pgsv () def
+/bpage {/pgsv save def} bdef
+/epage {pgsv restore} bdef
+/bplot /gsave ldef
+/eplot {stroke grestore} bdef
+% orientation switch
+/portraitMode 0 def /landscapeMode 1 def /rotateMode 2 def
+% coordinate system mappings
+/dpi2point 0 def
+% font control
+/FontSize 0 def
+/FMS {/FontSize xstore findfont [FontSize 0 0 FontSize neg 0 0]
+  makefont setfont} bdef
+/ISOLatin1Encoding where {pop /WindowsLatin1Encoding 256 array bdef
+ISOLatin1Encoding WindowsLatin1Encoding copy pop
+/.notdef/.notdef/quotesinglbase/florin/quotedblbase/ellipsis/dagger
+/daggerdbl/circumflex/perthousand/Scaron/guilsinglleft/OE/.notdef/.notdef
+/.notdef/.notdef/quoteleft/quoteright/quotedblleft/quotedblright/bullet
+/endash/emdash/tilde/trademark/scaron/guilsinglright/oe/.notdef/.notdef
+/Ydieresis WindowsLatin1Encoding 128 32 getinterval astore pop}
+{/WindowsLatin1Encoding StandardEncoding bdef} ifelse
+/reencode {exch dup where {pop load} {pop StandardEncoding} ifelse
+  exch dup 3 1 roll findfont dup length dict begin
+  { 1 index /FID ne {def}{pop pop} ifelse } forall
+  /Encoding exch def currentdict end definefont pop} bdef
+/isroman {findfont /CharStrings get /Agrave known} bdef
+/FMSR {3 1 roll 1 index dup isroman {reencode} {pop pop} ifelse
+  exch FMS} bdef
+/csm {1 dpi2point div -1 dpi2point div scale neg translate
+ dup landscapeMode eq {pop -90 rotate}
+  {rotateMode eq {90 rotate} if} ifelse} bdef
+% line types: solid, dotted, dashed, dotdash
+/SO { [] 0 setdash } bdef
+/DO { [.5 dpi2point mul 4 dpi2point mul] 0 setdash } bdef
+/DA { [6 dpi2point mul] 0 setdash } bdef
+/DD { [.5 dpi2point mul 4 dpi2point mul 6 dpi2point mul 4
+  dpi2point mul] 0 setdash } bdef
+% macros for lines and objects
+/L {lineto stroke} bdef
+/MP {3 1 roll moveto 1 sub {rlineto} repeat} bdef
+/AP {{rlineto} repeat} bdef
+/PDlw -1 def
+/W {/PDlw currentlinewidth def setlinewidth} def
+/PP {closepath eofill} bdef
+/DP {closepath stroke} bdef
+/MR {4 -2 roll moveto dup  0 exch rlineto exch 0 rlineto
+  neg 0 exch rlineto closepath} bdef
+/FR {MR stroke} bdef
+/PR {MR fill} bdef
+/L1i {{currentfile picstr readhexstring pop} image} bdef
+/tMatrix matrix def
+/MakeOval {newpath tMatrix currentmatrix pop translate scale
+0 0 1 0 360 arc tMatrix setmatrix} bdef
+/FO {MakeOval stroke} bdef
+/PO {MakeOval fill} bdef
+/PD {currentlinecap 1 cap 3 1 roll 2 copy mt lineto stroke
+   cap PDlw -1 eq not {PDlw w /PDlw -1 def} if} def
+/FA {newpath tMatrix currentmatrix pop translate scale
+  0 0 1 5 -2 roll arc tMatrix setmatrix stroke} bdef
+/PA {newpath tMatrix currentmatrix pop	translate 0 0 moveto scale
+  0 0 1 5 -2 roll arc closepath tMatrix setmatrix fill} bdef
+/FAn {newpath tMatrix currentmatrix pop translate scale
+  0 0 1 5 -2 roll arcn tMatrix setmatrix stroke} bdef
+/PAn {newpath tMatrix currentmatrix pop translate 0 0 moveto scale
+  0 0 1 5 -2 roll arcn closepath tMatrix setmatrix fill} bdef
+/vradius 0 def /hradius 0 def /lry 0 def
+/lrx 0 def /uly 0 def /ulx 0 def /rad 0 def
+/MRR {/vradius xdef /hradius xdef /lry xdef /lrx xdef /uly xdef
+  /ulx xdef newpath tMatrix currentmatrix pop ulx hradius add uly
+  vradius add translate hradius vradius scale 0 0 1 180 270 arc 
+  tMatrix setmatrix lrx hradius sub uly vradius add translate
+  hradius vradius scale 0 0 1 270 360 arc tMatrix setmatrix
+  lrx hradius sub lry vradius sub translate hradius vradius scale
+  0 0 1 0 90 arc tMatrix setmatrix ulx hradius add lry vradius sub
+  translate hradius vradius scale 0 0 1 90 180 arc tMatrix setmatrix
+  closepath} bdef
+/FRR {MRR stroke } bdef
+/PRR {MRR fill } bdef
+/MlrRR {/lry xdef /lrx xdef /uly xdef /ulx xdef /rad lry uly sub 2 div def
+  newpath tMatrix currentmatrix pop ulx rad add uly rad add translate
+  rad rad scale 0 0 1 90 270 arc tMatrix setmatrix lrx rad sub lry rad
+  sub translate rad rad scale 0 0 1 270 90 arc tMatrix setmatrix
+  closepath} bdef
+/FlrRR {MlrRR stroke } bdef
+/PlrRR {MlrRR fill } bdef
+/MtbRR {/lry xdef /lrx xdef /uly xdef /ulx xdef /rad lrx ulx sub 2 div def
+  newpath tMatrix currentmatrix pop ulx rad add uly rad add translate
+  rad rad scale 0 0 1 180 360 arc tMatrix setmatrix lrx rad sub lry rad
+  sub translate rad rad scale 0 0 1 0 180 arc tMatrix setmatrix
+  closepath} bdef
+/FtbRR {MtbRR stroke } bdef
+/PtbRR {MtbRR fill } bdef
+/stri 6 array def /dtri 6 array def
+/smat 6 array def /dmat 6 array def
+/tmat1 6 array def /tmat2 6 array def /dif 3 array def
+/asub {/ind2 exch def /ind1 exch def dup dup
+  ind1 get exch ind2 get sub exch } bdef
+/tri_to_matrix {
+  2 0 asub 3 1 asub 4 0 asub 5 1 asub
+  dup 0 get exch 1 get 7 -1 roll astore } bdef
+/compute_transform {
+  dmat dtri tri_to_matrix tmat1 invertmatrix 
+  smat stri tri_to_matrix tmat2 concatmatrix } bdef
+/ds {stri astore pop} bdef
+/dt {dtri astore pop} bdef
+/db {2 copy /cols xdef /rows xdef mul dup string
+  currentfile exch readhexstring pop
+  /bmap xdef pop pop} bdef
+/it {gs np dtri aload pop moveto lineto lineto cp c
+  cols rows 8 compute_transform 
+  {bmap} image gr}bdef
+/il {newpath moveto lineto stroke}bdef
+currentdict end def
+%%EndProlog
+
+%%BeginSetup
+MathWorks begin
+
+0 cap
+
+end
+%%EndSetup
+
+%%Page: 1 1
+%%BeginPageSetup
+%%PageBoundingBox:    72   195   556   583
+MathWorks begin
+bpage
+%%EndPageSetup
+
+%%BeginObject: obj1
+bplot
+
+/dpi2point 12 def
+portraitMode 0204 7344 csm
+
+  663   340  5809  4656 MR c np
+86 dict begin %Colortable dictionary
+/c0 { 0 0 0 sr} bdef
+/c1 { 1 1 1 sr} bdef
+/c2 { 1 0 0 sr} bdef
+/c3 { 0 1 0 sr} bdef
+/c4 { 0 0 1 sr} bdef
+/c5 { 1 1 0 sr} bdef
+/c6 { 1 0 1 sr} bdef
+/c7 { 0 1 1 sr} bdef
+c0
+1 j
+1 sg
+   0    0 6913 5185 PR
+6 w
+0 2335 -3031 821 0 -2335 3929 2723 4 MP
+PP
+3031 -821 0 2335 -3031 821 0 -2335 3929 2723 5 MP stroke
+3031 -821 -2326 -1069 -3030 820 6254 3793 4 MP
+PP
+2325 1070 3031 -821 -2326 -1069 -3030 820 6254 3793 5 MP stroke
+0 2335 -2325 -1070 0 -2335 6254 3793 4 MP
+PP
+2325 1070 0 2335 -2325 -1070 0 -2335 6254 3793 5 MP stroke
+4 w
+DO
+0 sg
+3224 4613 mt 6254 3793 L
+6254 3793 mt 6254 1458 L
+2759 4400 mt 5789 3579 L
+5789 3579 mt 5789 1244 L
+2294 4186 mt 5324 3365 L
+5324 3365 mt 5324 1030 L
+1829 3972 mt 4859 3151 L
+4859 3151 mt 4859  816 L
+1364 3758 mt 4394 2937 L
+4394 2937 mt 4394  602 L
+ 898 3544 mt 3929 2723 L
+3929 2723 mt 3929  388 L
+6254 3793 mt 3929 2723 L
+3929 2723 mt 3929  388 L
+5244 4066 mt 2919 2997 L
+2919 2997 mt 2919  662 L
+4234 4340 mt 1909 3270 L
+1909 3270 mt 1909  936 L
+3224 4613 mt  898 3544 L
+ 898 3544 mt  898 1209 L
+ 898 3544 mt 3929 2723 L
+3929 2723 mt 6254 3793 L
+ 898 3155 mt 3929 2334 L
+3929 2334 mt 6254 3404 L
+ 898 2766 mt 3929 1945 L
+3929 1945 mt 6254 3015 L
+ 898 2377 mt 3929 1556 L
+3929 1556 mt 6254 2625 L
+ 898 1987 mt 3929 1167 L
+3929 1167 mt 6254 2236 L
+ 898 1598 mt 3929  778 L
+3929  778 mt 6254 1847 L
+ 898 1209 mt 3929  388 L
+3929  388 mt 6254 1458 L
+SO
+6 w
+3224 4613 mt  898 3544 L
+6254 3793 mt 3224 4613 L
+ 898 3544 mt  898 1209 L
+3224 4613 mt 3148 4634 L
+%%IncludeResource: font Helvetica
+/Helvetica /WindowsLatin1Encoding 120 FMSR
+
+2949 4754 mt 
+(0.5) s
+2759 4400 mt 2683 4420 L
+2584 4540 mt 
+(1) s
+2294 4186 mt 2218 4206 L
+2019 4326 mt 
+(1.5) s
+1829 3972 mt 1753 3992 L
+1654 4112 mt 
+(2) s
+1364 3758 mt 1288 3778 L
+1088 3898 mt 
+(2.5) s
+ 898 3544 mt  823 3565 L
+ 723 3685 mt 
+(3) s
+6254 3793 mt 6326 3826 L
+6357 3951 mt 
+(0) s
+5244 4066 mt 5316 4099 L
+5347 4225 mt 
+(5) s
+4234 4340 mt 4305 4373 L
+4337 4498 mt 
+(10) s
+3224 4613 mt 3295 4646 L
+3327 4772 mt 
+(15) s
+ 898 3544 mt  827 3511 L
+ 730 3541 mt 
+(8) s
+ 898 3155 mt  827 3122 L
+ 730 3152 mt 
+(9) s
+ 898 2766 mt  827 2733 L
+ 663 2762 mt 
+(10) s
+ 898 2377 mt  827 2344 L
+ 663 2373 mt 
+(11) s
+ 898 1987 mt  827 1955 L
+ 663 1984 mt 
+(12) s
+ 898 1598 mt  827 1565 L
+ 663 1595 mt 
+(13) s
+ 898 1209 mt  827 1176 L
+ 663 1206 mt 
+(14) s
+gs 898 388 5357 4226 MR c np
+1 sg
+-202 -603 -465 -187 6052 3799 3 MP
+PP
+0 sg
+6052 3799 mt 5587 3612 L
+5587 3612 mt 5385 3009 L
+1 sg
+-465 -112 -202 -678 6052 3799 3 MP
+PP
+0 sg
+6052 3799 mt 5850 3121 L
+5850 3121 mt 5385 3009 L
+1 sg
+-465 -179 -202 -603 5587 3612 3 MP
+PP
+0 sg
+5587 3612 mt 5385 3009 L
+5385 3009 mt 4920 2830 L
+0.625 sg
+-465 -336 -202 253 5850 3121 3 MP
+PP
+0 sg
+5850 3121 mt 5648 3374 L
+5648 3374 mt 5183 3038 L
+0.625 sg
+-202 29 -465 -112 5850 3121 3 MP
+PP
+0 sg
+5850 3121 mt 5385 3009 L
+5385 3009 mt 5183 3038 L
+0.875 sg
+-202 108 -465 -546 5122 3138 3 MP
+PP
+0 sg
+5122 3138 mt 4657 2592 L
+4657 2592 mt 4455 2700 L
+0.875 sg
+-465 -130 -202 -308 5122 3138 3 MP
+PP
+0 sg
+5122 3138 mt 4920 2830 L
+4920 2830 mt 4455 2700 L
+1 sg
+-202 -308 -465 -474 5587 3612 3 MP
+PP
+0 sg
+5587 3612 mt 5122 3138 L
+5122 3138 mt 4920 2830 L
+0.65625 sg
+-202 142 -465 -174 5183 3038 3 MP
+PP
+0 sg
+5183 3038 mt 4718 2864 L
+4718 2864 mt 4516 3006 L
+0.65625 sg
+-465 -1 -202 -31 5183 3038 3 MP
+PP
+0 sg
+5183 3038 mt 4981 3007 L
+4981 3007 mt 4516 3006 L
+0.71875 sg
+-202 -31 -465 -336 5648 3374 3 MP
+PP
+0 sg
+5648 3374 mt 5183 3038 L
+5183 3038 mt 4981 3007 L
+0.71875 sg
+-465 -242 -202 -125 5648 3374 3 MP
+PP
+0 sg
+5648 3374 mt 5446 3249 L
+5446 3249 mt 4981 3007 L
+0.640625 sg
+-202 198 -465 -242 5446 3249 3 MP
+PP
+0 sg
+5446 3249 mt 4981 3007 L
+4981 3007 mt 4779 3205 L
+0.640625 sg
+-465 -39 -202 -5 5446 3249 3 MP
+PP
+0 sg
+5446 3249 mt 5244 3244 L
+5244 3244 mt 4779 3205 L
+0.671875 sg
+-202 34 -465 -179 5385 3009 3 MP
+PP
+0 sg
+5385 3009 mt 4920 2830 L
+4920 2830 mt 4718 2864 L
+0.671875 sg
+-465 -174 -202 29 5385 3009 3 MP
+PP
+0 sg
+5385 3009 mt 5183 3038 L
+5183 3038 mt 4718 2864 L
+0.6875 sg
+-202 197 -465 -30 4779 3205 3 MP
+PP
+0 sg
+4779 3205 mt 4314 3175 L
+4314 3175 mt 4112 3372 L
+0.6875 sg
+-465 171 -202 -4 4779 3205 3 MP
+PP
+0 sg
+4779 3205 mt 4577 3201 L
+4577 3201 mt 4112 3372 L
+0.609375 sg
+-465 -436 -202 393 5244 3244 3 MP
+PP
+0 sg
+5244 3244 mt 5042 3637 L
+5042 3637 mt 4577 3201 L
+0.609375 sg
+-202 -4 -465 -39 5244 3244 3 MP
+PP
+0 sg
+5244 3244 mt 4779 3205 L
+4779 3205 mt 4577 3201 L
+0.78125 sg
+-202 273 -465 -436 5042 3637 3 MP
+PP
+0 sg
+5042 3637 mt 4577 3201 L
+4577 3201 mt 4375 3474 L
+0.78125 sg
+-465 10 -202 -173 5042 3637 3 MP
+PP
+0 sg
+5042 3637 mt 4840 3464 L
+4840 3464 mt 4375 3474 L
+0.625 sg
+-465 -30 -202 198 4981 3007 3 MP
+PP
+0 sg
+4981 3007 mt 4779 3205 L
+4779 3205 mt 4314 3175 L
+0.625 sg
+-202 169 -465 -1 4981 3007 3 MP
+PP
+0 sg
+4981 3007 mt 4516 3006 L
+4516 3006 mt 4314 3175 L
+0.703125 sg
+-465 -237 -202 108 4657 2592 3 MP
+PP
+0 sg
+4657 2592 mt 4455 2700 L
+4455 2700 mt 3990 2463 L
+0.6875 sg
+-202 -152 -465 -130 4920 2830 3 MP
+PP
+0 sg
+4920 2830 mt 4455 2700 L
+4455 2700 mt 4253 2548 L
+0.6875 sg
+-465 -316 -202 34 4920 2830 3 MP
+PP
+0 sg
+4920 2830 mt 4718 2864 L
+4718 2864 mt 4253 2548 L
+0.65625 sg
+-465 35 -202 273 4577 3201 3 MP
+PP
+0 sg
+4577 3201 mt 4375 3474 L
+4375 3474 mt 3910 3509 L
+0.65625 sg
+-202 137 -465 171 4577 3201 3 MP
+PP
+0 sg
+4577 3201 mt 4112 3372 L
+4112 3372 mt 3910 3509 L
+0.65625 sg
+-202 -162 -465 10 4840 3464 3 MP
+PP
+0 sg
+4840 3464 mt 4375 3474 L
+4375 3474 mt 4173 3312 L
+0.65625 sg
+-465 -138 -202 -14 4840 3464 3 MP
+PP
+0 sg
+4840 3464 mt 4638 3450 L
+4638 3450 mt 4173 3312 L
+0.71875 sg
+-202 314 -465 -527 3990 2463 3 MP
+PP
+0 sg
+3990 2463 mt 3525 1936 L
+3525 1936 mt 3323 2250 L
+0.65625 sg
+-465 -527 -202 177 4192 2286 3 MP
+PP
+0 sg
+4192 2286 mt 3990 2463 L
+3990 2463 mt 3525 1936 L
+0.703125 sg
+-202 177 -465 -306 4657 2592 3 MP
+PP
+0 sg
+4657 2592 mt 4192 2286 L
+4192 2286 mt 3990 2463 L
+0.734375 sg
+-202 -113 -465 -237 4455 2700 3 MP
+PP
+0 sg
+4455 2700 mt 3990 2463 L
+3990 2463 mt 3788 2350 L
+0.734375 sg
+-465 -198 -202 -152 4455 2700 3 MP
+PP
+0 sg
+4455 2700 mt 4253 2548 L
+4253 2548 mt 3788 2350 L
+0.6875 sg
+-202 374 -465 -316 4718 2864 3 MP
+PP
+0 sg
+4718 2864 mt 4253 2548 L
+4253 2548 mt 4051 2922 L
+0.6875 sg
+-465 -84 -202 142 4718 2864 3 MP
+PP
+0 sg
+4718 2864 mt 4516 3006 L
+4516 3006 mt 4051 2922 L
+0.859375 sg
+-202 205 -465 -385 4112 3372 3 MP
+PP
+0 sg
+4112 3372 mt 3647 2987 L
+3647 2987 mt 3445 3192 L
+0.859375 sg
+-465 -317 -202 137 4112 3372 3 MP
+PP
+0 sg
+4112 3372 mt 3910 3509 L
+3910 3509 mt 3445 3192 L
+0.78125 sg
+-465 -385 -202 197 4314 3175 3 MP
+PP
+0 sg
+4314 3175 mt 4112 3372 L
+4112 3372 mt 3647 2987 L
+0.765625 sg
+-465 15 -202 -162 4375 3474 3 MP
+PP
+0 sg
+4375 3474 mt 4173 3312 L
+4173 3312 mt 3708 3327 L
+0.765625 sg
+-202 -182 -465 35 4375 3474 3 MP
+PP
+0 sg
+4375 3474 mt 3910 3509 L
+3910 3509 mt 3708 3327 L
+0.625 sg
+-202 385 -465 -138 4638 3450 3 MP
+PP
+0 sg
+4638 3450 mt 4173 3312 L
+4173 3312 mt 3971 3697 L
+0.625 sg
+-465 317 -202 -70 4638 3450 3 MP
+PP
+0 sg
+4638 3450 mt 4436 3380 L
+4436 3380 mt 3971 3697 L
+gr
+
+4600 4877 mt 
+(EDR) s
+gs 898 388 5357 4226 MR c np
+0.796875 sg
+-202 43 -465 -267 4051 2922 3 MP
+PP
+0 sg
+4051 2922 mt 3586 2655 L
+3586 2655 mt 3384 2698 L
+0.625 sg
+-465 -267 -202 374 4253 2548 3 MP
+PP
+0 sg
+4253 2548 mt 4051 2922 L
+4051 2922 mt 3586 2655 L
+0.71875 sg
+-202 -71 -465 -84 4516 3006 3 MP
+PP
+0 sg
+4516 3006 mt 4051 2922 L
+4051 2922 mt 3849 2851 L
+0.796875 sg
+-465 -153 -202 -71 4051 2922 3 MP
+PP
+0 sg
+4051 2922 mt 3849 2851 L
+3849 2851 mt 3384 2698 L
+0.71875 sg
+-465 -324 -202 169 4516 3006 3 MP
+PP
+0 sg
+4516 3006 mt 4314 3175 L
+4314 3175 mt 3849 2851 L
+0.875 sg
+-465 -324 -202 -129 3182 2991 3 MP
+PP
+0 sg
+3182 2991 mt 2980 2862 L
+2980 2862 mt 2515 2538 L
+0.875 sg
+-202 -35 -465 -418 3182 2991 3 MP
+PP
+0 sg
+3182 2991 mt 2717 2573 L
+2717 2573 mt 2515 2538 L
+0.765625 sg
+-465 -418 -202 293 3384 2698 3 MP
+PP
+0 sg
+3384 2698 mt 3182 2991 L
+3182 2991 mt 2717 2573 L
+0.734375 sg
+-465 4 -202 136 3849 2851 3 MP
+PP
+0 sg
+3849 2851 mt 3647 2987 L
+3647 2987 mt 3182 2991 L
+0.734375 sg
+-202 293 -465 -153 3849 2851 3 MP
+PP
+0 sg
+3849 2851 mt 3384 2698 L
+3384 2698 mt 3182 2991 L
+0.765625 sg
+-202 -129 -465 4 3647 2987 3 MP
+PP
+0 sg
+3647 2987 mt 3182 2991 L
+3182 2991 mt 2980 2862 L
+0.765625 sg
+-465 -330 -202 205 3647 2987 3 MP
+PP
+0 sg
+3647 2987 mt 3445 3192 L
+3445 3192 mt 2980 2862 L
+0.84375 sg
+-202 -275 -465 -330 3445 3192 3 MP
+PP
+0 sg
+3445 3192 mt 2980 2862 L
+2980 2862 mt 2778 2587 L
+0.84375 sg
+-465 -406 -202 -199 3445 3192 3 MP
+PP
+0 sg
+3445 3192 mt 3243 2993 L
+3243 2993 mt 2778 2587 L
+0.890625 sg
+-465 -334 -202 -182 3910 3509 3 MP
+PP
+0 sg
+3910 3509 mt 3708 3327 L
+3708 3327 mt 3243 2993 L
+0.890625 sg
+-202 -199 -465 -317 3910 3509 3 MP
+PP
+0 sg
+3910 3509 mt 3445 3192 L
+3445 3192 mt 3243 2993 L
+0.78125 sg
+-202 -77 -465 -334 3708 3327 3 MP
+PP
+0 sg
+3708 3327 mt 3243 2993 L
+3243 2993 mt 3041 2916 L
+0.78125 sg
+-465 -228 -202 -183 3708 3327 3 MP
+PP
+0 sg
+3708 3327 mt 3506 3144 L
+3506 3144 mt 3041 2916 L
+0.828125 sg
+-202 402 -465 -553 3971 3697 3 MP
+PP
+0 sg
+3971 3697 mt 3506 3144 L
+3506 3144 mt 3304 3546 L
+0.65625 sg
+-202 -183 -465 15 4173 3312 3 MP
+PP
+0 sg
+4173 3312 mt 3708 3327 L
+3708 3327 mt 3506 3144 L
+0.65625 sg
+-465 -553 -202 385 4173 3312 3 MP
+PP
+0 sg
+4173 3312 mt 3971 3697 L
+3971 3697 mt 3506 3144 L
+0.5625 sg
+-202 -111 -465 317 4436 3380 3 MP
+PP
+0 sg
+4436 3380 mt 3971 3697 L
+3971 3697 mt 3769 3586 L
+0.5625 sg
+-465 77 -202 129 4436 3380 3 MP
+PP
+0 sg
+4436 3380 mt 4234 3509 L
+4234 3509 mt 3769 3586 L
+0.78125 sg
+-202 136 -465 -324 4314 3175 3 MP
+PP
+0 sg
+4314 3175 mt 3849 2851 L
+3849 2851 mt 3647 2987 L
+0.71875 sg
+-465 -100 -202 -113 3990 2463 3 MP
+PP
+0 sg
+3990 2463 mt 3788 2350 L
+3788 2350 mt 3323 2250 L
+0.625 sg
+-202 305 -465 -198 4253 2548 3 MP
+PP
+0 sg
+4253 2548 mt 3788 2350 L
+3788 2350 mt 3586 2655 L
+0.59375 sg
+-202 -123 -465 77 4234 3509 3 MP
+PP
+0 sg
+4234 3509 mt 3769 3586 L
+3769 3586 mt 3567 3463 L
+0.59375 sg
+-465 3 -202 -49 4234 3509 3 MP
+PP
+0 sg
+4234 3509 mt 4032 3460 L
+4032 3460 mt 3567 3463 L
+0.65625 sg
+-202 146 -465 -496 4192 2286 3 MP
+PP
+0 sg
+4192 2286 mt 3727 1790 L
+3727 1790 mt 3525 1936 L
+0.765625 sg
+-465 -381 -202 43 3586 2655 3 MP
+PP
+0 sg
+3586 2655 mt 3384 2698 L
+3384 2698 mt 2919 2317 L
+0.765625 sg
+-202 68 -465 -406 3586 2655 3 MP
+PP
+0 sg
+3586 2655 mt 3121 2249 L
+3121 2249 mt 2919 2317 L
+0.828125 sg
+-465 -40 -202 -111 3971 3697 3 MP
+PP
+0 sg
+3971 3697 mt 3769 3586 L
+3769 3586 mt 3304 3546 L
+0.75 sg
+-202 85 -465 -40 3769 3586 3 MP
+PP
+0 sg
+3769 3586 mt 3304 3546 L
+3304 3546 mt 3102 3631 L
+0.75 sg
+-465 168 -202 -123 3769 3586 3 MP
+PP
+0 sg
+3769 3586 mt 3567 3463 L
+3567 3463 mt 3102 3631 L
+0.640625 sg
+-202 -1 -465 -100 3788 2350 3 MP
+PP
+0 sg
+3788 2350 mt 3323 2250 L
+3323 2250 mt 3121 2249 L
+0.640625 sg
+-465 -406 -202 305 3788 2350 3 MP
+PP
+0 sg
+3788 2350 mt 3586 2655 L
+3586 2655 mt 3121 2249 L
+0.546875 sg
+-202 -1256 -465 3 4032 3460 3 MP
+PP
+0 sg
+4032 3460 mt 3567 3463 L
+3567 3463 mt 3365 2207 L
+0.546875 sg
+-465 -1591 -202 338 4032 3460 3 MP
+PP
+0 sg
+4032 3460 mt 3830 3798 L
+3830 3798 mt 3365 2207 L
+0.828125 sg
+-465 -593 -202 85 3304 3546 3 MP
+PP
+0 sg
+3304 3546 mt 3102 3631 L
+3102 3631 mt 2637 3038 L
+0.828125 sg
+-202 62 -465 -570 3304 3546 3 MP
+PP
+0 sg
+3304 3546 mt 2839 2976 L
+2839 2976 mt 2637 3038 L
+0.765625 sg
+-202 256 -465 -381 3384 2698 3 MP
+PP
+0 sg
+3384 2698 mt 2919 2317 L
+2919 2317 mt 2717 2573 L
+0.65625 sg
+-202 60 -465 -228 3506 3144 3 MP
+PP
+0 sg
+3506 3144 mt 3041 2916 L
+3041 2916 mt 2839 2976 L
+0.65625 sg
+-465 -570 -202 402 3506 3144 3 MP
+PP
+0 sg
+3506 3144 mt 3304 3546 L
+3304 3546 mt 2839 2976 L
+0.65625 sg
+-202 -293 -465 168 3567 3463 3 MP
+PP
+0 sg
+3567 3463 mt 3102 3631 L
+3102 3631 mt 2900 3338 L
+0.71875 sg
+-465 -194 -202 -77 3243 2993 3 MP
+PP
+0 sg
+3243 2993 mt 3041 2916 L
+3041 2916 mt 2576 2722 L
+0.78125 sg
+-202 -238 -465 -324 2980 2862 3 MP
+PP
+0 sg
+2980 2862 mt 2515 2538 L
+2515 2538 mt 2313 2300 L
+0.78125 sg
+-465 -287 -202 -275 2980 2862 3 MP
+PP
+0 sg
+2980 2862 mt 2778 2587 L
+2778 2587 mt 2313 2300 L
+0.71875 sg
+-202 135 -465 -406 3243 2993 3 MP
+PP
+0 sg
+3243 2993 mt 2778 2587 L
+2778 2587 mt 2576 2722 L
+0.65625 sg
+-465 1131 -202 -1256 3567 3463 3 MP
+PP
+0 sg
+3567 3463 mt 3365 2207 L
+3365 2207 mt 2900 3338 L
+0.6875 sg
+-202 1451 -465 -1591 3830 3798 3 MP
+PP
+0 sg
+3830 3798 mt 3365 2207 L
+3365 2207 mt 3163 3658 L
+0.6875 sg
+-465 -164 -202 24 3830 3798 3 MP
+PP
+0 sg
+3830 3798 mt 3628 3822 L
+3628 3822 mt 3163 3658 L
+0.84375 sg
+-202 157 -465 -593 3102 3631 3 MP
+PP
+0 sg
+3102 3631 mt 2637 3038 L
+2637 3038 mt 2435 3195 L
+0.84375 sg
+-465 -143 -202 -293 3102 3631 3 MP
+PP
+0 sg
+3102 3631 mt 2900 3338 L
+2900 3338 mt 2435 3195 L
+0.703125 sg
+-202 418 -465 -207 3163 3658 3 MP
+PP
+0 sg
+3163 3658 mt 2698 3451 L
+2698 3451 mt 2496 3869 L
+0.703125 sg
+-465 198 -202 13 3163 3658 3 MP
+PP
+0 sg
+3163 3658 mt 2961 3671 L
+2961 3671 mt 2496 3869 L
+0.671875 sg
+-465 -458 -202 307 3628 3822 3 MP
+PP
+0 sg
+3628 3822 mt 3426 4129 L
+3426 4129 mt 2961 3671 L
+0.671875 sg
+-202 13 -465 -164 3628 3822 3 MP
+PP
+0 sg
+3628 3822 mt 3163 3658 L
+3163 3658 mt 2961 3671 L
+0.890625 sg
+-202 35 -465 -563 2496 3869 3 MP
+PP
+0 sg
+2496 3869 mt 2031 3306 L
+2031 3306 mt 1829 3341 L
+0.890625 sg
+-465 -482 -202 -46 2496 3869 3 MP
+PP
+0 sg
+2496 3869 mt 2294 3823 L
+2294 3823 mt 1829 3341 L
+0.703125 sg
+-465 -563 -202 418 2698 3451 3 MP
+PP
+0 sg
+2698 3451 mt 2496 3869 L
+2496 3869 mt 2031 3306 L
+0.671875 sg
+-202 -46 -465 198 2961 3671 3 MP
+PP
+0 sg
+2961 3671 mt 2496 3869 L
+2496 3869 mt 2294 3823 L
+0.796875 sg
+-202 52 -465 -458 3426 4129 3 MP
+PP
+0 sg
+3426 4129 mt 2961 3671 L
+2961 3671 mt 2759 3723 L
+0.796875 sg
+-465 -178 -202 -228 3426 4129 3 MP
+PP
+0 sg
+3426 4129 mt 3224 3901 L
+3224 3901 mt 2759 3723 L
+0.671875 sg
+-465 -206 -202 113 2900 3338 3 MP
+PP
+0 sg
+2900 3338 mt 2698 3451 L
+2698 3451 mt 2233 3245 L
+0.671875 sg
+-202 50 -465 -143 2900 3338 3 MP
+PP
+0 sg
+2900 3338 mt 2435 3195 L
+2435 3195 mt 2233 3245 L
+0.65625 sg
+-465 -138 -202 60 3041 2916 3 MP
+PP
+0 sg
+3041 2916 mt 2839 2976 L
+2839 2976 mt 2374 2838 L
+0.65625 sg
+-202 116 -465 -194 3041 2916 3 MP
+PP
+0 sg
+3041 2916 mt 2576 2722 L
+2576 2722 mt 2374 2838 L
+-202 113 -465 1131 3365 2207 3 MP
+PP
+3365 2207 mt 2900 3338 L
+2900 3338 mt 2698 3451 L
+-465 -207 -202 1451 3365 2207 3 MP
+PP
+3365 2207 mt 3163 3658 L
+3163 3658 mt 2698 3451 L
+0.671875 sg
+-465 100 -202 52 2961 3671 3 MP
+PP
+0 sg
+2961 3671 mt 2759 3723 L
+2759 3723 mt 2294 3823 L
+0.65625 sg
+-202 85 -465 -138 2839 2976 3 MP
+PP
+0 sg
+2839 2976 mt 2374 2838 L
+2374 2838 mt 2172 2923 L
+0.65625 sg
+-465 -115 -202 62 2839 2976 3 MP
+PP
+0 sg
+2839 2976 mt 2637 3038 L
+2637 3038 mt 2172 2923 L
+0.625 sg
+-202 196 -465 -287 2778 2587 3 MP
+PP
+0 sg
+2778 2587 mt 2313 2300 L
+2313 2300 mt 2111 2496 L
+0.625 sg
+-465 -226 -202 135 2778 2587 3 MP
+PP
+0 sg
+2778 2587 mt 2576 2722 L
+2576 2722 mt 2111 2496 L
+0.703125 sg
+-202 61 -465 -206 2698 3451 3 MP
+PP
+0 sg
+2698 3451 mt 2233 3245 L
+2233 3245 mt 2031 3306 L
+0.65625 sg
+-465 -237 -202 157 2637 3038 3 MP
+PP
+0 sg
+2637 3038 mt 2435 3195 L
+2435 3195 mt 1970 2958 L
+0.65625 sg
+-202 35 -465 -115 2637 3038 3 MP
+PP
+0 sg
+2637 3038 mt 2172 2923 L
+2172 2923 mt 1970 2958 L
+0.65625 sg
+-465 -62 -202 116 2576 2722 3 MP
+PP
+0 sg
+2576 2722 mt 2374 2838 L
+2374 2838 mt 1909 2776 L
+0.65625 sg
+-202 280 -465 -226 2576 2722 3 MP
+PP
+0 sg
+2576 2722 mt 2111 2496 L
+2111 2496 mt 1909 2776 L
+0.703125 sg
+-465 -242 -202 50 2435 3195 3 MP
+PP
+0 sg
+2435 3195 mt 2233 3245 L
+2233 3245 mt 1768 3003 L
+0.703125 sg
+-202 45 -465 -237 2435 3195 3 MP
+PP
+0 sg
+2435 3195 mt 1970 2958 L
+1970 2958 mt 1768 3003 L
+0.6875 sg
+-202 164 -465 -62 2374 2838 3 MP
+PP
+0 sg
+2374 2838 mt 1909 2776 L
+1909 2776 mt 1707 2940 L
+0.6875 sg
+-465 17 -202 85 2374 2838 3 MP
+PP
+0 sg
+2374 2838 mt 2172 2923 L
+2172 2923 mt 1707 2940 L
+gr
+
+2011 4967 mt 
+(Power) s
+gs 898 388 5357 4226 MR c np
+0.703125 sg
+-202 87 -465 -242 2233 3245 3 MP
+PP
+0 sg
+2233 3245 mt 1768 3003 L
+1768 3003 mt 1566 3090 L
+0.703125 sg
+-465 -216 -202 61 2233 3245 3 MP
+PP
+0 sg
+2233 3245 mt 2031 3306 L
+2031 3306 mt 1566 3090 L
+0.703125 sg
+-202 -230 -465 17 2172 2923 3 MP
+PP
+0 sg
+2172 2923 mt 1707 2940 L
+1707 2940 mt 1505 2710 L
+0.703125 sg
+-465 -248 -202 35 2172 2923 3 MP
+PP
+0 sg
+2172 2923 mt 1970 2958 L
+1970 2958 mt 1505 2710 L
+0.703125 sg
+-202 66 -465 -216 2031 3306 3 MP
+PP
+0 sg
+2031 3306 mt 1566 3090 L
+1566 3090 mt 1364 3156 L
+0.703125 sg
+-465 -185 -202 35 2031 3306 3 MP
+PP
+0 sg
+2031 3306 mt 1829 3341 L
+1829 3341 mt 1364 3156 L
+0.703125 sg
+-465 -134 -202 45 1970 2958 3 MP
+PP
+0 sg
+1970 2958 mt 1768 3003 L
+1768 3003 mt 1303 2869 L
+0.703125 sg
+-202 159 -465 -248 1970 2958 3 MP
+PP
+0 sg
+1970 2958 mt 1505 2710 L
+1505 2710 mt 1303 2869 L
+0.6875 sg
+-202 95 -465 -134 1768 3003 3 MP
+PP
+0 sg
+1768 3003 mt 1303 2869 L
+1303 2869 mt 1101 2964 L
+0.6875 sg
+-465 -126 -202 87 1768 3003 3 MP
+PP
+0 sg
+1768 3003 mt 1566 3090 L
+1566 3090 mt 1101 2964 L
+0.703125 sg
+-203 173 -465 -126 1566 3090 3 MP
+PP
+0 sg
+1566 3090 mt 1101 2964 L
+1101 2964 mt  898 3137 L
+0.703125 sg
+-466 -19 -202 66 1566 3090 3 MP
+PP
+0 sg
+1566 3090 mt 1364 3156 L
+1364 3156 mt  898 3137 L
+gr
+
+
+end
+
+eplot
+%%EndObject
+
+epage
+end
+
+showpage
+
+%%Trailer
+%%BoundingBox:    72   195   556   583
+%%Pages: 001
+%%EOF

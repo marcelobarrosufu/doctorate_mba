@@ -1,0 +1,7 @@
+1) Third heuristic must be revised
+2) Try training using bias, generating it only at the end.
+3) Flags to control some classes, like to set 
+   when files were read.
+4) verify try/catch and exit in all relevant points.
+5) O eps esta precisando ser maior. Deve ser por causa da
+   heuristica 3 que nao anda funcionando.

@@ -1,0 +1,970 @@
+%!PS-Adobe-2.0 
+%%Creator: MATLAB, The Mathworks, Inc.
+%%Title: itertime1d.ps
+%%CreationDate: 05/06/2002  19:55:47
+%%DocumentNeededFonts: Helvetica-Bold
+%%+ Helvetica
+%%DocumentProcessColors: Cyan Magenta Yellow Black
+%%Extensions: CMYK
+%%Pages: (atend)
+%%BoundingBox: (atend)
+%%EndComments
+
+%%BeginProlog
+% MathWorks dictionary
+/MathWorks 160 dict begin
+% definition operators
+/bdef {bind def} bind def
+/ldef {load def} bind def
+/xdef {exch def} bdef
+/xstore {exch store} bdef
+% operator abbreviations
+/c  /clip ldef
+/cc /concat ldef
+/cp /closepath ldef
+/gr /grestore ldef
+/gs /gsave ldef
+/mt /moveto ldef
+/np /newpath ldef
+/cm /currentmatrix ldef
+/sm /setmatrix ldef
+/rm /rmoveto ldef
+/rl /rlineto ldef
+/s /show ldef
+/sc {setcmykcolor} bdef
+/sr /setrgbcolor ldef
+/sg /setgray ldef
+/w /setlinewidth ldef
+/j /setlinejoin ldef
+/cap /setlinecap ldef
+/rc {rectclip} bdef
+/rf {rectfill} bdef
+% page state control
+/pgsv () def
+/bpage {/pgsv save def} bdef
+/epage {pgsv restore} bdef
+/bplot /gsave ldef
+/eplot {stroke grestore} bdef
+% orientation switch
+/portraitMode 0 def /landscapeMode 1 def /rotateMode 2 def
+% coordinate system mappings
+/dpi2point 0 def
+% font control
+/FontSize 0 def
+/FMS {/FontSize xstore findfont [FontSize 0 0 FontSize neg 0 0]
+  makefont setfont} bdef
+/ISOLatin1Encoding where {pop /WindowsLatin1Encoding 256 array bdef
+ISOLatin1Encoding WindowsLatin1Encoding copy pop
+/.notdef/.notdef/quotesinglbase/florin/quotedblbase/ellipsis/dagger
+/daggerdbl/circumflex/perthousand/Scaron/guilsinglleft/OE/.notdef/.notdef
+/.notdef/.notdef/quoteleft/quoteright/quotedblleft/quotedblright/bullet
+/endash/emdash/tilde/trademark/scaron/guilsinglright/oe/.notdef/.notdef
+/Ydieresis WindowsLatin1Encoding 128 32 getinterval astore pop}
+{/WindowsLatin1Encoding StandardEncoding bdef} ifelse
+/reencode {exch dup where {pop load} {pop StandardEncoding} ifelse
+  exch dup 3 1 roll findfont dup length dict begin
+  { 1 index /FID ne {def}{pop pop} ifelse } forall
+  /Encoding exch def currentdict end definefont pop} bdef
+/isroman {findfont /CharStrings get /Agrave known} bdef
+/FMSR {3 1 roll 1 index dup isroman {reencode} {pop pop} ifelse
+  exch FMS} bdef
+/csm {1 dpi2point div -1 dpi2point div scale neg translate
+ dup landscapeMode eq {pop -90 rotate}
+  {rotateMode eq {90 rotate} if} ifelse} bdef
+% line types: solid, dotted, dashed, dotdash
+/SO { [] 0 setdash } bdef
+/DO { [.5 dpi2point mul 4 dpi2point mul] 0 setdash } bdef
+/DA { [6 dpi2point mul] 0 setdash } bdef
+/DD { [.5 dpi2point mul 4 dpi2point mul 6 dpi2point mul 4
+  dpi2point mul] 0 setdash } bdef
+% macros for lines and objects
+/L {lineto stroke} bdef
+/MP {3 1 roll moveto 1 sub {rlineto} repeat} bdef
+/AP {{rlineto} repeat} bdef
+/PDlw -1 def
+/W {/PDlw currentlinewidth def setlinewidth} def
+/PP {closepath eofill} bdef
+/DP {closepath stroke} bdef
+/MR {4 -2 roll moveto dup  0 exch rlineto exch 0 rlineto
+  neg 0 exch rlineto closepath} bdef
+/FR {MR stroke} bdef
+/PR {MR fill} bdef
+/L1i {{currentfile picstr readhexstring pop} image} bdef
+/tMatrix matrix def
+/MakeOval {newpath tMatrix currentmatrix pop translate scale
+0 0 1 0 360 arc tMatrix setmatrix} bdef
+/FO {MakeOval stroke} bdef
+/PO {MakeOval fill} bdef
+/PD {currentlinecap 1 cap 3 1 roll 2 copy mt lineto stroke
+   cap PDlw -1 eq not {PDlw w /PDlw -1 def} if} def
+/FA {newpath tMatrix currentmatrix pop translate scale
+  0 0 1 5 -2 roll arc tMatrix setmatrix stroke} bdef
+/PA {newpath tMatrix currentmatrix pop	translate 0 0 moveto scale
+  0 0 1 5 -2 roll arc closepath tMatrix setmatrix fill} bdef
+/FAn {newpath tMatrix currentmatrix pop translate scale
+  0 0 1 5 -2 roll arcn tMatrix setmatrix stroke} bdef
+/PAn {newpath tMatrix currentmatrix pop translate 0 0 moveto scale
+  0 0 1 5 -2 roll arcn closepath tMatrix setmatrix fill} bdef
+/vradius 0 def /hradius 0 def /lry 0 def
+/lrx 0 def /uly 0 def /ulx 0 def /rad 0 def
+/MRR {/vradius xdef /hradius xdef /lry xdef /lrx xdef /uly xdef
+  /ulx xdef newpath tMatrix currentmatrix pop ulx hradius add uly
+  vradius add translate hradius vradius scale 0 0 1 180 270 arc 
+  tMatrix setmatrix lrx hradius sub uly vradius add translate
+  hradius vradius scale 0 0 1 270 360 arc tMatrix setmatrix
+  lrx hradius sub lry vradius sub translate hradius vradius scale
+  0 0 1 0 90 arc tMatrix setmatrix ulx hradius add lry vradius sub
+  translate hradius vradius scale 0 0 1 90 180 arc tMatrix setmatrix
+  closepath} bdef
+/FRR {MRR stroke } bdef
+/PRR {MRR fill } bdef
+/MlrRR {/lry xdef /lrx xdef /uly xdef /ulx xdef /rad lry uly sub 2 div def
+  newpath tMatrix currentmatrix pop ulx rad add uly rad add translate
+  rad rad scale 0 0 1 90 270 arc tMatrix setmatrix lrx rad sub lry rad
+  sub translate rad rad scale 0 0 1 270 90 arc tMatrix setmatrix
+  closepath} bdef
+/FlrRR {MlrRR stroke } bdef
+/PlrRR {MlrRR fill } bdef
+/MtbRR {/lry xdef /lrx xdef /uly xdef /ulx xdef /rad lrx ulx sub 2 div def
+  newpath tMatrix currentmatrix pop ulx rad add uly rad add translate
+  rad rad scale 0 0 1 180 360 arc tMatrix setmatrix lrx rad sub lry rad
+  sub translate rad rad scale 0 0 1 0 180 arc tMatrix setmatrix
+  closepath} bdef
+/FtbRR {MtbRR stroke } bdef
+/PtbRR {MtbRR fill } bdef
+/stri 6 array def /dtri 6 array def
+/smat 6 array def /dmat 6 array def
+/tmat1 6 array def /tmat2 6 array def /dif 3 array def
+/asub {/ind2 exch def /ind1 exch def dup dup
+  ind1 get exch ind2 get sub exch } bdef
+/tri_to_matrix {
+  2 0 asub 3 1 asub 4 0 asub 5 1 asub
+  dup 0 get exch 1 get 7 -1 roll astore } bdef
+/compute_transform {
+  dmat dtri tri_to_matrix tmat1 invertmatrix 
+  smat stri tri_to_matrix tmat2 concatmatrix } bdef
+/ds {stri astore pop} bdef
+/dt {dtri astore pop} bdef
+/db {2 copy /cols xdef /rows xdef mul dup 3 mul string
+  currentfile exch readhexstring pop
+  dup 0 3 index getinterval /rbmap xdef
+  dup 2 index dup getinterval /gbmap xdef
+  1 index dup 2 mul exch getinterval /bbmap xdef pop pop}bdef
+/it {gs np dtri aload pop moveto lineto lineto cp c
+  cols rows 8 compute_transform 
+  rbmap gbmap bbmap true 3 colorimage gr}bdef
+/il {newpath moveto lineto stroke}bdef
+currentdict end def
+%%EndProlog
+
+%%BeginSetup
+MathWorks begin
+
+0 cap
+
+end
+%%EndSetup
+
+%%Page: 1 1
+%%BeginPageSetup
+%%PageBoundingBox:    77   212   548   589
+MathWorks begin
+bpage
+%%EndPageSetup
+
+%%BeginObject: obj1
+bplot
+
+/dpi2point 12 def
+portraitMode 0204 7344 csm
+
+  728   272  5650  4519 MR c np
+85 dict begin %Colortable dictionary
+/c0 { 0 0 0 sr} bdef
+/c1 { 1 1 1 sr} bdef
+/c2 { 1 0 0 sr} bdef
+/c3 { 0 1 0 sr} bdef
+/c4 { 0 0 1 sr} bdef
+/c5 { 1 1 0 sr} bdef
+/c6 { 1 0 1 sr} bdef
+/c7 { 0 1 1 sr} bdef
+c0
+1 j
+1 sg
+   0    0 6913 5185 PR
+6 w
+0 4225 5356 0 0 -4225 899 4614 4 MP
+PP
+-5356 0 0 4225 5356 0 0 -4225 899 4614 5 MP stroke
+4 w
+DO
+0 sg
+ 899 4614 mt  899  389 L
+ 899  389 mt  899  389 L
+2684 4614 mt 2684  389 L
+2684  389 mt 2684  389 L
+4469 4614 mt 4469  389 L
+4469  389 mt 4469  389 L
+6255 4614 mt 6255  389 L
+6255  389 mt 6255  389 L
+ 899 4614 mt 6255 4614 L
+6255 4614 mt 6255 4614 L
+ 899 3909 mt 6255 3909 L
+6255 3909 mt 6255 3909 L
+ 899 3205 mt 6255 3205 L
+6255 3205 mt 6255 3205 L
+ 899 2501 mt 6255 2501 L
+6255 2501 mt 6255 2501 L
+ 899 1797 mt 6255 1797 L
+6255 1797 mt 6255 1797 L
+ 899 1093 mt 6255 1093 L
+6255 1093 mt 6255 1093 L
+ 899  389 mt 6255  389 L
+6255  389 mt 6255  389 L
+SO
+6 w
+ 899  389 mt 6255  389 L
+ 899 4614 mt 6255 4614 L
+6255 4614 mt 6255  389 L
+ 899 4614 mt  899  389 L
+ 899 4614 mt 6255 4614 L
+ 899 4614 mt  899  389 L
+ 899 4614 mt  899 4560 L
+ 899  389 mt  899  442 L
+%%IncludeResource: font Helvetica-Bold
+/Helvetica-Bold /WindowsLatin1Encoding 120 FMSR
+
+ 866 4763 mt 
+(0) s
+2684 4614 mt 2684 4560 L
+2684  389 mt 2684  442 L
+2651 4763 mt 
+(5) s
+4469 4614 mt 4469 4560 L
+4469  389 mt 4469  442 L
+4403 4763 mt 
+(10) s
+6255 4614 mt 6255 4560 L
+6255  389 mt 6255  442 L
+6189 4763 mt 
+(15) s
+ 899 4614 mt  952 4614 L
+6255 4614 mt 6201 4614 L
+ 728 4660 mt 
+(-5) s
+ 899 3909 mt  952 3909 L
+6255 3909 mt 6201 3909 L
+ 798 3955 mt 
+(0) s
+ 899 3205 mt  952 3205 L
+6255 3205 mt 6201 3205 L
+ 798 3251 mt 
+(5) s
+ 899 2501 mt  952 2501 L
+6255 2501 mt 6201 2501 L
+ 731 2547 mt 
+(10) s
+ 899 1797 mt  952 1797 L
+6255 1797 mt 6201 1797 L
+ 731 1843 mt 
+(15) s
+ 899 1093 mt  952 1093 L
+6255 1093 mt 6201 1093 L
+ 731 1139 mt 
+(20) s
+ 899  389 mt  952  389 L
+6255  389 mt 6201  389 L
+ 731  435 mt 
+(25) s
+ 899  389 mt 6255  389 L
+ 899 4614 mt 6255 4614 L
+6255 4614 mt 6255  389 L
+ 899 4614 mt  899  389 L
+gs 899 389 5357 4226 MR c np
+24 w
+358 0 357 0 357 0 357 0 357 0 357 0 357 0 357 0 
+357 0 357 3 357 0 357 44 357 270 357 2745 1256 847 15 MP stroke
+gr
+
+24 w
+0 j
+24 31 -24 31 -24 -31 24 -31 1256 878 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 1613 3623 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 1970 3893 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 2327 3937 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 2684 3937 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 3041 3940 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 3398 3940 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 3755 3940 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 4112 3940 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 4469 3940 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 4826 3940 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 5183 3940 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 5540 3940 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 5897 3940 5 MP
+DP
+24 31 -24 31 -24 -31 24 -31 6255 3940 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+6 w
+0 -10 1256 852 2 MP stroke
+gr
+
+6 w
+0 -30 -30 0 0 30 30 0 1241 837 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1241 827 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -25 1613 3604 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 1598 3589 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1598 3564 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -14 1970 3869 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 1955 3854 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1955 3840 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -22 2327 3917 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 2312 3902 5 MP
+DP
+0 -30 -30 0 0 30 30 0 2312 3880 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -20 2684 3916 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 2669 3901 5 MP
+DP
+0 -30 -30 0 0 30 30 0 2669 3881 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+3041 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 3026 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+3398 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 3383 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+3755 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 3740 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+4112 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 4097 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+4469 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 4454 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+4826 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 4811 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+5183 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 5168 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+5540 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 5525 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+5897 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 5882 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+6255 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 6240 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+DA
+24 w
+358 0 357 0 357 0 357 0 357 0 357 0 357 0 357 0 
+357 2 357 11 357 27 357 103 357 664 357 662 1256 2440 15 MP stroke
+SO
+gr
+
+24 w
+0 54 -47 -27 47 -27 1240 2467 4 MP
+DP
+0 54 -47 -27 47 -27 1597 3129 4 MP
+DP
+0 54 -47 -27 47 -27 1954 3793 4 MP
+DP
+0 54 -47 -27 47 -27 2311 3896 4 MP
+DP
+0 54 -47 -27 47 -27 2668 3923 4 MP
+DP
+0 54 -47 -27 47 -27 3025 3934 4 MP
+DP
+0 54 -47 -27 47 -27 3382 3936 4 MP
+DP
+0 54 -47 -27 47 -27 3739 3936 4 MP
+DP
+0 54 -47 -27 47 -27 4096 3936 4 MP
+DP
+0 54 -47 -27 47 -27 4453 3936 4 MP
+DP
+0 54 -47 -27 47 -27 4810 3936 4 MP
+DP
+0 54 -47 -27 47 -27 5167 3936 4 MP
+DP
+0 54 -47 -27 47 -27 5524 3936 4 MP
+DP
+0 54 -47 -27 47 -27 5881 3936 4 MP
+DP
+0 54 -47 -27 47 -27 6239 3936 4 MP
+DP
+gs 899 389 5357 4226 MR c np
+6 w
+0 -13 1256 2447 2 MP stroke
+gr
+
+6 w
+0 -30 -30 0 0 30 30 0 1241 2432 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1241 2419 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -49 1613 3126 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 1598 3111 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1598 3062 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -27 1970 3780 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 1955 3765 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1955 3738 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -18 2327 3878 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 2312 3863 5 MP
+DP
+0 -30 -30 0 0 30 30 0 2312 3845 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -24 2684 3908 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 2669 3893 5 MP
+DP
+0 -30 -30 0 0 30 30 0 2669 3869 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -13 3041 3914 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 3026 3899 5 MP
+DP
+0 -30 -30 0 0 30 30 0 3026 3886 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+3398 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 3383 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+3755 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 3740 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+4112 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 4097 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+4469 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 4454 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+4826 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 4811 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+5183 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 5168 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+5540 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 5525 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+5897 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 5882 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+6255 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 6240 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+DD
+24 w
+358 0 357 0 357 0 357 0 357 2 357 2 357 4 357 7 
+357 14 357 34 357 79 357 149 357 287 357 106 1256 3225 15 MP stroke
+SO
+gr
+
+24 w
+1232 3225 mt 1280 3225 L
+1256 3201 mt 1256 3249 L
+1589 3331 mt 1637 3331 L
+1613 3307 mt 1613 3355 L
+1946 3618 mt 1994 3618 L
+1970 3594 mt 1970 3642 L
+2303 3767 mt 2351 3767 L
+2327 3743 mt 2327 3791 L
+2660 3846 mt 2708 3846 L
+2684 3822 mt 2684 3870 L
+3017 3880 mt 3065 3880 L
+3041 3856 mt 3041 3904 L
+3374 3894 mt 3422 3894 L
+3398 3870 mt 3398 3918 L
+3731 3901 mt 3779 3901 L
+3755 3877 mt 3755 3925 L
+4088 3905 mt 4136 3905 L
+4112 3881 mt 4112 3929 L
+4445 3907 mt 4493 3907 L
+4469 3883 mt 4469 3931 L
+4802 3909 mt 4850 3909 L
+4826 3885 mt 4826 3933 L
+5159 3909 mt 5207 3909 L
+5183 3885 mt 5183 3933 L
+5516 3909 mt 5564 3909 L
+5540 3885 mt 5540 3933 L
+5873 3909 mt 5921 3909 L
+5897 3885 mt 5897 3933 L
+6231 3909 mt 6279 3909 L
+6255 3885 mt 6255 3933 L
+1240 3209 mt 1272 3241 L
+1272 3209 mt 1240 3241 L
+1597 3315 mt 1629 3347 L
+1629 3315 mt 1597 3347 L
+1954 3602 mt 1986 3634 L
+1986 3602 mt 1954 3634 L
+2311 3751 mt 2343 3783 L
+2343 3751 mt 2311 3783 L
+2668 3830 mt 2700 3862 L
+2700 3830 mt 2668 3862 L
+3025 3864 mt 3057 3896 L
+3057 3864 mt 3025 3896 L
+3382 3878 mt 3414 3910 L
+3414 3878 mt 3382 3910 L
+3739 3885 mt 3771 3917 L
+3771 3885 mt 3739 3917 L
+4096 3889 mt 4128 3921 L
+4128 3889 mt 4096 3921 L
+4453 3891 mt 4485 3923 L
+4485 3891 mt 4453 3923 L
+4810 3893 mt 4842 3925 L
+4842 3893 mt 4810 3925 L
+5167 3893 mt 5199 3925 L
+5199 3893 mt 5167 3925 L
+5524 3893 mt 5556 3925 L
+5556 3893 mt 5524 3925 L
+5881 3893 mt 5913 3925 L
+5913 3893 mt 5881 3925 L
+6239 3893 mt 6271 3925 L
+6271 3893 mt 6239 3925 L
+gs 899 389 5357 4226 MR c np
+6 w
+0 -2 1256 3226 2 MP stroke
+gr
+
+6 w
+0 -30 -30 0 0 30 30 0 1241 3211 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1241 3209 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -24 1613 3343 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 1598 3328 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1598 3304 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -33 1970 3634 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 1955 3619 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1955 3586 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -28 2327 3781 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 2312 3766 5 MP
+DP
+0 -30 -30 0 0 30 30 0 2312 3738 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -32 2684 3862 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 2669 3847 5 MP
+DP
+0 -30 -30 0 0 30 30 0 2669 3815 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -17 3041 3889 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 3026 3874 5 MP
+DP
+0 -30 -30 0 0 30 30 0 3026 3857 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -15 3398 3901 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 3383 3886 5 MP
+DP
+0 -30 -30 0 0 30 30 0 3383 3871 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -15 3755 3909 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 3740 3894 5 MP
+DP
+0 -30 -30 0 0 30 30 0 3740 3879 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -13 4112 3912 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 4097 3897 5 MP
+DP
+0 -30 -30 0 0 30 30 0 4097 3884 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -10 4469 3912 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 4454 3897 5 MP
+DP
+0 -30 -30 0 0 30 30 0 4454 3887 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+4826 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 4811 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+5183 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 5168 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+5540 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 5525 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+5897 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 5882 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+6255 3909 PD
+gr
+
+0 -30 -30 0 0 30 30 0 6240 3894 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+DO
+24 w
+358 1 357 4 357 1 357 6 357 4 357 7 357 16 357 17 
+357 22 357 43 357 64 357 65 357 61 357 18 1256 3579 15 MP stroke
+SO
+gr
+
+24 w
+0 -38 -38 0 0 38 38 0 1237 3560 5 MP
+DP
+0 -38 -38 0 0 38 38 0 1594 3578 5 MP
+DP
+0 -38 -38 0 0 38 38 0 1951 3639 5 MP
+DP
+0 -38 -38 0 0 38 38 0 2308 3704 5 MP
+DP
+0 -38 -38 0 0 38 38 0 2665 3768 5 MP
+DP
+0 -38 -38 0 0 38 38 0 3022 3811 5 MP
+DP
+0 -38 -38 0 0 38 38 0 3379 3833 5 MP
+DP
+0 -38 -38 0 0 38 38 0 3736 3850 5 MP
+DP
+0 -38 -38 0 0 38 38 0 4093 3866 5 MP
+DP
+0 -38 -38 0 0 38 38 0 4450 3873 5 MP
+DP
+0 -38 -38 0 0 38 38 0 4807 3877 5 MP
+DP
+0 -38 -38 0 0 38 38 0 5164 3883 5 MP
+DP
+0 -38 -38 0 0 38 38 0 5521 3884 5 MP
+DP
+0 -38 -38 0 0 38 38 0 5878 3888 5 MP
+DP
+0 -38 -38 0 0 38 38 0 6236 3889 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+6 w
+0 -2 1256 3580 2 MP stroke
+gr
+
+6 w
+0 -30 -30 0 0 30 30 0 1241 3565 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1241 3563 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -14 1613 3604 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 1598 3589 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1598 3575 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -15 1970 3666 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 1955 3651 5 MP
+DP
+0 -30 -30 0 0 30 30 0 1955 3636 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -23 2327 3734 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 2312 3719 5 MP
+DP
+0 -30 -30 0 0 30 30 0 2312 3696 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -26 2684 3800 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 2669 3785 5 MP
+DP
+0 -30 -30 0 0 30 30 0 2669 3759 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -28 3041 3844 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 3026 3829 5 MP
+DP
+0 -30 -30 0 0 30 30 0 3026 3801 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -37 3398 3870 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 3383 3855 5 MP
+DP
+0 -30 -30 0 0 30 30 0 3383 3818 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -27 3755 3882 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 3740 3867 5 MP
+DP
+0 -30 -30 0 0 30 30 0 3740 3840 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -20 4112 3895 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 4097 3880 5 MP
+DP
+0 -30 -30 0 0 30 30 0 4097 3860 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -15 4469 3899 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 4454 3884 5 MP
+DP
+0 -30 -30 0 0 30 30 0 4454 3869 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -13 4826 3902 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 4811 3887 5 MP
+DP
+0 -30 -30 0 0 30 30 0 4811 3874 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -13 5183 3908 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 5168 3893 5 MP
+DP
+0 -30 -30 0 0 30 30 0 5168 3880 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -13 5540 3910 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 5525 3895 5 MP
+DP
+0 -30 -30 0 0 30 30 0 5525 3882 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -12 5897 3913 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 5882 3898 5 MP
+DP
+0 -30 -30 0 0 30 30 0 5882 3886 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+0 -8 6255 3912 2 MP stroke
+gr
+
+0 -30 -30 0 0 30 30 0 6240 3897 5 MP
+DP
+0 -30 -30 0 0 30 30 0 6240 3889 5 MP
+DP
+gs 899 389 5357 4226 MR c np
+gr
+
+1 sg
+0 707 1096 0 0 -707 5099 1156 4 MP
+PP
+-1096 0 0 707 1096 0 0 -707 5099 1156 5 MP stroke
+4 w
+DO
+SO
+6 w
+0 sg
+5099  449 mt 6195  449 L
+5099 1156 mt 6195 1156 L
+6195 1156 mt 6195  449 L
+5099 1156 mt 5099  449 L
+5099 1156 mt 6195 1156 L
+5099 1156 mt 5099  449 L
+5099  449 mt 6195  449 L
+5099 1156 mt 6195 1156 L
+6195 1156 mt 6195  449 L
+5099 1156 mt 5099  449 L
+%%IncludeResource: font Helvetica-Bold
+/Helvetica-Bold /WindowsLatin1Encoding 144 FMSR
+
+5502  600 mt 
+(NC=1444) s
+5502  770 mt 
+(NC=722) s
+5502  940 mt 
+(NC=321) s
+5502 1110 mt 
+(NC=160) s
+gs 5099 449 1097 708 MR c np
+24 w
+242 0 5179 549 2 MP stroke
+DA
+242 0 5179 719 2 MP stroke
+SO
+DD
+242 0 5179 890 2 MP stroke
+SO
+DO
+242 0 5179 1060 2 MP stroke
+SO
+6 w
+gr
+
+
+end
+
+eplot
+%%EndObject
+
+epage
+end
+
+showpage
+
+%%Trailer
+%%BoundingBox:    77   212   548   589
+%%Pages: 001
+%%EOF

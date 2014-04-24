@@ -1,0 +1,347 @@
+%!PS-Adobe-2.0 
+%%Creator: MATLAB, The Mathworks, Inc.
+%%Title: fs2_c2.ps
+%%CreationDate: 09/26/98  15:32:14
+%%DocumentNeededFonts: Helvetica
+%%DocumentProcessColors: Cyan Magenta Yellow Black
+%%Pages: (atend)
+%%BoundingBox: (atend)
+%%EndComments
+
+%%BeginProlog
+
+% MathWorks dictionary
+/MathWorks 150 dict begin
+
+% definition operators
+/bdef {bind def} bind def
+/ldef {load def} bind def
+/xdef {exch def} bdef
+/xstore {exch store} bdef
+
+% operator abbreviations
+/c  /clip ldef
+/cc /concat ldef
+/cp /closepath ldef
+/gr /grestore ldef
+/gs /gsave ldef
+/mt /moveto ldef
+/np /newpath ldef
+/cm /currentmatrix ldef
+/sm /setmatrix ldef
+/rc {rectclip} bdef
+/rf {rectfill} bdef
+/rm /rmoveto ldef
+/rl /rlineto ldef
+/s /show ldef
+/sc {setcmykcolor} bdef
+/sr /setrgbcolor ldef
+/w /setlinewidth ldef
+/j /setlinejoin ldef
+/cap /setlinecap ldef
+
+% page state control
+/pgsv () def
+/bpage {/pgsv save def} bdef
+/epage {pgsv restore} bdef
+/bplot /gsave ldef
+/eplot {stroke grestore} bdef
+
+% orientation switch
+/portraitMode 	0 def
+/landscapeMode 	1 def
+
+% coordinate system mappings
+/dpi2point 0 def
+
+% font control
+/FontSize 0 def
+/FMS {
+	/FontSize xstore		%save size off stack
+	findfont
+	[FontSize 0 0 FontSize neg 0 0]
+	makefont
+	setfont
+	}bdef
+
+/ISOLatin1Encoding where
+{pop
+/WindowsLatin1Encoding 256 array bdef
+ISOLatin1Encoding WindowsLatin1Encoding copy pop
+/.notdef/.notdef/quotesinglbase/florin/quotedblbase/ellipsis/dagger/daggerdbl
+/circumflex/perthousand/Scaron/guilsinglleft/OE/.notdef/.notdef/.notdef
+/.notdef/quoteleft/quoteright/quotedblleft/quotedblright/bullet/endash/emdash
+/tilde/trademark/scaron/guilsinglright/oe/.notdef/.notdef/Ydieresis
+WindowsLatin1Encoding 128 32 getinterval astore pop}
+{/WindowsLatin1Encoding StandardEncoding bdef} ifelse
+
+/reencode {
+exch dup where
+{pop load} {pop StandardEncoding} ifelse
+exch
+dup 3 1 roll
+findfont dup length dict begin
+  { 1 index /FID ne {def}{pop pop} ifelse } forall
+  /Encoding exch def
+  currentdict
+end
+definefont pop
+} bdef
+
+/isroman {
+findfont /CharStrings get
+/Agrave known
+} bdef
+
+/FMSR {
+3 1 roll 1 index
+dup isroman
+{reencode} {pop pop} ifelse
+exch FMS
+} bdef
+
+/csm {
+	1 dpi2point div -1 dpi2point div scale
+	neg translate
+	landscapeMode eq {90 rotate} if
+	} bdef
+
+% line types: solid, dotted, dashed, dotdash
+/SO { [] 0 setdash } bdef
+/DO { [.5 dpi2point mul 4 dpi2point mul] 0 setdash } bdef
+/DA { [6 dpi2point mul] 0 setdash } bdef
+/DD { [.5 dpi2point mul 4 dpi2point mul 6 dpi2point mul 4 dpi2point mul] 0 setdash } bdef
+
+% macros for lines and objects
+/L {
+	lineto
+	stroke
+	} bdef
+/MP {
+	3 1 roll moveto
+	1 sub {rlineto} repeat
+	} bdef
+/AP {
+	{rlineto} repeat
+	} bdef
+/PP {
+	closepath fill
+	} bdef
+/DP {
+	closepath stroke
+	} bdef
+/MR {
+	4 -2 roll moveto
+	dup  0 exch rlineto
+	exch 0 rlineto
+	neg  0 exch rlineto
+	closepath
+	} bdef
+/FR {
+	MR stroke
+	} bdef
+/PR {
+	MR fill
+	} bdef
+/L1i {
+	{ currentfile picstr readhexstring pop } image
+	} bdef
+
+/tMatrix matrix def
+/MakeOval {
+	newpath
+	tMatrix currentmatrix pop
+	translate scale
+	0 0 1 0 360 arc
+	tMatrix setmatrix
+	} bdef
+/FO {
+	MakeOval
+	stroke
+	} bdef
+/PO {
+	MakeOval
+	fill
+	} bdef
+
+/PD {
+	2 copy moveto lineto stroke
+	} bdef
+
+
+currentdict end def
+%%EndProlog
+
+%%BeginSetup
+MathWorks begin
+
+0 cap
+
+end
+%%EndSetup
+
+%%Page: 1 1
+%%BeginPageSetup
+%%PageBoundingBox:    56   196   545   603
+MathWorks begin
+bpage
+%%EndPageSetup
+
+%%BeginObject: graph1 1
+bplot
+
+/dpi2point 12 def
+portraitMode 0204 7332 csm
+
+  475    91  5868  4881 MR c np
+76 dict begin %Colortable dictionary
+/c0 { 0 0 0 sr} bdef
+/c1 { 1 1 1 sr} bdef
+/c2 { 1 0 0 sr} bdef
+/c3 { 0 1 0 sr} bdef
+/c4 { 0 0 1 sr} bdef
+/c5 { 1 1 0 sr} bdef
+/c6 { 1 0 1 sr} bdef
+/c7 { 0 1 1 sr} bdef
+%%IncludeResource: font Helvetica
+/Helvetica /WindowsLatin1Encoding 144 FMSR
+
+1 j
+c1
+   0    0 6912 5183 PR
+6 w
+DO
+4 w
+SO
+6 w
+c0
+ 898 4611 mt 6254 4611 L
+ 898  388 mt 6254  388 L
+ 898 4611 mt  898  388 L
+6254 4611 mt 6254  388 L
+ 898  388 mt  898  388 L
+6254 4611 mt 6254 4611 L
+ 898 4611 mt 6254 4611 L
+ 898 4611 mt  898  388 L
+ 898 4611 mt  898 4611 L
+ 898 4611 mt  898 4557 L
+ 898  388 mt  898  442 L
+ 858 4780 mt 
+(1) s
+1568 4611 mt 1568 4557 L
+1568  388 mt 1568  442 L
+1468 4780 mt 
+(1.5) s
+2237 4611 mt 2237 4557 L
+2237  388 mt 2237  442 L
+2197 4780 mt 
+(2) s
+2907 4611 mt 2907 4557 L
+2907  388 mt 2907  442 L
+2807 4780 mt 
+(2.5) s
+3576 4611 mt 3576 4557 L
+3576  388 mt 3576  442 L
+3536 4780 mt 
+(3) s
+4246 4611 mt 4246 4557 L
+4246  388 mt 4246  442 L
+4146 4780 mt 
+(3.5) s
+4915 4611 mt 4915 4557 L
+4915  388 mt 4915  442 L
+4875 4780 mt 
+(4) s
+5585 4611 mt 5585 4557 L
+5585  388 mt 5585  442 L
+5485 4780 mt 
+(4.5) s
+6254 4611 mt 6254 4557 L
+6254  388 mt 6254  442 L
+6214 4780 mt 
+(5) s
+ 898 4611 mt  952 4611 L
+6254 4611 mt 6200 4611 L
+ 783 4664 mt 
+(0) s
+ 898 4189 mt  952 4189 L
+6254 4189 mt 6200 4189 L
+ 663 4242 mt 
+(0.5) s
+ 898 3766 mt  952 3766 L
+6254 3766 mt 6200 3766 L
+ 783 3819 mt 
+(1) s
+ 898 3344 mt  952 3344 L
+6254 3344 mt 6200 3344 L
+ 663 3397 mt 
+(1.5) s
+ 898 2922 mt  952 2922 L
+6254 2922 mt 6200 2922 L
+ 783 2975 mt 
+(2) s
+ 898 2500 mt  952 2500 L
+6254 2500 mt 6200 2500 L
+ 663 2553 mt 
+(2.5) s
+ 898 2077 mt  952 2077 L
+6254 2077 mt 6200 2077 L
+ 783 2130 mt 
+(3) s
+ 898 1655 mt  952 1655 L
+6254 1655 mt 6200 1655 L
+ 663 1708 mt 
+(3.5) s
+ 898 1233 mt  952 1233 L
+6254 1233 mt 6200 1233 L
+ 783 1286 mt 
+(4) s
+ 898  810 mt  952  810 L
+6254  810 mt 6200  810 L
+ 663  863 mt 
+(4.5) s
+ 898  388 mt  952  388 L
+6254  388 mt 6200  388 L
+ 783  441 mt 
+(5) s
+ 898 4611 mt 6254 4611 L
+ 898  388 mt 6254  388 L
+ 898 4611 mt  898  388 L
+6254 4611 mt 6254  388 L
+ 898 4611 mt  898 4611 L
+6254  388 mt 6254  388 L
+gs 898 388 5357 4224 MR c np
+1339 -1543 1339 -1175 1339 -1045 1339 -266 898 4516 5 MP stroke
+
+gr 
+  36   36  898 4516 FO
+  36   36 2237 4250 FO
+  36   36 3576 3205 FO
+  36   36 4915 2030 FO
+  36   36 6254  487 FO
+gs 898 388 5357 4224 MR c np
+
+gr 
+1585  273 mt 
+(Influencia do numero de sistemas a generalizar no erro de C\
+8 ) s
+3004 4940 mt 
+(Numero de nodos) s
+ 609 3172 mt  -90 rotate
+(Erro \(unidades reais\)) s
+90 rotate
+
+end
+
+eplot
+%%EndObject graph 1
+
+epage
+end
+
+showpage
+
+%%Trailer
+%%BoundingBox:    56   196   545   603
+%%Pages: 001
+%%EOF

@@ -1,0 +1,223 @@
+%% Marcelo Barros de Almeida
+%% 9-Nov-98
+%% 20:2
+
+\documentclass{article}
+
+\usepackage{epsfig}
+
+\begin{document}
+
+\section{Resultados da simulacao para regularizcao}
+
+\subsubsection{Generalizando com 1 sistema(s)}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C6  real & C6  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+NeAr & 13.1 & 13.57719173 & 0.4771917264 & 3.642684934 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 0.47719 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 0.000123059 \\ 
+Raio para a RBF utilizado = 0.500 \\ 
+Numero de nodos = 14 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C8  real & C8  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+NeAr & 64.9 & 57.85280892 & 7.047191077 & 10.85853787 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 7.04719 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 1.19077e-015 \\ 
+Raio para a RBF utilizado = 0.150 \\ 
+Numero de nodos = 14 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C10 real & C10 simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+NeAr & 409 & 407.8029137 & 1.197086274 & 0.2926861305 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 1.19709 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 8.20711e-014 \\ 
+Raio para a RBF utilizado = 0.700 \\ 
+Numero de nodos = 14 (igual ao tamanho do conjunto de treinamento) \\ 
+\subsubsection{Generalizando com 2 sistema(s)}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C6  real & C6  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeNe & 1.8547 & 1.620305297 & 0.2343947029 & 12.6378769 \\ \hline 
+NeAr & 13.1 & 13.54346462 & 0.4434646196 & 3.385226104 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 0.33893 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 4.98755e-014 \\ 
+Raio para a RBF utilizado = 0.500 \\ 
+Numero de nodos = 13 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C8  real & C8  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeNe & 6.2245 & 6.604780433 & 0.3802804327 & 6.10941333 \\ \hline 
+NeAr & 64.9 & 73.40484929 & 8.504849288 & 13.10454436 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 4.44256 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 6.00959e-015 \\ 
+Raio para a RBF utilizado = 0.550 \\ 
+Numero de nodos = 13 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C10 real & C10 simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeNe & 24.365 & 27.38309079 & 3.018090793 & 12.38699279 \\ \hline 
+NeAr & 409 & 410.7585681 & 1.75856807 & 0.4299677432 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 2.38833 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 1.29597e-014 \\ 
+Raio para a RBF utilizado = 0.400 \\ 
+Numero de nodos = 13 (igual ao tamanho do conjunto de treinamento) \\ 
+\subsubsection{Generalizando com 3 sistema(s)}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C6  real & C6  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeNe & 1.8547 & 2.075194419 & 0.2204944192 & 11.88841426 \\ \hline 
+NeAr & 13.1 & 14.41575273 & 1.315752725 & 10.04391393 \\ \hline 
+NeNe & 4.105 & 4.096288448 & 0.008711552149 & 0.2122180792 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 0.51499 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 6.17875e-006 \\ 
+Raio para a RBF utilizado = 0.900 \\ 
+Numero de nodos = 12 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C8  real & C8  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeNe & 6.2245 & 6.562203123 & 0.3377031229 & 5.425385539 \\ \hline 
+NeAr & 64.9 & 73.86309329 & 8.963093287 & 13.8106214 \\ \hline 
+NeNe & 12.717 & -0.8398437039 & 13.5568437 & 106.6041024 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 7.61921 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 6.40969e-015 \\ 
+Raio para a RBF utilizado = 0.500 \\ 
+Numero de nodos = 12 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C10 real & C10 simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeNe & 24.365 & 33.24783223 & 8.882832227 & 36.45734548 \\ \hline 
+NeAr & 409 & 417.5869149 & 8.58691488 & 2.099490191 \\ \hline 
+NeNe & 51.541 & 53.26854575 & 1.727545754 & 3.35178936 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 6.39910 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 2.70247e-014 \\ 
+Raio para a RBF utilizado = 0.600 \\ 
+Numero de nodos = 12 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Num. de Sist. a Gen. & C6 & C8 & C10\\ \hline \hline 
+
+1 
+& 0.4771917264 
+& 7.047191077 
+& 1.197086274 
+\\ \hline 
+2 
+& 0.3389296612 
+& 4.44256486 
+& 2.388329431 
+\\ \hline 
+3 
+& 0.5149862322 
+& 7.619213371 
+& 6.399097621 
+\\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+\section{Dados gerais sobre a simulacao}
+
+Data =  9-Nov-98 \\ 
+Hora = 20:02 \\ 
+Numero de sistemas utilizados = 28 \\ 
+Numero maximo de sistemas utilizado para validacao =  5 \\ 
+Numero de simulacoes realizadas = 3276 \\ 
+ Sistemas utilizados: \\ 
+\begin{center}
+( 1) \hspace{1cm} HeHe \\ 
+( 2) \hspace{1cm} HeNe \\ 
+( 3) \hspace{1cm} HeAr \\ 
+( 4) \hspace{1cm} HeKr \\ 
+( 5) \hspace{1cm} HeXe \\ 
+( 6) \hspace{1cm} NeNe \\ 
+( 7) \hspace{1cm} NeAr \\ 
+( 8) \hspace{1cm} NeKr \\ 
+( 9) \hspace{1cm} ArAr \\ 
+(10) \hspace{1cm} ArKr \\ 
+(11) \hspace{1cm} ArXe \\ 
+(12) \hspace{1cm} KrKr \\ 
+(13) \hspace{1cm} KrXe \\ 
+(14) \hspace{1cm} XeXe \\ 
+\end{center}
+
+\end{document}

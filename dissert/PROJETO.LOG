@@ -1,0 +1,150 @@
+This is TeX, Version 3.1415 (C version 6.0) (format=latex2e 95.5.4)  31 OCT 1998 15:43
+**&latex2e c:/dissert/projeto.tex
+(c:/dissert/projeto.tex
+LaTeX2e <1994/02/01> PRELIMINARY TEST RELEASE
+Hyphenation patterns for english, portuges, loaded.
+(c:/tex/texinput/article.cls
+Standard Document Class `article' <1994/01/31>.
+(c:/tex/texinput/size10.clo)
+\c@part=\count83
+\c@section=\count84
+\c@subsection=\count85
+\c@subsubsection=\count86
+\c@paragraph=\count87
+\c@subparagraph=\count88
+\c@figure=\count89
+\c@table=\count90
+\abovecaptionskip=\skip41
+\belowcaptionskip=\skip42
+\bibindent=\dimen104
+) (c:/tex/texinput/graphicx.sty
+(c:/tex/texinput/keyval.sty
+Package: keyval 1994/02/01 v1.06 (DPC)
+) (c:/tex/texinput/graphics.sty
+(c:/tex/texinput/trig.sty) (c:/tex/texinput/dvips.def))
+\Gin@req@height=\dimen105
+\Gin@req@width=\dimen106
+) (projeto.aux)
+Font Note: Check substitution defaults for T1/cmr/m/n on input line 7.
+Font Note: ... okay on input line 7.
+Font Note: Check substitution defaults for OT1/cmr/m/n on input line 7.
+Font Note: ... okay on input line 7.
+Font Note: Check substitution defaults for OML/cmm/m/it on input line 7.
+Font Note: ... okay on input line 7.
+Font Note: Check substitution defaults for OMS/cmsy/m/n on input line 7.
+Font Note: ... okay on input line 7.
+Font Note: Check substitution defaults for OMX/cmex/m/n on input line 7.
+Font Note: ... okay on input line 7.
+Font Note: Check substitution defaults for U/cmr/m/n on input line 7.
+Font Note: ... okay on input line 7.
+ [1
+
+]
+LaTeX Warning: Citation `TIKHONOV7701' on page 1 undefined on input line 54.
+LaTeX Warning: Citation `BISHOP9501' on page 1 undefined on input line 55.
+LaTeX Warning: Citation `COVER6501' on page 1 undefined on input line 93.
+Font Note: External font `cmex10' loaded for size <7> on input line 95.
+Font Note: External font `cmex10' loaded for size <5> on input line 95.
+LaTeX Warning: Citation `POWELL8501' on page 1 undefined on input line 105.
+LaTeX Warning: Citation `POGGIO9001' on page 1 undefined on input line 109.
+[1]
+LaTeX Warning: Reference `FIGURA1' on page 2 undefined on input line 129.
+LaTeX Warning: File `figura1.eps' not found on input line 136.
+LaTeX error.  See LaTeX manual for explanation.
+              Type  H <return>  for immediate help.
+! File `figura1.eps' not found.
+\@latexerr ...rcontextlines \m@ne \errmessage {#1}
+                                                  \endgroup 
+l.136 ...aphics[width=8cm,height=7cm]{figura1.eps}
+                                                  
+? 
+LaTeX error.  See LaTeX manual for explanation.
+              Type  H <return>  for immediate help.
+! Cannot determine size of graphic in figura1.eps (no BoundingBox)..
+\@latexerr ...rcontextlines \m@ne \errmessage {#1}
+                                                  \endgroup 
+l.136 ...aphics[width=8cm,height=7cm]{figura1.eps}
+                                                  
+? 
+<figura1.eps>
+LaTeX Warning: Reference `FIGURA2' on page 2 undefined on input line 142.
+LaTeX Warning: File `figura2.eps' not found on input line 148.
+LaTeX error.  See LaTeX manual for explanation.
+              Type  H <return>  for immediate help.
+! File `figura2.eps' not found.
+\@latexerr ...rcontextlines \m@ne \errmessage {#1}
+                                                  \endgroup 
+l.148 ...aphics[width=8cm,height=7cm]{figura2.eps}
+                                                  
+? 
+LaTeX error.  See LaTeX manual for explanation.
+              Type  H <return>  for immediate help.
+! Cannot determine size of graphic in figura2.eps (no BoundingBox)..
+\@latexerr ...rcontextlines \m@ne \errmessage {#1}
+                                                  \endgroup 
+l.148 ...aphics[width=8cm,height=7cm]{figura2.eps}
+                                                  
+? 
+<figura2.eps>
+LaTeX Warning: Reference `FIGURA3' on page 2 undefined on input line 160.
+LaTeX Warning: File `figura3.eps' not found on input line 165.
+LaTeX error.  See LaTeX manual for explanation.
+              Type  H <return>  for immediate help.
+! File `figura3.eps' not found.
+\@latexerr ...rcontextlines \m@ne \errmessage {#1}
+                                                  \endgroup 
+l.165 ...cs[width=9.5cm,height=7.5cm]{figura3.eps}
+                                                  
+? 
+LaTeX error.  See LaTeX manual for explanation.
+              Type  H <return>  for immediate help.
+! Cannot determine size of graphic in figura3.eps (no BoundingBox)..
+\@latexerr ...rcontextlines \m@ne \errmessage {#1}
+                                                  \endgroup 
+l.165 ...cs[width=9.5cm,height=7.5cm]{figura3.eps}
+                                                  
+? 
+<figura3.eps>
+LaTeX Warning: Citation `BISHOP9502' on page 2 undefined on input line 171.
+[2] [3]
+LaTeX Warning: Citation `NEDELKOV7201' on page 4 undefined on input line 183.
+LaTeX Warning: Citation `HAFT9401' on page 4 undefined on input line 187.
+LaTeX Warning: Reference `EQ1' on page 4 undefined on input line 212.
+LaTeX Warning: Citation `MAITLAN8701' on page 4 undefined on input line 214.
+[4]
+LaTeX Warning: Citation `JPBRAGA9701' on page 5 undefined on input line 260.
+
+Overfull \hbox (25.16728pt too wide) in paragraph at lines 269--289
+[] 
+
+\hbox(53.29997+48.29997)x372.0
+.\hbox(53.29997+48.29997)x397.16728
+..\mathon
+..\vbox(53.29997+48.29997)x397.16728
+...\rule(0.4+0.0)x397.16728
+...\hbox(8.39996+3.60004)x397.16728 []
+...\rule(0.4+0.0)x397.16728
+...\glue 2.0
+...\glue -0.4
+...etc.
+..\mathoff
+.\penalty 10000
+.\glue(\parfillskip) 0.0 plus 1.0fil
+.\glue(\rightskip) 0.0
+
+No file projeto.bbl.
+[5] [6]
+LaTeX Warning: There are unresolved references.
+(projeto.aux)
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+ ) 
+Here is how much of TeX's memory you used:
+ 578 strings out of 11407
+ 5997 string characters out of 77769
+ 52487 words of memory out of 262141
+ 3019 multiletter control sequences out of 9500
+ 5803 words of font info for 21 fonts, out of 100000 for 255
+ 24 hyphenation exceptions out of 607
+ 25i,7n,22p,325b,236s stack positions out of 300i,40n,60p,3000b,4000s
+
+Output written on projeto.dvi (7 pages, 19572 bytes).

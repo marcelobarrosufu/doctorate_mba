@@ -1,0 +1,130 @@
+This is TeX, Version 3.1415 (C version 6.0) (format=latex2e 95.5.4)  10 NOV 1998 05:03
+**&latex2e c:/temp/c6_15/c6.tex
+(c:/temp/c6_15/c6.tex
+LaTeX2e <1994/02/01> PRELIMINARY TEST RELEASE
+Hyphenation patterns for english, portuges, loaded.
+(c:/tex/texinput/article.cls
+Standard Document Class `article' <1994/01/31>.
+(c:/tex/texinput/size10.clo)
+\c@part=\count83
+\c@section=\count84
+\c@subsection=\count85
+\c@subsubsection=\count86
+\c@paragraph=\count87
+\c@subparagraph=\count88
+\c@figure=\count89
+\c@table=\count90
+\abovecaptionskip=\skip41
+\belowcaptionskip=\skip42
+\bibindent=\dimen104
+) (c:/tex/texinput/epsfig.sty
+Package: epsfig 94/06/071.3(SPQR)
+
+(c:/tex/texinput/graphicx.sty (c:/tex/texinput/keyval.sty
+Package: keyval 1994/02/01 v1.06 (DPC)
+)
+(c:/tex/texinput/graphics.sty (c:/tex/texinput/trig.sty)
+(c:/tex/texinput/dvips.def))
+\Gin@req@height=\dimen105
+\Gin@req@width=\dimen106
+)
+\epsfxsize=\dimen107
+\epsfysize=\dimen108
+) (c6.aux)
+Font Note: Check substitution defaults for T1/cmr/m/n on input line 9.
+Font Note: ... okay on input line 9.
+Font Note: Check substitution defaults for OT1/cmr/m/n on input line 9.
+Font Note: ... okay on input line 9.
+Font Note: Check substitution defaults for OML/cmm/m/it on input line 9.
+Font Note: ... okay on input line 9.
+Font Note: Check substitution defaults for OMS/cmsy/m/n on input line 9.
+Font Note: ... okay on input line 9.
+Font Note: Check substitution defaults for OMX/cmex/m/n on input line 9.
+Font Note: ... okay on input line 9.
+Font Note: Check substitution defaults for U/cmr/m/n on input line 9.
+Font Note: ... okay on input line 9.
+Font Note: External font `cmex10' loaded for size <7> on input line 16.
+Font Note: External font `cmex10' loaded for size <5> on input line 16.
+
+Underfull \hbox (badness 10000) in paragraph at lines 27--31
+
+
+\hbox(0.0+0.0)x372.0
+.\glue(\rightskip) 0.0
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 43--47
+
+
+\hbox(0.0+0.0)x372.0
+.\glue(\rightskip) 0.0
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 59--63
+
+
+\hbox(0.0+0.0)x372.0
+.\glue(\rightskip) 0.0
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 78--82
+
+
+\hbox(0.0+0.0)x372.0
+.\glue(\rightskip) 0.0
+
+[1
+
+]
+Underfull \hbox (badness 10000) in paragraph at lines 95--99
+
+
+\hbox(0.0+0.0)x372.0
+.\glue(\rightskip) 0.0
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 112--116
+
+
+\hbox(0.0+0.0)x372.0
+.\glue(\rightskip) 0.0
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 132--136
+
+
+\hbox(0.0+0.0)x372.0
+.\glue(\rightskip) 0.0
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 150--154
+
+
+\hbox(0.0+0.0)x372.0
+.\glue(\rightskip) 0.0
+
+[2]
+Underfull \hbox (badness 10000) in paragraph at lines 168--172
+
+
+\hbox(0.0+0.0)x372.0
+.\glue(\rightskip) 0.0
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 200--206
+
+
+\hbox(0.0+0.0)x372.0
+.\glue(\rightskip) 0.0
+
+[3] (c6.aux) ) 
+Here is how much of TeX's memory you used:
+ 563 strings out of 11407
+ 5846 string characters out of 77769
+ 53310 words of memory out of 262141
+ 3023 multiletter control sequences out of 9500
+ 4553 words of font info for 17 fonts, out of 100000 for 255
+ 16 hyphenation exceptions out of 607
+ 32i,6n,22p,214b,170s stack positions out of 300i,40n,60p,3000b,4000s
+
+Output written on c6.dvi (3 pages, 10640 bytes).

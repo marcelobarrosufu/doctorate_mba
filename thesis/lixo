@@ -1,0 +1,785 @@
+This is pdfTeX, Version 3.1415926-2.4-1.40.13 (MiKTeX 2.9)
+entering extended mode
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\maintese.tex
+LaTeX2e <2011/06/27>
+Babel <v3.8m> and hyphenation patterns for english, afrikaans, ancientgreek, ar
+abic, armenian, assamese, basque, bengali, bokmal, bulgarian, catalan, coptic, 
+croatian, czech, danish, dutch, esperanto, estonian, farsi, finnish, french, ga
+lician, german, german-x-2012-05-30, greek, gujarati, hindi, hungarian, iceland
+ic, indonesian, interlingua, irish, italian, kannada, kurmanji, latin, latvian,
+ lithuanian, malayalam, marathi, mongolian, mongolianlmc, monogreek, ngerman, n
+german-x-2012-05-30, nynorsk, oriya, panjabi, pinyin, polish, portuguese, roman
+ian, russian, sanskrit, serbian, slovak, slovenian, spanish, swedish, swissgerm
+an, tamil, telugu, turkish, turkmen, ukenglish, ukrainian, uppersorbian, usengl
+ishmax, welsh, loaded.
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\base\book.cls"
+Document Class: book 2007/10/19 v1.4h Standard LaTeX document class
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\base\bk12.clo"))
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\litc.sty
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\amsmath\amsbsy.sty"
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\amsmath\amsgen.sty"))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\amsfonts\amssymb.sty"
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\amsfonts\amsfonts.sty"))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\amsmath\amsmath.sty"
+For additional information on amsmath, use the `?' option.
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\amsmath\amstext.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\amsmath\amsopn.sty"))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\amscls\amsthm.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\base\latexsym.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\psnfss\pifont.sty"
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\psnfss\upzd.fd")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\psnfss\upsy.fd"))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\graphics\graphicx.sty"
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\graphics\keyval.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\graphics\graphics.sty"
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\graphics\trig.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\00miktex\graphics.cfg")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\graphics\dvips.def")))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\float\float.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\wrapfig\wrapfig.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\setspace\setspace.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\ltxmisc\url.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\base\inputenc.sty"
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\base\latin1.def"))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\generic\babel\babel.sty"
+*************************************
+* Local config file bblopts.cfg used
+*
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\00miktex\bblopts.cfg")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\generic\babel\portuges.ldf"
+("C:\Program Files (x86)\MiKTeX 2.9\tex\generic\babel\babel.def"))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\generic\babel\english.ldf"))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\base\fontenc.sty"
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\base\t1enc.def"))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\titlesec\titlesec.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\tools\xspace.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\titlesec\titletoc.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\caption\caption.sty"
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\caption\caption3.sty"))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\fancyhdr\fancyhdr.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\psfrag\psfrag.sty"))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\tools\layout.sty")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\algorithms\algorithm.sty"
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\base\ifthen.sty"))
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\algorithms\algorithmic.sty")
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\maintese.aux)
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\amsfonts\umsa.fd")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\amsfonts\umsb.fd")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\base\ulasy.fd")
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\base\t1cmtt.fd") [1] [2]
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/folhaderosto.tex
+("C:\Program Files (x86)\MiKTeX 2.9\tex\latex\base\t1cmss.fd")
+Underfull \hbox (badness 1005) in paragraph at lines 31--31
+\T1/cmr/m/n/12 par-cial para ob-ten-ção do grau de dou-tor em
+
+Underfull \hbox (badness 10000) in paragraph at lines 31--31
+
+
+Overfull \hbox (67.17543pt too wide) in paragraph at lines 24--45
+|  $[]$
+
+Overfull \hbox (89.93771pt too wide) in paragraph at lines 24--45
+|  $[]$ 
+[1]) [2] (C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/thanks.tex
+Overfull \hbox (40.0pt too wide) in paragraph at lines 1--1
+|[] 
+[3] [4])
+Overfull \hbox (40.0pt too wide) in paragraph at lines 102--102
+|[] 
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\maintese.toc [1]
+[2]) [3] [4]
+Overfull \hbox (40.0pt too wide) in paragraph at lines 104--104
+|[] 
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\maintese.lof [5]
+[6]) [7] [8]
+Overfull \hbox (40.0pt too wide) in paragraph at lines 107--107
+|[] 
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\maintese.lot [9])
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/abbrev.tex [10]
+Overfull \hbox (40.0pt too wide) in paragraph at lines 5--5
+|[] 
+[11])
+Overfull \hbox (17.14551pt too wide) in paragraph at lines 82--114
+[][]
+
+Underfull \vbox (badness 10000) has occurred while \output is active [12]
+[13] [14]
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/abstract.tex
+
+Package Fancyhdr Warning: \headheight is too small (12.0pt): 
+ Make it at least 14.49998pt.
+ We now make it that large for the rest of the document.
+ This may cause the page layout to be inconsistent, however.
+
+[1] [2]
+Overfull \hbox (40.0pt too wide) in paragraph at lines 1--1
+|[] 
+) (C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/intro.tex [3]
+[4]
+Chapter 1.
+
+Overfull \hbox (40.0pt too wide) in paragraph at lines 2--2
+|[] 
+[5] [6] [7] [8] [9])
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/learngener.tex
+[10]
+Chapter 2.
+
+Overfull \hbox (40.0pt too wide) in paragraph at lines 2--2
+|[] 
+<figs/machine_learning.eps> [11] [12] [13] [14] [15]
+<figs/erm_consistency.eps>
+Underfull \vbox (badness 1320) has occurred while \output is active [16]
+Overfull \hbox (0.40948pt too wide) in paragraph at lines 320--326
+[]\T1/cmr/m/n/12 ``The VC di-men-sion of a set of in-di-ca-tor func-tions $\OML
+/cmm/m/it/12 f\OT1/cmr/m/n/12 (\OT1/cmr/bx/n/12 x\OML/cmm/m/it/12 ; \OT1/cmr/bx
+/n/12 w\OT1/cmr/m/n/12 )$\T1/cmr/m/n/12 ,
+<figs/vcdimension2.eps> [17] [18] <figs/srm.eps> [19])
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/introsvm.tex
+[20]
+Chapter 3.
+
+Overfull \hbox (40.0pt too wide) in paragraph at lines 1--1
+|[] 
+[21] <figs/hiperotimo.eps> [22]
+
+Package amsmath Warning: Foreign command \over;
+(amsmath)                \frac or \genfrac should be used instead
+(amsmath)                 on input line 131.
+
+[23] [24]
+Underfull \vbox (badness 10000) has occurred while \output is active [25]
+[26] <figs/implicitmapping.eps>
+Overfull \hbox (65.94017pt too wide) in paragraph at lines 399--399
+ [][] 
+[27]
+Overfull \hbox (0.36356pt too wide) detected at line 455
+\OMS/cmsy/m/n/12 k\OT1/cmr/bx/n/12 w\OMS/cmsy/m/n/12 k[] \OT1/cmr/m/n/12 = [] \
+OML/cmm/m/it/12 []y[][]\OT1/cmr/m/n/12 (\OT1/cmr/bx/n/12 x[]\OT1/cmr/m/n/12 )[
+] [] \OML/cmm/m/it/12 []y[][]\OT1/cmr/m/n/12 (\OT1/cmr/bx/n/12 x[]\OT1/cmr/m/n
+/12 ) = [] [] \OML/cmm/m/it/12 [][]y[]y[][]\OT1/cmr/m/n/12 (\OT1/cmr/bx/n/12 
+x[]\OT1/cmr/m/n/12 )[][](\OT1/cmr/bx/n/12 x[]\OT1/cmr/m/n/12 )
+
+Underfull \vbox (badness 10000) has occurred while \output is active [28]
+<figs/exemplo_xadrez.ps> <figs/decisao_exemplo_xadrez.ps> [29])
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/svmtraining.tex
+[30]
+Chapter 4.
+
+Overfull \hbox (40.0pt too wide) in paragraph at lines 1--1
+|[] 
+
+Underfull \vbox (badness 4621) has occurred while \output is active [31]
+Underfull \hbox (badness 10000) in paragraph at lines 43--44
+[]\T1/cmr/m/n/12 Non-bound sup-port vec-tor,
+
+Underfull \hbox (badness 2285) in paragraph at lines 43--44
+\T1/cmr/m/n/12 placed on the mar-gin in the
+
+Overfull \hbox (4.79773pt too wide) in paragraph at lines 39--47
+ [] 
+<figs/KKT2.eps> <figs/feasible.eps> [32] [33] [34]
+Underfull \vbox (badness 3323) has occurred while \output is active [35]
+Underfull \vbox (badness 10000) has occurred while \output is active [36]
+Underfull \vbox (badness 10000) has occurred while \output is active [37]
+[38] [39]
+Underfull \vbox (badness 10000) has occurred while \output is active [40]
+Underfull \vbox (badness 10000) has occurred while \output is active [41]
+Overfull \hbox (36.5553pt too wide) detected at line 653
+\OML/cmm/m/it/12 E[] \OT1/cmr/m/n/12 = [] \OML/cmm/m/it/12 []y[]K[] \OT1/cmr/m
+/n/12 + \OML/cmm/m/it/12 b \OMS/cmsy/m/n/12   \OML/cmm/m/it/12 y[] \OT1/cmr/m/n
+/12 = [] \OML/cmm/m/it/12 []y[]K[] \OT1/cmr/m/n/12 + \OML/cmm/m/it/12 []y[]K[
+] \OT1/cmr/m/n/12 + [] \OML/cmm/m/it/12 []y[] \OT1/cmr/m/n/12 + \OML/cmm/m/it/
+12 []y[] \OMS/cmsy/m/n/12   \OML/cmm/m/it/12 y[]
+
+Overfull \hbox (3.74362pt too wide) detected at line 659
+\OML/cmm/m/it/12 E[] \OT1/cmr/m/n/12 = [] \OML/cmm/m/it/12 []y[]K[] \OT1/cmr/m
+/n/12 + (\OML/cmm/m/it/12 [] \OMS/cmsy/m/n/12   \OT1/cmr/m/n/12 \OML/cmm/m/it
+/12 []\OT1/cmr/m/n/12 )\OML/cmm/m/it/12 y[]K[] \OT1/cmr/m/n/12 + [] \OML/cmm/m
+/it/12 []y[] \OT1/cmr/m/n/12 + (\OML/cmm/m/it/12 [] \OMS/cmsy/m/n/12   \OT1/c
+mr/m/n/12 \OML/cmm/m/it/12 []\OT1/cmr/m/n/12 )\OML/cmm/m/it/12 y[] \OMS/cmsy/
+m/n/12   \OML/cmm/m/it/12 y[]
+
+Underfull \vbox (badness 4217) has occurred while \output is active [42]
+[43] [44]
+Overfull \hbox (3.251pt too wide) detected at line 888
+ []$[]  \OML/cmm/m/it/12 W\OT1/cmr/m/n/12 (\OML/cmm/m/it/12 []; []\OT1/cmr/m/
+n/12 ) = \OML/cmm/m/it/12 [] \OT1/cmr/m/n/12 + \OML/cmm/m/it/12 [] \OT1/cmr/m
+/n/12 + [] \OML/cmm/m/it/12 [] \OMS/cmsy/m/n/12   [] []$ 
+
+Underfull \vbox (badness 10000) has occurred while \output is active [45]
+Overfull \hbox (28.81052pt too wide) detected at line 902
+ []$[]  \OML/cmm/m/it/12 W\OT1/cmr/m/n/12 (\OML/cmm/m/it/12 []; []\OT1/cmr/m/
+n/12 ) = \OML/cmm/m/it/12 [] \OT1/cmr/m/n/12 + \OML/cmm/m/it/12 [] \OT1/cmr/m
+/n/12 + \OMS/cmsy/m/n/12 C[]   []\OML/cmm/m/it/12 []K[] \OMS/cmsy/m/n/12   []\
+OML/cmm/m/it/12 []K[] \OMS/cmsy/m/n/12   \OML/cmm/m/it/12 [][]y[]y[]K[]\OMS/
+cmsy/m/n/12  $ 
+
+Overfull \hbox (8.60332pt too wide) detected at line 913
+ []$[]  \OML/cmm/m/it/12 W\OT1/cmr/m/n/12 (\OML/cmm/m/it/12 []; []\OT1/cmr/m/
+n/12 ) = \OML/cmm/m/it/12 [] \OT1/cmr/m/n/12 + \OML/cmm/m/it/12 [] \OMS/cmsy/
+m/n/12   []\OML/cmm/m/it/12 []K[] \OMS/cmsy/m/n/12   []\OML/cmm/m/it/12 []K[]
+ \OMS/cmsy/m/n/12   \OML/cmm/m/it/12 [][]y[]y[]K[]\OMS/cmsy/m/n/12  $ 
+
+Underfull \vbox (badness 10000) has occurred while \output is active [46]
+Underfull \vbox (badness 10000) has occurred while \output is active [47]
+Underfull \vbox (badness 10000) has occurred while \output is active [48]
+<figs/yn_neq_ym.eps>
+Underfull \vbox (badness 10000) has occurred while \output is active [49]
+<figs/yn_eq_ym.eps>
+Overfull \hbox (49.19658pt too wide) in paragraph at lines 1175--1198
+ [][] 
+
+Underfull \vbox (badness 10000) has occurred while \output is active [50]
+Underfull \vbox (badness 1454) has occurred while \output is active [51])
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/svmkm.tex [52]
+Chapter 5.
+
+Overfull \hbox (40.0pt too wide) in paragraph at lines 2--2
+|[] 
+[53]
+Underfull \vbox (badness 2717) has occurred while \output is active [54]
+[55] [56] [57] [58] [59]
+Underfull \vbox (badness 10000) has occurred while \output is active [60]
+<figs/bayesrule.eps> [61] [62] [63] <figs/dataexe1.ps>
+<figs/simul2full-nc30.ps>
+Overfull \hbox (44.06209pt too wide) in paragraph at lines 553--563
+ [][] 
+<figs/sv2.ps> <figs/nsv2.ps>
+Underfull \vbox (badness 3884) has occurred while \output is active [64]
+[65] [66] [67] [68]
+Underfull \vbox (badness 3884) has occurred while \output is active [69]
+Underfull \vbox (badness 10000) has occurred while \output is active [70]
+<figs/alltimes1d.ps> <figs/numvecs1d.ps> <figs/gene1d.ps> <figs/swaps1d.ps>
+<figs/calcdist1d.ps> <figs/itertime1d.ps>
+Overfull \hbox (53.25163pt too wide) in paragraph at lines 835--858
+ [][] 
+
+Overfull \hbox (55.42133pt too wide) in paragraph at lines 868--892
+ [][] 
+[71] [72] [73] [74] [75] [76] [77]
+Overfull \hbox (5.95547pt too wide) in paragraph at lines 1008--1019
+\T1/cmr/m/n/12 SVD (Sin-gu-lar Value De-com-po-si-tion) [[]] is $\OML/cmm/m/it/
+12 O\OT1/cmr/m/n/12 (\OML/cmm/m/it/12 pm[] \OT1/cmr/m/n/12 + \OML/cmm/m/it/12 m
+[]\OT1/cmr/m/n/12 )$ \T1/cmr/m/n/12 and $\OML/cmm/m/it/12 O\OT1/cmr/m/n/12 (\OM
+L/cmm/m/it/12 pm[] \OT1/cmr/m/n/12 +
+
+Underfull \vbox (badness 3884) has occurred while \output is active [78]
+[79] <figs/alltimes1e.ps> <figs/gene1e.ps> <figs/timestopn.ps>
+<figs/genstopn.ps>
+Overfull \hbox (75.52094pt too wide) in paragraph at lines 1152--1260
+ [][] 
+
+Overfull \hbox (56.77405pt too wide) in paragraph at lines 1271--1373
+ [][] 
+[80] [81] [82] [83] [84] [85] [86] [87]
+Underfull \vbox (badness 3884) has occurred while \output is active [88]
+[89] [90] [91] <figs/kminitime_no.ps> <figs/kmtime_no.ps> <figs/svmtime_no.ps>
+<figs/totaltime_no.ps> <figs/trainsize_no.ps> <figs/generaliz_no.ps>
+<figs/numsv_no.ps> <figs/svfrommix_no.ps>
+
+LaTeX Warning: Float too large for page by 7.19914pt on input line 1864.
+
+<figs/kminitime_fe.ps> <figs/kmtime_fe.ps> <figs/svmtime_fe.ps>
+<figs/totaltime_fe.ps> <figs/trainsize_fe.ps> <figs/generaliz_fe.ps>
+<figs/numsv_fe.ps> <figs/svfrommix_fe.ps>
+
+LaTeX Warning: Float too large for page by 7.19914pt on input line 1882.
+
+<figs/kminitime_fs.ps> <figs/kmtime_fs.ps> <figs/svmtime_fs.ps>
+<figs/totaltime_fs.ps> <figs/trainsize_fs.ps> <figs/generaliz_fs.ps>
+<figs/numsv_fs.ps> <figs/svfrommix_fs.ps>
+
+LaTeX Warning: Float too large for page by 7.19914pt on input line 1900.
+
+) (C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/svmedr.tex
+[92] [93] [94] [95] [96] [97] [98] [99] [100] [101] [102]
+Chapter 6.
+
+Overfull \hbox (40.0pt too wide) in paragraph at lines 2--2
+|[] 
+
+Overfull \hbox (7.93823pt too wide) in paragraph at lines 9--25
+\T1/cmr/m/n/12 SVMs train-ing al-go-rithms like SOR [[], []], SMO [[], []] and 
+$[][]$
+[103] [104]
+Underfull \vbox (badness 3884) has occurred while \output is active [105]
+
+LaTeX Warning: No positions in optional float specifier.
+               Default added (so using `!tbp') on input line 205.
+
+<figs/error_alpha.eps>
+Underfull \vbox (badness 10000) has occurred while \output is active [106]
+[107] [108] [109] <figs/erroedr.eps> [110]
+Underfull \vbox (badness 10000) has occurred while \output is active [111]
+[112]
+Underfull \vbox (badness 6428) has occurred while \output is active [113]
+Underfull \vbox (badness 10000) has occurred while \output is active [114]
+Underfull \vbox (badness 1189) has occurred while \output is active [115]
+Underfull \vbox (badness 10000) has occurred while \output is active [116]
+[117] [118]
+Overfull \hbox (70.7901pt too wide) detected at line 1000
+\OML/cmm/m/it/12 H\OT1/cmr/m/n/12 (\OT1/cmr/bx/n/12 x\OT1/cmr/m/n/12 ) = [] []
+
+Underfull \vbox (badness 10000) has occurred while \output is active [119]
+[120]
+Underfull \vbox (badness 10000) has occurred while \output is active [121]
+Overfull \hbox (7.28125pt too wide) in paragraph at lines 1135--1137
+[]\T1/cmr/m/n/12 Using this ex-pres-sion in the La-grange mul-ti-plier up-date 
+rule (Equa-
+[122] [123] [124]
+Underfull \vbox (badness 10000) has occurred while \output is active [125]
+[126] [127] [128]
+
+LaTeX Warning: No positions in optional float specifier.
+               Default added (so using `!tbp') on input line 1477.
+
+<figs/edrhp_s1.ps> <figs/smohp_s1.ps> <figs/tempoave3d.ps>
+<figs/tempoave2d.ps> <figs/numitave3d.ps> <figs/numitave2d.ps>
+<figs/zsizeave3d.ps> <figs/zsizeave2d.ps> <figs/generave3d.ps>
+<figs/generave2d.ps> <figs/numsvave3d.ps> <figs/numsvave2d.ps>
+Overfull \hbox (19.67413pt too wide) in paragraph at lines 1556--1653
+ [][] 
+
+Overfull \hbox (6.92725pt too wide) in paragraph at lines 1660--1757
+ [][] 
+
+Overfull \hbox (11.17621pt too wide) in paragraph at lines 1764--1861
+ [][] 
+<figs/errdist_a_e5_p2.ps> <figs/errdist_b_e5_p2.ps> <figs/zsize_a.ps>
+<figs/zsize_b.ps> <figs/iter_time.ps>)
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/conclusoes.tex
+[129] [130] [131] [132] [133] [134] [135] [136] [137] [138] [139] [140]
+[141] [142]
+Chapter 7.
+
+Overfull \hbox (40.0pt too wide) in paragraph at lines 2--2
+|[] 
+
+Underfull \vbox (badness 10000) has occurred while \output is active [143]
+Underfull \vbox (badness 10000) has occurred while \output is active [144]
+Underfull \vbox (badness 7613) has occurred while \output is active [145]
+[146] [147]
+Underfull \vbox (badness 10000) has occurred while \output is active [148]
+[149] [150] [151]
+Underfull \vbox (badness 1721) has occurred while \output is active [152]
+Underfull \vbox (badness 10000) has occurred while \output is active [153]
+[154] [155]) [156]
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\maintese.bbl
+Overfull \hbox (40.0pt too wide) in paragraph at lines 1--1
+|[] 
+[157] [158]
+Underfull \hbox (badness 1701) in paragraph at lines 138--141
+[]\T1/cmr/m/n/12 D. G. Lu-en-berger.  \T1/cmr/m/it/12 Lin-ear and Non-lin-ear P
+ro-gram-ming\T1/cmr/m/n/12 .
+[159] [160] [161] [162] [163] [164] [165] [166])
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\tex/svmbr.tex [167]
+[168]
+Appendix A.
+
+Overfull \hbox (40.0pt too wide) in paragraph at lines 1--1
+|[] 
+[169] [170]
+Overfull \hbox (54.03369pt too wide) in paragraph at lines 90--90
+ []\T1/cmtt/m/n/10 svmbr -tp train.dat -sv svm.net -solver smo -k rbf -p1 1.2 -
+p2 0.3 -c 2[] 
+[171] [172] [173]
+Overfull \hbox (40.40515pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | rbf       : exp(-|x1-x2|^2
+/(2*p3*p1^2))[] 
+
+Overfull \hbox (3.66412pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | perceptron: tanh(p1*x1*x2/
+p3+p2)[] 
+
+Overfull \hbox (14.16156pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 -p2 value                        | For RBF, p1 is the varianc
+e and p2[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 -p3 value                        | is not used. For polynomia
+l p1 is the[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | degree, p2 is bias. Percep
+tron has p1 as[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | slope and p2 as offset. Li
+near uses p2 as[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | bias. Scale parameter is p
+rovided for[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | First two numbers specifie
+s the number of[] 
+
+Overfull \hbox (35.15643pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | training vectors and the i
+nput vector,[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | dimension, respectively. A
+fter these two[] 
+
+Overfull \hbox (35.15643pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | values, other points are c
+onsidered as[] 
+
+Overfull \hbox (14.16156pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | data. Put one data vector 
+per row,[] 
+
+Overfull \hbox (40.40515pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | followed by its target. Nu
+mbers must be[] 
+
+Overfull \hbox (56.1513pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | separated by spaces. For i
+nstance, dataset[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | for XOR problem is stated 
+as (please,[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | --------------------------
+--------------[] 
+
+Underfull \vbox (badness 10000) has occurred while \output is active [174]
+Overfull \hbox (24.659pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | 4       // number of train
+ing vector[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | --------------------------
+--------------[] 
+
+Overfull \hbox (14.16156pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 -gp filename                     | Testing patterns (generali
+zation).[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | First two numbers specifie
+s the number of[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | testing vectors and the in
+put vector,[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | dimension, respectively. A
+fter these two[] 
+
+Overfull \hbox (35.15643pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | values, other points are c
+onsidered as[] 
+
+Overfull \hbox (14.16156pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | data. Put one data vector 
+per row,[] 
+
+Overfull \hbox (40.40515pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | followed by its target. Nu
+mbers must be[] 
+
+Overfull \hbox (56.1513pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | separated by spaces. For i
+nstance, dataset[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | for XOR problem is stated 
+as (please,[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | --------------------------
+--------------[] 
+
+Overfull \hbox (24.659pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | 4       // number of train
+ing vector[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | --------------------------
+--------------[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | Generalization results are
+ saved on this[] 
+
+Overfull \hbox (3.66412pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | file, like SVM's output an
+d MSE.[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | This file describes the SV
+M structure. It[] 
+
+Overfull \hbox (56.1513pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | This parameter affects how
+ the vectors are[] 
+
+Overfull \hbox (40.40515pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | treated by the program. Se
+t sparse when[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | using training vector buil
+t mainly by[] 
+
+Underfull \vbox (badness 10000) has occurred while \output is active [175]
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | zeros and binary when inpu
+t vectors have[] 
+
+Overfull \hbox (8.91284pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 -solver [edr|smo|boosting]       | Method used to find the so
+lution.[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 -c value                         | Upper limit for Lagrange m
+ultipliers.[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | Number of scans performed 
+on the training[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 -power value                     | Power for comparison funct
+ion in EDR.[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 -maxiter value                   | Maximum number of iteratio
+ns of SMO when[] 
+
+Overfull \hbox (35.15643pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | Default: chunk = -1 (not u
+sing chunk).[] 
+
+Underfull \vbox (badness 10000) has occurred while \output is active [176]
+Overfull \hbox (56.1513pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 [normal|sparse|binary]           | This parameter affects how
+ the vectors are[] 
+
+Overfull \hbox (40.40515pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | treated by the program. Se
+t sparse when[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | using training vector buil
+t mainly by[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | zeros and binary when inpu
+t vectors have[] 
+
+Overfull \hbox (8.91284pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 SOLUTIONMETHOD=[edr|smo|boosting]| Method used to find the so
+lution.[] 
+
+Overfull \hbox (35.15643pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | Default: chunk = -1 (not u
+sing chunk).[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | First two numbers specifie
+s the number of[] 
+
+Overfull \hbox (35.15643pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | training vectors and the i
+nput vector,[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | dimension, respectively. A
+fter these two[] 
+
+Overfull \hbox (35.15643pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | values, other points are c
+onsidered as[] 
+
+Overfull \hbox (14.16156pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | data. Put one data vector 
+per row,[] 
+
+Overfull \hbox (40.40515pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | followed by its target. Nu
+mbers must be[] 
+
+Underfull \vbox (badness 10000) has occurred while \output is active [177]
+Overfull \hbox (56.1513pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | separated by spaces. For i
+nstance, dataset[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | for XOR problem is stated 
+as (please,[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | --------------------------
+--------------[] 
+
+Overfull \hbox (24.659pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | 4       // number of train
+ing vector[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | --------------------------
+--------------[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | For multi class problems, 
+the targets are[] 
+
+Overfull \hbox (40.40515pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | represented by 0,1,2,3... 
+For instance:[] 
+
+Overfull \hbox (24.659pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | 6       // number of train
+ing vector[] 
+
+Overfull \hbox (14.16156pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 TESTINGPATTERNFILE=filename      | Testing patterns (generali
+zation).[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | First two numbers specifie
+s the number of[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | testing vectors and the in
+put vector,[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | dimension, respectively. A
+fter these two[] 
+
+Overfull \hbox (35.15643pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | values, other points are c
+onsidered as[] 
+
+Overfull \hbox (14.16156pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | data. Put one data vector 
+per row,[] 
+
+Overfull \hbox (40.40515pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | followed by its target. Nu
+mbers must be[] 
+
+Overfull \hbox (56.1513pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | separated by spaces. For i
+nstance, dataset[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | for XOR problem is stated 
+as (please,[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | --------------------------
+--------------[] 
+
+Overfull \hbox (24.659pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | 4       // number of train
+ing vector[] 
+
+Underfull \vbox (badness 10000) has occurred while \output is active [178]
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | --------------------------
+--------------[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | For multi class problems, 
+the targets are[] 
+
+Overfull \hbox (40.40515pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | represented by 0,1,2,3... 
+For instance:[] 
+
+Overfull \hbox (24.659pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | 6       // number of train
+ing vector[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | Generalization results are
+ saved on this[] 
+
+Overfull \hbox (3.66412pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | file, like SVM's output an
+d MSE.[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | This file describes the SV
+M structure. It[] 
+
+Overfull \hbox (40.40515pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | Only for 2 classes it is g
+lobal, if not[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | it is not global, it has t
+o exist in each[] 
+
+Overfull \hbox (40.40515pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | rbf       : exp(-|x1-x2|^2
+/(2*p3*p1^2))[] 
+
+Overfull \hbox (3.66412pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | perceptron: tanh(p1*x1*x2/
+p3+p2)[] 
+
+Overfull \hbox (14.16156pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 P2=value                         | For RBF, p1 is the varianc
+e and p2[] 
+
+Underfull \vbox (badness 10000) has occurred while \output is active [179]
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 P3=value                         | is not used. For polynomia
+l p1 is the[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | degree, p2 is bias. Percep
+tron has p1 as[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | slope and p2 as offset. Li
+near uses p2 as[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | bias. Scale parameter is p
+rovided for[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 C=value                          | Upper limit for Lagrange m
+ultipliers.[] 
+
+Overfull \hbox (50.90259pt too wide) in paragraph at lines 509--509
+[]                                 \T1/cmtt/m/n/10 | Number of scans performed 
+on the training[] 
+
+Overfull \hbox (29.90771pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 EDRPOWER=value                   | Power for comparison funct
+ion in EDR.[] 
+
+Overfull \hbox (45.65387pt too wide) in paragraph at lines 509--509
+[]\T1/cmtt/m/n/10 MAXITER=value                    | Maximum number of iteratio
+ns of SMO when[] 
+
+Overfull \hbox (19.41028pt too wide) in paragraph at lines 509--509
+[] \T1/cmtt/m/n/10 It is important to observe these rules when using the parame
+ters file[] 
+
+Underfull \vbox (badness 10000) has occurred while \output is active [180]
+Underfull \vbox (badness 10000) has occurred while \output is active [181]
+<figs/umlpackages.eps> <figs/umldata.eps> <figs/umlkernel.eps>
+Overfull \hbox (8.53334pt too wide) in paragraph at lines 531--532
+ [][] 
+<figs/umlsolver.eps> <figs/umlsvm.eps>
+Overfull \hbox (8.53334pt too wide) in paragraph at lines 543--544
+ [][] 
+) [182] [183] [184] [185] [186]
+(C:\Users\Marcelo\Desktop\work\Dropbox\tese\svn\thesis\maintese.aux) )
+(see the transcript file for additional information)
+Output written on maintese.dvi (206 pages, 510232 bytes).
+Transcript written on maintese.log.

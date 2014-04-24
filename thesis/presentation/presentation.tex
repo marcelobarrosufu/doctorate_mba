@@ -1,0 +1,1483 @@
+\documentclass[a4paper,final]{article}
+%\usepackage[brazil,english]{babel}
+%\usepackage{amsbsy,amssymb,amsmath}
+\usepackage[latin1]{inputenc}
+%\usepackage[T1]{fontenc}
+%\usepackage{xspace,colortbl,graphicx}
+\usepackage{xspace,colortab,graphicx}
+\usepackage{multicol,slidesec,ulem}
+\usepackage{amsbsy,amssymb,amsmath,pifont}
+\usepackage[screen,panelleft,paneltoc,sectionbreak]{pdfscreen}
+% ---------------------------
+\begin{screen}
+ \margins{.65in}{.65in}{.65in}{.65in}
+ \screensize{6.25in}{8in}
+ %\changeoverlay
+ %\paneloverlay{but.pdf}
+ %\overlay{logo.pdf}
+ \def\pfill{\vskip6pt}
+\end{screen}
+% -------------------------
+%\renewcommand\floatpagefraction{1}
+%\renewcommand\textfraction{0}
+%\def\pdfscreen{\texttt{\small\color{section1}pdfscreen}\xspace}
+
+%
+% Comandos 
+% ========
+%
+%----------------------------------------------------------------
+\definecolor{lyellow}{rgb}{1,1,.8}
+\definecolor{grey}{rgb}{.5,.5,.5}
+\definecolor{lgrey}{rgb}{.7,.7,.7}
+\newcommand{\gbf}[1]{\boldsymbol{#1}}
+\newcommand{\Over}[2]{\begin{array}{c}#1\\#2\end{array}}
+\newcommand{\aN}{\alpha_N}
+\newcommand{\aM}{\alpha_M}
+\newcommand{\aNn}{\alpha_N^{\mathrm{new}}}
+\newcommand{\aMn}{\alpha_M^{\mathrm{new}}}
+\newcommand{\aNo}{\alpha_N^{\mathrm{old}}}
+\newcommand{\aMo}{\alpha_M^{\mathrm{old}}}
+\newcommand{\aNnc}{\alpha_N^{\mathrm{new,clipped}}}
+\newcommand{\aMnc}{\alpha_M^{\mathrm{new,clipped}}}
+\newcommand{\slidetitle}[1]{%
+{\bf\Large\color{blue}#1 %
+\hrulefill\vspace*{.5cm}}}
+\newcommand{\hot}[1]{{\bf\color{magenta}#1}}
+\newcommand{\cold}[1]{{\bf\color{lgrey}#1}}
+\newcommand{\warm}[1]{{\bf\color{blue}#1}}
+\newcommand{\ambient}[1]{{\bf\color{black}#1}}
+%----------------------------------------------------------------
+\renewcommand{\labelitemi}{\ding{111}} 
+\renewcommand{\labelitemii}{\ding{71}}
+\renewcommand{\labelitemiii}{\ding{80}}
+\renewcommand{\labelitemiv}{\ding{117}}
+%----------------------------------------------------------------
+%----------------------------------------------------------------
+\pdfcompresslevel9
+
+\begin{document}
+%\selectlanguage{english}
+
+%\begin{screen}
+\title{SVMs training using re-sampling based on error and
+				\emph{a priori} strategies for sample selection}
+%\end{screen}
+
+\begin{print}
+\tableofcontents
+\end{print}
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \begin{flushright}
+    {\bf\color{blue}
+      \Large
+      Treinamento de SVMs \\ 
+      utilizando re-amostragem \\
+      baseada em erro	e estratégias  \\
+      a priori de seleção de amostras \\
+	  }
+    \bigskip
+    \bigskip
+    \bigskip
+    \bigskip
+    {
+	  	\uline{{\bf Marcelo Barros de Almeida}} \\ 
+	  	\vspace*{2.5cm}
+		  \parbox{12cm}{ 
+		  \begin{tabular}{ll} 
+			{\bf\normalsize
+			     Orientador: }   & Prof. Antônio de Pádua Braga \\ 
+			                     & Depto. de Eletrônica         \\ 
+			{\bf Co-orientador: }& Prof. João Pedro Braga       \\ 
+			                     & Depto. de Química            \\ 
+			\end{tabular} 
+			} 
+   }
+  \end{flushright}
+  \begin{center}
+  \vspace*{0.5cm}
+  {\small\bf CPDEE/UFMG}
+  \end{center}
+\end{slide}
+% ----------------------------------------------------------------
+%\textcolor{magenta}\textcolor{blue}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Overview}
+  \begin{itemize}
+    \item \warm{Introduction to SVMs}
+	  \begin{itemize}
+	      \item \hot{Introduction}
+	      \item \hot{Optimal hyper-plane idea}
+	      \item \hot{Primal formulation}
+	      \item \hot{Lagrangian and duality theories}
+	      \item \hot{Dual formulation}
+	      \item \hot{Implicit mapping using kernel functions}
+	  \end{itemize}    
+    \item \ambient{SVMs training algorithms}
+    \item \ambient{SVM-KM}
+    \item \ambient{SVM-EDR}
+    \item \ambient{Conclusions and future works}
+  \end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Introduction}
+  \begin{description}
+    \item [Pioneers:]	Vapnik, 1992; Vapnik e Cortes, 1995
+    \item [SVM $\times$ RNAs:]
+					Supervised learning, one hidden layer,
+        	based on structural and empirical risk 
+        	minimization principles:
+    \item [Main Objective:]
+  				To find an optimal hyper-plane that can separate 
+  				the two class labels, represented as ($-1$) and ($+1$):
+					\begin{equation}
+					\mathbf{w}^T\gbf{\varphi}(\mathbf{x}) + b = 0
+					\label{EQ-HIPER}
+					\end{equation}
+					with minor classification errors between them 
+					and maximum separation margin.
+    \item [Approach:]
+					To solve a quadratic program (QP) with linear constraints 
+					which depends only on the training vectors and on few kernel 
+					parameters. The QP solution provides necessary
+					information to choose, among all data, the most important vectors
+					which will define the separation hyper-plane between the classes,
+					known as support vectors (SV).
+  \end{description}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Optimal hyper-plane idea} \\
+    SVM formulations chooses, among many possible hyper-planes,
+    the one that separates classes with maximum margin.
+    \begin{itemize}
+    \item Training set: $\{\mathbf x_i,y_i\}_{i=1}^{p}$.
+    \item Loss function: \\
+    		$L(y,f(\mathbf x,\mathbf w)) = \left\{
+				\begin{array}{ll}
+				0,\ \ \ & \mathrm{if}\ \ y = f(\mathbf x,\mathbf w) \\
+				1,\ \ \ & \mathrm{if}\ \ y \neq f(\mathbf x,\mathbf w).
+				\end{array}
+				\right.
+				$
+    \item Risk functional:
+		    $R(\mathbf w) = \int L(y,f(\mathbf x,\mathbf w)) 
+				p_{\mathbf{x}y}(\mathbf x,y)d\mathbf x dy$
+		\item Inductive principles: ERM, SRM.
+    \end{itemize}
+		%----
+		$$
+		R(\mathbf w) \leq R_{\mathrm{emp}}(\mathbf w) + 
+		\sqrt{
+		\frac
+		{h(\log(2p/h)+1)-\log(\eta/4)}
+		{p}
+		}
+		$$
+		%----  
+		\begin{center}
+		\includegraphics[scale=.35]{figs/hiperotimo.pdf}
+		\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Primal formulation}\\
+  Given a training set
+  $\left\{ {\left({\mathbf{x}_i,y_i} \right)} \right\}_{i=1}^N$,
+  find the optimal values for the weight vector
+  $\mathbf{w}$ and bias $b$ such as the following constraints
+  %----------------------------------
+  \begin{equation}
+  \begin{array}{crc}
+  y_i(\mathbf{w}^T\gbf{\varphi}(\mathbf{x}_i) + b)\geq 1 - \xi_i &
+  \mathrm{for} &  i=1,2,\ldots,N \\
+   & \mathrm{and} & \xi_i \geq 0  \; \forall \; i
+  \end{array}
+  \label{EQ-PRIMAL}
+  \end{equation}
+  are satisfied, whereas the cost functional
+  \begin{equation}
+  \Phi (\mathbf{w},\gbf{\xi})=\frac{1}{2} \mathbf{w}^T\mathbf{w}
+  + C\sum\limits_{i=1}^N \xi_i
+  \end{equation}
+  %---------------------------------
+  is minimized.\\
+  Slack variables $\xi_i$ are introduced to allow
+  some misclassification and $C$ is a positive parameter
+  provided by the user that controls the amount of misclassification.
+  %linkar para a figura -> \pageref{vant}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Lagrangian and duality theories}\\
+  Using the Lagrangian Theory is possible to represent 
+  primal problem as
+  \begin{multline}
+  \textstyle
+  J(\mathbf{w},b,\gbf{\alpha},\gbf{\xi}) =
+  \frac{1}{2}\mathbf{w}^T\mathbf{w} + 
+   C\sum\limits_{i=1}^N \xi_i - \\ -
+  \sum\limits_{i=1}^{N}\alpha_i
+  \left[
+  y_i(\mathbf{w}^T\gbf{\varphi}(\mathbf{x}_i)+b)-1+\xi_i
+  \right]
+  \label{EQ-FORMA-LAGRAN-DUAL-FOLGA}
+  \end{multline}
+  where $\alpha_i$ are non negative values known as Lagrange 
+  Multipliers (LM).
+  Dual problem is obtained differentiating Equation 
+  \ref{EQ-FORMA-LAGRAN-DUAL-FOLGA} with respect to 
+  $\mathbf{w}$ and $b$ and re-substituting the expressions
+  obtained into primal problem:
+  \begin{gather}
+  \textstyle
+  {\partial J \over \partial \mathbf{w}} =
+  \mathbf{w} - \sum\limits_{i=1}^{N}\alpha_iy_i\gbf{\varphi}(\mathbf{x}_i)
+   =
+  \mathbf{0} \;\;\; \Rightarrow \;\;\;
+  \mathbf{w} = \sum\limits_{i=1}^{N}\alpha_iy_i\gbf{\varphi}(\mathbf{x}_i) \nonumber\\
+  {\partial J \over \partial b} =
+  \sum\limits_{i=1}^{N}\alpha_iy_i = 0 \nonumber \\
+  {\partial J \over \partial \xi_i} = C - \alpha_i = 0
+  \;\;\; \Rightarrow \;\;\;
+  \alpha_i = C \nonumber
+  \end{gather}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Dual formulation}\\
+Given a training set
+$\left\{ {\left({\mathbf{x}_i,y_i} \right)} \right\}_{i=1}^N$,
+find the optimal Lagrange  multipliers $\alpha_i$
+for the problem: \\
+Maximize
+\begin{equation}
+W(\gbf{\alpha})=
+\sum\limits_{i=1}^N {\alpha _i}-
+\frac{1}{2}\sum\limits_{i=1}^N\sum\limits_{j=1}^N \alpha _i\alpha
+_jy_iy_j
+\gbf{\varphi}(\mathbf{x}_i)^T
+\gbf{\varphi}(\mathbf{x}_j)
+\label{EQ-DUAL}
+\end{equation}
+subject to:
+\begin{itemize}
+  \item $\sum\limits_{i=1}^{N}\alpha_iy_i = 0$
+  \item $0 \leq \alpha_i \leq C$
+\end{itemize}
+Since LM are calculated (QP) the weights can be expressed as:
+\begin{equation}%\textstyle
+\mathbf{w} =  \sum\limits_{i=1}^{N}\alpha_i
+y_i\gbf{\varphi}(\mathbf x_i)
+\end{equation}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Implicit mapping using kernel functions}\\
+  If there were a function such as :
+   \begin{equation}\displaystyle
+    K(\mathbf x_i,\mathbf x_j)=\gbf{\varphi}(\mathbf x_i)^T
+            \gbf{\varphi}(\mathbf x_j) 
+   \end{equation}
+  the computational cost of the operator $\gbf{\varphi}(\cdot)$ 
+  could be avoided. \\
+  Such functions are known as \hot{kernel functions} 
+  and the \hot{Mercer Theorem} will provide a 
+  characterization of 
+  when a function is a kernel. Some kernel functions are given below: 
+          \vspace{.2cm}
+          \begin{center}
+          \begin{tabular}{lcc} \hline
+           {\bf Kernel }  & {\bf Expression} & {\bf Parameters} \\ \hline
+           RBF        & $\displaystyle e^{
+                                  - \left\|\mathbf{x}_i-\mathbf{x}_j
+                                    \right\|^2/2 \sigma^2                            }$
+                      & $\sigma^2$ \\
+           Polynomial & $(\mathbf{x}_i^T\mathbf{x}_j + a)^{b}$ & $a$, $b$ \\
+           Perceptron & $\tanh(\beta_0 \mathbf{x}_i^T\mathbf{x}_j + \beta_1)$
+                      & $\beta_0$, $\beta_1$ \\ \hline
+           \end{tabular}
+           \end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Overview}\\
+  \begin{itemize}
+    \item \cold{Introduction to SVMs}
+    \item \warm{SVMs training algorithms}
+				  \begin{itemize}
+				      \item \hot{Optimality conditions and feasible regions}
+				      \item \hot{Training methods}
+						  \begin{itemize}
+						      \item \hot{Classical}
+						      \item \hot{Geometric}
+						      \item \hot{Iterative}
+						      \item \hot{Working set}
+						  \end{itemize}
+							\item \hot{SVMs training features}						  
+				  \end{itemize}
+    \item \ambient{SVM-KM}
+    \item \ambient{SVM-EDR}
+    \item \ambient{Conclusions and future works}
+  \end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Optimality conditions and feasible regions}\\
+  \begin{tabular}{p{6.5cm}p{7.5cm}}
+    \begin{minipage}[l]{6cm}
+			Maximize:\\
+			\hspace*{.7cm}
+			$\mathbf{1}^T\gbf{\alpha}-\frac{1}{2}\gbf{\alpha}^T\mathbf{H}\gbf{\alpha}$ \\
+			subject to: \\
+			\hspace*{.7cm}$\mathbf{0} \leq \gbf{\alpha} \leq C\mathbf{1}$\\
+			\hspace*{.7cm}$\gbf{\alpha}^T\mathbf{y} = 0$\\
+			where: \\
+			\hspace*{.7cm}$H_{ij} = y_iK(\mathbf{x}_i\mathbf{x}_j)y_j$
+    \end{minipage}
+    & %------------
+    \begin{minipage}[l]{6cm}
+			\includegraphics[scale=.9]{figs/feasible2.pdf}\\
+    \end{minipage}
+  \end{tabular} 
+	\vspace*{0.5cm}  
+	\begin{itemize}
+		\item It is a  QP problem with ensured global solution.
+		\item It needs a large kernel matrix with dimension given by 
+	            NumPatt$\times$NumPatt.
+	  \item Choice depends mainly on the training set size.
+	  \item It needs few parameters (kernel and $C$)
+	\end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Training methods}\\
+  \begin{itemize}
+      \item \ambient{Classical}: QP, LP (Suykens).
+      \item \ambient{Geometric}: Nearest Point Algorithm (Keerthi).
+      \item \ambient{Iterative}:\\
+		    \ding{238} Gradient Ascent: (Cristianini) \\
+		    \hspace*{0.5cm}
+		    $\scriptstyle\frac{1}{2}\mathbf{w}^T\mathbf{w}+ C\mathbf{1}^T\gbf{\xi}$, 
+				\hspace*{1.4cm}
+		    $\scriptstyle b=\mathrm{cte}$,%\hspace*{0.1cm}
+		    \hspace*{1.0cm} 
+		    $\aNn = \aN - \frac{y_NE_N}{K_{NN}}$
+		    \\
+		    % --------------
+		    \ding{238} SOR (Mangasarian): \\
+		    \hspace*{0.5cm}
+		    $\scriptstyle\frac{1}{2}(\mathbf{w}^T\mathbf{w}+b^2)+C\mathbf{1}^T\gbf{\xi}$,
+		    \hspace*{0.5cm}     
+		    $\scriptstyle b = \gbf{\alpha}^T\mathbf{y}$, 
+		    \hspace*{0.5cm}
+		    $\aNn = \aN - \frac{y_NE_N}{K_{NN}+1}$
+    \item \ambient{Working set}: \\
+		    \ding{238} Chunking (Vapnik)\\
+		    \ding{238} SVMlight (Joachims)\\
+		    \ding{238} SMO (Platt): \\
+		    \hspace*{1cm}$\aMn =  \aM - y_M\frac{(E_N -  E_M)}{\kappa}$ \\
+		    \hspace*{1cm}$\aNn = \aN + y_Ny_M(\aM - \aMn)$ \\
+		    \hspace*{1cm}$\scriptstyle \kappa = 2K_{NM}-K_{NN}-K_{MM}$ 
+		            {\small (second derivative)}
+  \end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{SVMs training features}
+  \begin{itemize}
+  \item SVM training chooses the most important vectors 
+        to define the optimal hyper-plane.
+  \item Training vectors near the separation margins, are likely 
+        to become support vector and must be preserved.
+  \item Training vectors far from the margins are not in general taken
+        into account for SVM's design process.
+  \item Support vectors (bounded or not) are associated with the 
+        largest errors.
+  \end{itemize}
+  \begin{center}
+	\includegraphics[scale=1]{figs/kkt2.jpg}
+  \end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Overview}\\
+  \begin{itemize}
+    \item \cold{Introduction to SVMs}
+    \item \cold{SVMs training algorithms}
+    \item \warm{SVM-KM}
+			  \begin{itemize}
+			  		\item \hot{Introduction}
+			      \item \hot{Boundary estimation by $k$-means}
+				    \item \hot{Generalization and performance}
+						\item \hot{Proposed strategies}
+						\item \hot{Simulation results}
+			  \end{itemize}    
+    \item \ambient{SVM-EDR}
+    \item \ambient{Conclusions and future works}
+  \end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Introduction}\\
+	\hot{Questions:}
+  \begin{itemize}
+  \item How might I speed up the SVMs training ?
+  \item Is random selection a good sample selection 
+        strategy for SVMs ?
+  \item How to take into account the SVM topology when 
+  			choosing a subset ?
+  \item How to decide, {\it a priori}, if a vector will
+        become support vector or not ?
+	\end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Boundary estimation by KM}\\
+	If a vector is taken from the data set, the decision if it
+	is in the boundary region or not is only based  on the
+	states of nature probabilities:
+	%
+	$$
+	\mathrm{Decide} \; \omega_1 \;
+	\mathrm{if}  \;
+	 P(\omega_1)
+	>
+	P(\omega_2);\;
+	\mathrm{otherwise \; decide} \;
+	\omega_2
+	$$
+  where the states of nature are:
+	\begin{itemize}
+	\item $\omega_1$: indicates that a vector is in the
+		boundary region, that is, it is likely a support vector.
+	\item $\omega_2$: ordinary vector, placed outside the boundary region.
+	\end{itemize}
+	and $P(\omega_i)$ represents the state of nature probabilities. \\
+	
+	\hot{It is necessary to add more information
+			 to the decision process !}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Boundary estimation by KM}\\ 
+	\hot{Ideas:}
+	\begin{itemize}
+  \item Clusters with mixed composition are likely to 
+  			happen near the separation margins.
+  \item Cluster with mixed composition are likely to
+  			contain some support vectors.
+  \end{itemize}	  
+  \hot{How to implement them ?}
+	\begin{itemize}
+		\item A measure for the homogeneity of the cluster:
+					$$
+					\lambda_j = 
+					\frac{\left|\sum\limits_{i \in c_j}y_i\right|}
+					{\sum\limits_{i \in c_j}|y_i|}
+					$$		
+		\item The Bayes Decision Theory.
+	\end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Boundary estimation by KM}\\ 	
+	When the Bayes Rule is taken into account, 
+	it is possible to observe how {\it a posteriori}
+	probability $P(\omega_i | \lambda)$ is changed based on the information
+	provided by $\lambda$ and {\it a priori} probability $P(\omega_i)$:
+	$$
+	P(\omega_i | \lambda) = 
+	\frac{ p(\lambda | \omega_i)P(\omega_i)}{p(\lambda)}
+	$$  
+	%
+	With the Bayes Rule, the decision if a vector
+	is in the boundary region or not is not only based on a priori
+	probability $P(\omega_i)$, but now it takes into account the
+	homogeneity of the cluster:
+	$$
+	\mathrm{Decide} \; \omega_1 \;
+	\mathrm{if} \;  P(\omega_1|\lambda) 
+	>P(\omega_2|\lambda); \;
+	\mathrm{otherwise \; decide} \;
+	\omega_2.
+	$$	
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Boundary estimation by KM}
+  \begin{center}
+	\includegraphics[scale=.7]{figs/dataexe1.jpg}\\
+  { \normalsize 2D example. Support vectors are marked 
+   with a circle around training vectors.  }  
+  \end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Boundary estimation by KM}
+  \begin{center}
+	%\includegraphics[scale=.2]{figs/dataexe1.pdf}
+	\includegraphics[scale=.85]{figs/simul2full-nc30.jpg}  
+  \end{center}
+{ \normalsize Histograms for the probability densities
+and pie charts after 50 clusterings in which
+$k$-means was set to search 30 centers.   }  
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Generalization and performance}\\ 
+  \begin{itemize}
+    \item KM computational cost: $O(pmkt)$
+	  \begin{itemize}
+			\item Number of patterns ($p$) and number of clusters ($k$) are fixed.
+			\item Number of iterations ($t$) and dimensionality ($m$) may be optimized.
+			\item Dimensionality reduction techniques:
+			\begin{itemize}
+				\item Feature selection ($t_h$)
+				\item Feature extraction ($d$)
+			\end{itemize}
+  	\end{itemize}
+	\end{itemize}
+
+	\begin{center}
+	\hyperlink{FIG1}{\includegraphics[scale=.25]{figs/calcdist1d.pdf}}
+	\hyperlink{FIG2}{\includegraphics[scale=.25]{figs/swaps1d.pdf}}  
+	\hyperlink{FIG3}{\includegraphics[scale=.25]{figs/genstopn.pdf}}
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Proposed strategies}\\
+	\hot{Procedure:}
+	%
+	\begin{enumerate}
+	\item Define the number $k$ of clusters to be grouped by $k$-means.
+				This is a user-defined parameter that will depend on the sparseness of
+				data and on the size of the training set.
+	\item Run $k$-means on the entire data set and calculate the centers
+				of the $k$ clusters obtained. Some techniques 
+				can be applied to speed up $k$-means clustering.
+	\item Obtain the reduced training set by analyzing each cluster
+				individually and by applying a specific pre-selection heuristic.
+	\item Train the SVM with the reduced training set.
+	\end{enumerate}
+	
+	\hot{Heuristics:} ([D]iscard, [C]enter, [A]ll)\\
+	
+	\ambient{KMAC, KMAD, KMCC, KMCD, KMDC}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation}\\
+	\begin{itemize}
+		\item	Database: Adult-1a, $p=1605$, $m=123$, $C=0.1$, LINEAR kernel. 
+					The task is to
+					predict when a household has at least US\$50k of income.
+		\item Number of clusters were fixed in 20\%, 40\%, 60\%, 80\%.
+		\item Simulation repeated ten times.
+		\item Three simulation groups:
+				\begin{enumerate}
+				\item Without dimensionality reduction
+				\item With feature selection as dim. reduction ($t_h = 200$)
+				\item With feature extraction as dim. reduction ($d = 71$)
+				\end{enumerate}
+		\item Characteristics observed: KM initialization time, KM time,
+					SVM training time, total time, training set size,
+					SVM generalization, number of SV, percentage of SV
+					from mixed clusters.
+	\end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}\\
+	\begin{center}
+	\begin{tabular}{l|c|c|c}
+	\hline\hline
+	Charac. & Normal & Feat. Sel. & Feat. Ext. \\ \hline 	
+	KM init. time & 
+	\hyperlink{FIG10}{\includegraphics[scale=.15]{figs/kminitime_no.pdf}} &
+	\hyperlink{FIG11}{\includegraphics[scale=.15]{figs/kminitime_fs.pdf}} &
+	\hyperlink{FIG12}{\includegraphics[scale=.15]{figs/kminitime_fe.pdf}} \\ \hline
+	KM time &
+	\hyperlink{FIG13}{\includegraphics[scale=.15]{figs/kmtime_no.pdf}} &
+	\hyperlink{FIG14}{\includegraphics[scale=.15]{figs/kmtime_fs.pdf}} &
+	\hyperlink{FIG15}{\includegraphics[scale=.15]{figs/kmtime_fe.pdf}} \\ \hline
+	SVM time & 
+	\hyperlink{FIG16}{\includegraphics[scale=.15]{figs/svmtime_no.pdf}} &
+	\hyperlink{FIG17}{\includegraphics[scale=.15]{figs/svmtime_fs.pdf}} &
+	\hyperlink{FIG18}{\includegraphics[scale=.15]{figs/svmtime_fe.pdf}} \\ \hline
+	Set size & 
+	\hyperlink{FIG22}{\includegraphics[scale=.15]{figs/trainsize_no.pdf}} &
+	\hyperlink{FIG23}{\includegraphics[scale=.15]{figs/trainsize_fs.pdf}} &
+	\hyperlink{FIG24}{\includegraphics[scale=.15]{figs/trainsize_fe.pdf}} \\ \hline	
+	\hline
+	\end{tabular}
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}\\
+	\begin{center}
+	\begin{tabular}{l|c|c|c}
+	\hline\hline
+	Charac. & Normal & Feat. Sel. & Feat. Ext. \\ \hline 	
+	Total time & 
+	\hyperlink{FIG19}{\includegraphics[scale=.15]{figs/totaltime_no.pdf}} &
+	\hyperlink{FIG20}{\includegraphics[scale=.15]{figs/totaltime_fs.pdf}} &
+	\hyperlink{FIG21}{\includegraphics[scale=.15]{figs/totaltime_fe.pdf}} \\ \hline
+	Gener. &
+	\hyperlink{FIG25}{\includegraphics[scale=.15]{figs/generaliz_no.pdf}} &
+	\hyperlink{FIG26}{\includegraphics[scale=.15]{figs/generaliz_fs.pdf}} &
+	\hyperlink{FIG27}{\includegraphics[scale=.15]{figs/generaliz_fe.pdf}} \\ \hline
+	Num. SV & 
+	\hyperlink{FIG28}{\includegraphics[scale=.15]{figs/numsv_no.pdf}} &
+	\hyperlink{FIG29}{\includegraphics[scale=.15]{figs/numsv_fs.pdf}} &
+	\hyperlink{FIG30}{\includegraphics[scale=.15]{figs/numsv_fe.pdf}} \\ \hline
+	SV from mix. & 
+	\hyperlink{FIG31}{\includegraphics[scale=.15]{figs/svfrommix_no.pdf}} &
+	\hyperlink{FIG32}{\includegraphics[scale=.15]{figs/svfrommix_fs.pdf}} &
+	\hyperlink{FIG33}{\includegraphics[scale=.15]{figs/svfrommix_fe.pdf}} \\ \hline
+	\hline
+	\end{tabular}
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}\\
+	\begin{description}
+	\item[KMAC:] The number of SVs is high and nearly constant, generating
+			  the slowest pre-selection strategy and the 
+				best generalization. NC may be overcame.
+	\item[KMCC:] Other stable solution with a decrease in 
+				generalization.	Faster than KMAC.
+	\item[KMCD:] The worst method for all groups. Fast but
+				inefficient.
+	\item[KMAD:] May be considered an improvement of KMCD.
+				Very sensitive to NC. Generalization decreases quickly when
+				NC grows.
+	\item[KMDC:] Satisfactory results for large NCs.
+	\end{description}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Overview}\\
+  \begin{itemize}
+    \item \cold{Introduction to SVMs}
+    \item \cold{SVMs training algorithms}
+    \item \cold{SVM-KM}
+    \item \warm{SVM-EDR}
+			  \begin{itemize}
+			  		\item \hot{Introduction}
+						\item \hot{SVM-EDR}
+						\begin{itemize}
+				      \item \hot{Boosting and SVM-EDR}
+							\item \hot{EDR for SVMs}
+							\item \hot{Algorithm details}
+						\end{itemize}
+						\item \hot{Simulations}						
+			  \end{itemize}        
+    \item \ambient{Conclusions and future works}
+  \end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Introduction}\\
+	\begin{itemize}
+	\item SVMs training algorithms like SOR, SMO and SVMLight
+				have a common characteristic: a pattern selection 
+				strategy determines which vectors are optimized. 
+	\item \hot{Munro (1992):} strategies to increase the presentation of
+				patterns with larger output errors.
+	\item \hot{Cachin (1994):} describe some ``pedagogical pattern selection strategies''
+				 to train neural networks. In special, Error-Dependent Repetition (EDR).
+	\item \hot{SVM-EDR:} Boosting algorithm	that uses a deterministic 
+				schedule based on error to re-sampling the data set. 
+				Patterns related to large errors have its Lagrange 
+				multipliers updated more frequently, according to 
+				a gradient ascent strategy. The schedule is calculated 
+				using a modified EDR procedure, adapted to the output error of the SVMs.
+	\end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Boosting and SVM-EDR}
+	\begin{itemize}
+	\item \hot{PAC} (Probably Approximately Correct):\\
+				Examples $\rightarrow$ \framebox{Learner} $\rightarrow$ Hypothesis
+	\item \hot{Kearns and Valiant} (1988): 
+				strong $\times$ weak PAC learning
+	\item \hot{Schapire} (1990): 
+				weak PAC learning + boosting = strong learning
+	\item \hot{Freund and Schapire} (1995): 
+				AdaBoost (Adaptative Boosting).
+				Selection probability of a pattern $x_i$ is controlled by the 
+				distribution $D_t(x_i)$ where incorrectly classified 
+				examples are more likely to be selected than correctly classified 
+				examples.
+\item \hot{Boosting}: probabilistic pattern selection schedule with 
+        final hypothesis as a set of several weak hypothesis.\\
+			\hot{SVM-EDR}: deterministic pattern selection schedule and only 
+       one hypothesis.
+ \end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{EDR}
+	%----------
+	\begin{itemize}
+	\item \hot{ Phase 1:} All training patterns are presented to the network
+      and output errors are stored.
+      Error for the $i$-th pattern is denoted by
+      \begin{equation}
+      e_i = f(\mathbf{x}_i) - y_i
+      \end{equation}
+      The largest error is saved:
+      $e_{\textrm{max}}=\max\{e_i\}_{i=1}^{p}$
+	%\;\;\;\mathrm{for}\;i=1,\ldots,p$.
+	\item \hot{ Phase 2:} With these values defined, the training set is scanned $n_E$ times.
+      Patterns that obey the condition
+	%----------
+	\begin{equation}
+	e_i \geq j \frac{ e_{\textrm{max}} } {n_E},
+	\;\;\;\;\;\mathrm{for}\;\;j=1,2,\ldots,n_E
+	\label{EQ-SVMEDR-COMPAR}
+	\end{equation}
+	%----------
+	are selected for optimization. In this case, $n_E$ is less or equal to
+	the number of patterns ($p$).
+	\end{itemize}
+The number of vectors presented at each iteration can be changed
+by using different comparison expressions.
+For SVM-EDR it is used a generic comparison function:
+%
+\begin{equation}
+\begin{array}{rcl}
+\displaystyle
+(e_i)^{p_E}    &\geq& j \displaystyle \frac{ e_{\textrm{max}} } {n_E} \\
+\label{EQ-SVMEDR-COMPAR-SPECIF}
+\end{array}
+\end{equation}
+%----------
+%  \begin{center}
+%	\includegraphics[scale=.9]{figs/edrphases.jpg}
+%  \end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{EDR for SVMs}\\
+\begin{itemize}
+\item Making errors independent on the class label:
+	$$
+	e_i^{'} = -e_iy_i
+	$$
+	where $y_i$ is the class label for pattern $\mathbf x_i$.
+\item Avoiding negative errors:
+	$$
+	(e_{i}^{'} - e_{\mathrm{min}}^{'})^{p_E} 
+	\geq j \frac{ e_{\textrm{max}}^{'}  - e_{\mathrm{min}}^{'}} {n_E} 
+	$$
+	\begin{equation}
+	e_{i}^{'} \geq 
+	\sqrt[p_E]
+	{
+	j \frac{ e_{\textrm{max}}^{'}  - e_{\mathrm{min}}^{'} }{n_E} 
+	}
+	+ e_{\mathrm{min}}^{'}
+	\;\;\;\;\;\mathrm{for}\;\;j=1,2,\ldots,n_E
+	\label{EQ-SVMEDR-EQ-CONC}
+	\end{equation}
+	where $e_{\textrm{max}}^{'}$ and $e_{\textrm{min}}^{'}$
+	are the minimum and maximum errors, both not dependent on
+	the class label.
+\item New training parameters: $n_E$ and $p_E$.
+\end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Algorithm details}
+\begin{itemize}
+\item Presentation frequency:
+	$$
+	D_{t}(i) = \frac{1+d_t(i)}{Z_t} 
+	$$
+	where 
+	$$
+	Z_t=p + p_t^E \approx 
+	\int\limits_{0}^{n_E}
+	\int\limits_{e(j)}^{e_t(p)}
+	g_t(e)dedj.
+	$$
+\item Update rules:
+%----------
+$$
+e_t^{'}(i) = - y_i e_t(i) = -y_i(f(\mathbf{x}_i) - y_i) 
+$$
+%----------
+%----------
+$$
+a_{t+1}(i) = a_t(i) + \frac{e_t^{'}(i)}{K_{ii}+1}
+$$
+%----------
+$$
+e_{t+1}^{'}(j) = e_t^{'}(j) + \Delta a_t(i) y_i y_j(K_{ij} + 1)
+$$
+
+where $\Delta a_t(i) = a_t(i) - a_{t-1}(i)$
+\end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}\\
+	\hot{First experiment}: Decision surface test, 2D example, 
+			$p = 250$, $m=2$. Parameters: $C=5$, RBF kernel, 
+			$\sigma = 2$, $n_E=12$, $p_E=2$.
+	\begin{center}
+	\begin{tabular}{|l|c|c|} \hline \hline
+	              & SVM-EDR       		& SMO       \\ \hline
+	Number of SVs & 38.00 $\pm$ 0.00			& 38.06 $\pm$ 0.25   \\
+	Gener. (\%)		& 93.45 $\pm$ 0.00 & 93.45 $\pm$ 0.00   \\
+	Iterations 		& 58,5 $\pm$ 1.01		& 137.9 $\pm$ 32.94 \\
+	Time          & 0.90 $\pm$ 0.06    & 1.24 $\pm$ 0.09   \\
+	Z size        & 1170.00 $\pm$ 0.00 & --- \\
+	\hline \hline
+	\end{tabular}
+
+	\vspace*{0.5cm}
+	\hyperlink{FIG34}{\includegraphics[scale=.35]{figs/smohp_s1.pdf}}
+	\hyperlink{FIG35}{\includegraphics[scale=.35]{figs/edrhp_s1.pdf}}
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}\\
+	\hot{Second experiment}: Sonar database, $p = 208$, $m=60$. 
+	Parameters: $C=1$, RBF kernel, $\sigma = 1$, $n_E=6$, $p_E=2$.
+	The task is to discriminate 
+	between sonar signals bounced off a metal cylinder those bounced 
+	off a roughly cylindrical rock.
+
+	\vspace*{0.5cm}
+	\begin{center}
+	\begin{tabular}{|l|c|c|} \hline \hline
+	              & SVM-EDR       		 & SMO       \\ \hline
+	Number of SVs & 152.16 $\pm$  2.92 & 152.55 $\pm$  3.02   \\
+	Gener. (\%)		&  86.63 $\pm$  9.19 &  87.02 $\pm$  9.35   \\
+	Iterations 		& 181.17 $\pm$ 30.06 &  74.11 $\pm$ 10.15 \\
+	Time          &   0.92 $\pm$  0.66 &   0.95 $\pm$ 0.02   \\
+	Z size        & 516.57 $\pm$ 46.94 & --- \\
+	 \hline \hline
+	\end{tabular}
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}\\
+	\hot{Third experiment}:
+	\begin{itemize}
+	\item Database: Adult-1a, $p=1605$, $m=123$. 
+				Parameters: $C=0.1$, LINEAR kernel,
+				The task is to predict when a household has at 
+				least US\$50k of income.
+	\item $n_E$ was varied from 1 to 10.
+	\item $p_E$ was varied from 0.5 to 3.0 in increments of 0.5.
+	\item Characteristics observed: training time, number of iterations,
+				number of support vectors, generalization, virtual 
+				training set and convergence.
+	\end{itemize}
+
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}\\
+  \hot{Convergence:} ($n_E = 5$, $p_E=2$) \\
+  
+	\begin{center}
+	\begin{tabular}{l|c|c}
+	\hline\hline
+	Charac. & Class $+1$ & Class $-1$ \\ \hline 	
+	Z evolution & 
+	\hyperlink{FIG36}{\includegraphics[scale=.15]{figs/zsize_a.pdf}} &
+	\hyperlink{FIG37}{\includegraphics[scale=.15]{figs/zsize_b.pdf}} \\ \hline
+	Error dist. evol. &
+	\hyperlink{FIG38}{\includegraphics[scale=.15]{figs/errdist_a_e5_p2.pdf}} &
+	\hyperlink{FIG39}{\includegraphics[scale=.15]{figs/errdist_b_e5_p2.pdf}} \\ \hline
+	Time per iter. & \multicolumn{2}{|c}{
+	\hyperlink{FIG40}{\includegraphics[scale=.15]{figs/iter_time.pdf}}  
+  }
+	 \\ \hline
+	\hline
+	\end{tabular}
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}\\
+	\begin{center}
+	\begin{tabular}{l|c|c}
+	\hline\hline
+	Charac. & 3D & 2D \\ \hline 	
+	Training time ($9.57\pm 0.60$)& 
+	\hyperlink{FIG41}{\includegraphics[scale=.15]{figs/tempoave3d.pdf}} &
+	\hyperlink{FIG42}{\includegraphics[scale=.15]{figs/tempoave2d.pdf}} \\ \hline
+	Generalization ($84.78\pm 0.01$) & 
+	\hyperlink{FIG47}{\includegraphics[scale=.15]{figs/generave3d.pdf}} &
+	\hyperlink{FIG48}{\includegraphics[scale=.15]{figs/generave2d.pdf}} \\ \hline	
+	Numb. SVs ($682.95\pm 0.26$)& 
+	\hyperlink{FIG49}{\includegraphics[scale=.15]{figs/numsvave3d.pdf}} &
+	\hyperlink{FIG50}{\includegraphics[scale=.15]{figs/numsvave2d.pdf}} \\ \hline
+	Virtual set & 
+	\hyperlink{FIG45}{\includegraphics[scale=.15]{figs/zsizeave3d.pdf}} &
+	\hyperlink{FIG46}{\includegraphics[scale=.15]{figs/zsizeave2d.pdf}} \\ \hline	
+	Iterations &
+	\hyperlink{FIG43}{\includegraphics[scale=.15]{figs/numitave3d.pdf}} &
+	\hyperlink{FIG44}{\includegraphics[scale=.15]{figs/numitave2d.pdf}} \\ \hline
+	\hline
+	\end{tabular}
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Overview}\\
+  \begin{itemize}
+    \item \cold{Introduction to SVMs}
+    \item \cold{SVMs training algorithms}
+    \item \cold{SVM-KM}
+    \item \cold{SVM-EDR}
+    \item \warm{Conclusions and future works}
+  \end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Conclusions}\\
+	\begin{itemize}
+	\item SVM-KM:
+	\begin{itemize}
+		\item SVMs structure needs to be considered when 
+					creating sampling methods.
+		\item Homogeneity of the cluster and Bayes Rule.
+		\item Computational cost of KM.
+		\item KMAC, KMCC, KMDC.
+	\end{itemize}
+	\item SVM-EDR:
+	\begin{itemize}
+		\item Boosting algorithm based on errors.
+		\item Efficient and easy to implement.
+		\item Introduces two new parameters.
+		\item Improvements in EDR theory.
+	\end{itemize}
+	\end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Future works}\\
+	\begin{itemize}
+	\item SVM-KM:
+	\begin{itemize}
+		\item Measures that provide insights in sample selection.
+		\item NC and loss of information measure.
+		\item SVM-EDR as boundary detector.
+		\item KMAC, KMCC, KMDC.
+	\end{itemize}
+	\item SVM-EDR:
+	\begin{itemize}
+		\item Estimation of $n_E$ using the error distribution.
+		\item Regression.
+	\end{itemize}
+	\end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Overview}\\
+  \begin{itemize}
+    \item \cold{Introduction to SVMs}
+    \item \cold{SVMs training algorithms}
+    \item \cold{SVM-KM}
+    \item \cold{SVM-EDR}
+    \item \cold{Conclusions and future works}
+  \end{itemize}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+%\begin{slide}
+%  \slidetitle{Bonus slide: SVMBR program}\\
+%	\begin{center}
+%	\begin{tabular}{cccc}
+%	Data package & Kernel package & QP solver package & SVM package \\
+%	\hyperlink{FIG51}{\includegraphics[scale=.1]{figs/umldata.pdf}} &
+%	\hyperlink{FIG52}{\includegraphics[scale=.1]{figs/umlkernel.pdf}} &
+%	\hyperlink{FIG53}{\includegraphics[scale=.1]{figs/umlsolver.pdf}} &
+%	\hyperlink{FIG54}{\includegraphics[scale=.1]{figs/umlsvm.pdf}} \\ 
+%	\end{tabular}
+%	\end{center}
+%\end{slide}
+% ----------------------------------------------------------------
+
+
+
+
+
+
+
+% ----------------------------------------------------------------
+%
+%
+%
+%
+%
+%
+
+%
+%
+%
+%
+%    ===================
+%    H Y P E R L I N K S
+%    ===================
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Generalization and performance}
+	\begin{center}
+	\hypertarget{FIG3}{\includegraphics[scale=.8]{figs/genstopn.pdf}}
+	Generalization for different number of iterations in KM training.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Generalization and performance}
+	\begin{center}
+	\hypertarget{FIG2}{\includegraphics[scale=.8]{figs/swaps1d.pdf}}
+	Number of swaps per iteration.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Generalization and performance}
+	\begin{center}
+	\hypertarget{FIG1}{\includegraphics[scale=.8]{figs/calcdist1d.pdf}}
+	Number of distance calculations per iteration.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+
+
+
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG10}{\includegraphics[scale=.8]{figs/kminitime_no.pdf}}
+	KM init. time without dimensionality reduction.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG11}{\includegraphics[scale=.8]{figs/kminitime_fs.pdf}}
+	KM init. time with feature extraction as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG12}{\includegraphics[scale=.8]{figs/kminitime_fe.pdf}}
+	KM init. time with feature selection as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG13}{\includegraphics[scale=.8]{figs/kmtime_no.pdf}}
+	KM time without dimensionality reduction.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG14}{\includegraphics[scale=.8]{figs/kmtime_fs.pdf}}
+	KM time with feature extraction as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG15}{\includegraphics[scale=.8]{figs/kmtime_fe.pdf}}
+	KM time with feature selection as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG16}{\includegraphics[scale=.8]{figs/svmtime_no.pdf}}
+	SVM time without dimensionality reduction.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG17}{\includegraphics[scale=.8]{figs/svmtime_fs.pdf}}
+	SVM time with feature extraction as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG18}{\includegraphics[scale=.8]{figs/svmtime_fe.pdf}}
+	SVM time with feature selection as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG19}{\includegraphics[scale=.8]{figs/totaltime_no.pdf}}
+	Total time without dimensionality reduction.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG20}{\includegraphics[scale=.8]{figs/totaltime_fs.pdf}}
+	Total time with feature extraction as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG21}{\includegraphics[scale=.8]{figs/totaltime_fe.pdf}}
+	Total time with feature selection as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+
+
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG22}{\includegraphics[scale=.8]{figs/trainsize_no.pdf}}
+	Training set size without dimensionality reduction.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG23}{\includegraphics[scale=.8]{figs/trainsize_fs.pdf}}
+	Training set size with feature extraction as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG24}{\includegraphics[scale=.8]{figs/trainsize_fe.pdf}}
+	Training set size with feature selection as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG25}{\includegraphics[scale=.8]{figs/generaliz_no.pdf}}
+	Generalization without dimensionality reduction.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG26}{\includegraphics[scale=.8]{figs/generaliz_fs.pdf}}
+	Generalization with feature extraction as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG27}{\includegraphics[scale=.8]{figs/generaliz_fe.pdf}}
+	Generalization with feature selection as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG28}{\includegraphics[scale=.8]{figs/numsv_no.pdf}}
+	Number of support vectors without dimensionality reduction.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG29}{\includegraphics[scale=.8]{figs/numsv_fs.pdf}}
+	Number of support vectors with feature extraction as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG30}{\includegraphics[scale=.8]{figs/numsv_fe.pdf}}
+	Number of support vectors with feature selection as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG31}{\includegraphics[scale=.8]{figs/svfrommix_no.pdf}}
+	SVs from mixed cluster without dimensionality reduction.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG32}{\includegraphics[scale=.8]{figs/svfrommix_fs.pdf}}
+	SVs from mixed cluster with feature extraction as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG33}{\includegraphics[scale=.8]{figs/svfrommix_fe.pdf}}
+	SVs from mixed cluster with feature selection as dimensionality reduction method.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+
+
+
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG34}{\includegraphics[scale=.8]{figs/smohp_s1.pdf}}
+	Training set and decision boundaries in the input space 
+  for experiment 1 using SMO
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG35}{\includegraphics[scale=.8]{figs/edrhp_s1.pdf}}
+	Training set and decision boundaries in the input space 
+  for experiment 1 using SVM-EDR
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+
+
+
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG36}{\includegraphics[scale=.8]{figs/zsize_a.pdf}}
+	Virtual set evolution for $+1$ class.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG37}{\includegraphics[scale=.8]{figs/zsize_b.pdf}}
+	Virtual set evolution for $-1$ class.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG38}{\includegraphics[scale=.8]{figs/errdist_a_e5_p2.pdf}}
+	Evolution of the error distribution probability
+	for vectors belonging to $-1$ class.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG39}{\includegraphics[scale=.8]{figs/errdist_b_e5_p2.pdf}}
+	Evolution of the error distribution probability
+	for vectors belonging to $-1$ class.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG40}{\includegraphics[scale=.8]{figs/iter_time.pdf}}
+	Time per iteration evolution.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+
+
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG41}{\includegraphics[scale=.8]{figs/tempoave3d.pdf}}
+	Training time as a function of $n_E \times e_i^x$.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG42}{\includegraphics[scale=.8]{figs/tempoave2d.pdf}}
+	Training time as a function of $n_E \times e_i^x$.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG43}{\includegraphics[scale=.8]{figs/numitave3d.pdf}}
+	Number of iterations as a function of $n_E \times e_i^x$.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG44}{\includegraphics[scale=.8]{figs/numitave2d.pdf}}
+	Number of iterations as a function of $n_E \times e_i^x$.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG45}{\includegraphics[scale=.8]{figs/zsizeave3d.pdf}}
+Virtual set generated as a function of $n_E \times e_i^x$.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG46}{\includegraphics[scale=.8]{figs/zsizeave2d.pdf}}
+Virtual set generated as a function of $n_E \times e_i^x$.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG47}{\includegraphics[scale=.8]{figs/generave3d.pdf}}
+	Generalization as a function of $n_E \times e_i^x$.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG48}{\includegraphics[scale=.8]{figs/generave2d.pdf}}
+	Generalization as a function of $n_E \times e_i^x$,
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG49}{\includegraphics[scale=.8]{figs/numsvave3d.pdf}}
+	Number of SVs as a function of $n_E \times e_i^x$.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+\begin{slide}
+  \slidetitle{Simulation results}
+	\begin{center}
+	\hypertarget{FIG50}{\includegraphics[scale=.8]{figs/numsvave2d.pdf}}
+	Number of SVs as a function of $n_E \times e_i^x$.
+	\end{center}
+\end{slide}
+% ----------------------------------------------------------------
+
+\end{document}
+

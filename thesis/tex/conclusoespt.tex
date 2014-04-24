@@ -1,0 +1,22 @@
+\chapter{Conclusões e trabalhos futuros}
+\label{CAP-CONC-FUTURE-PT}
+
+Dois novos algoritmos para treinamento de SVMs, denominados de SVM-EDR e SVM-KM, foram apresentados neste trabalho. 
+
+SVM-KM é caracterizado pelo emprego do algoritmo $k$-means como método de pré-seleção antes do treinamento da SVM. O $k$-means é aplicado para organizar os vetores de entrada em vários agrupamentos, do qual os vetores são selecionados para compor um novo conjunto de treinamento, seguindo uma das cinco heurísticas propostas nesta tese.
+As estratégias diferem em como a pré-seleção dos vetores de entrada é realizada, sendo que os seus nomes são compostos utilizando-se a base comum KM e mais duas letras que indicam a ação a ser realizada nos agrupamentos misto e não mistos, respectivamente. As ações possíveis são: [D]escartar todos os vetores, usar somente o [C]entro do agrupamentos ou usar todos os vetores ([A]ll). 
+
+Devido ao alto custo computacional do algoritmo $k$-means, a sua
+aplicação conjunta com SVMs pode resultar num tempo muito grande
+de treinamento. Para diminuir este custo foram empregadas técnicas de redução de dimensionalidade (extração ou seleção de características) e também a utilização do KM com apenas um iteração.
+ 
+O outro algoritmo de treinamento apresentado é denominado de SVM-EDR. SVM-EDR é um algoritmo de Boosting que usa um agendamento determinístico baseado em erro para re-amostrar o conjunto de dados. Padrões relacionados a erros elevados apresentam seus multiplicadores de Lagrange atualizados com uma freqüência maior, através de uma estratégia de gradiente ascendente.
+O agendamento é calculado utilizando-se um procedimento EDR modificado para suportar o erro de saída da SVM. O algoritmo é apresentado num formato similar ao algoritmo AdaBoost, com a sua distribuição de probabilidade $D_t(i)$ evidenciada. Note que a seleção de padrões é controlada por esta distribuição. SVM-EDR é capaz de resolver o problema dual sem que seja necessário levar em consideração as condições de Karush-Kuhn-Tucker (KKT) ou vetores de suporte. 
+
+
+Dois novos parâmetros de treinamento são introduzidos com o SVM-EDR.
+O primeiro, denotado por $n_E$, representa o número de varreduras realizados no conjunto de treinamento que devem ser feitas para a determinação dos padrões relacionados a erros elevados.
+O segundo parâmetro é utilizado para controlar o formato da distribuição de probabilidade de erro e, conseqüentemente, o número de vetores apresentados a cada iteração. 
+
+
+

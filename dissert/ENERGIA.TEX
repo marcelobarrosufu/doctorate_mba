@@ -1,0 +1,604 @@
+%%%%%%%%%%%%%%%%5
+%\documentclass[12pt]{book}
+%\usepackage{epsfig}
+%\begin{document}
+%%%%%%%%%%%%
+
+\subsection{Fun\c{c}\~{a}o de Custo para um Caso Bidimensional}
+
+O objetivo principal desta se\c{c}\~{a}o \'{e} exemplificar a influ\^{e}ncia do 
+condicionamento da matriz $\mathbf{K}$ na estabilidade da solu\c{c}\~{a}o e
+como a regulariza\c{c}\~{a}o pode auxiliar neste processo. 
+Para isto ser\~{a}o apresentados tr\^{e}s casos: um de rank completo, outro de
+rank incompleto e finalmente um caso de rank incompleto com
+regulariza\c{c}\~{a}o \footnote{Quase todo o equacionamento desta se\c{c}\~{a}o foi 
+feito independentemente, exceto pelas partes relacionadas com as formas quadr\'{a}ticas 
+(ver Ogata \cite{OGATA9301}).}.
+
+\subsubsection{Rank Completo}
+
+A fun\c{c}\~{a}o de custo sem nenhum termo de regulariza\c{c}\~{a}o, apresenta a
+seguinte forma:
+
+\begin{equation}
+E\left[ \mathbf{f}\right] =\frac 12\left\| \mathbf{Kf}-\mathbf{g}\right\| ^2
+\label{EQFUNENERG}
+\end{equation}
+
+Sejam as matrizes $\mathbf{K}$, $\mathbf{f}$ e $\mathbf{g}$ como definidas
+abaixo, onde est\'{a} se considerando um caso com dimens\~{a}o 2 para que se
+possa ter uma representa\c{c}\~{a}o tridimensional:
+
+\begin{equation}
+\begin{array}{ccc}
+\mathbf{K}=\left[ 
+\begin{array}{cc}
+k_{11} & k_{12} \\ 
+k_{21} & k_{22}
+\end{array}
+\right] & \;\;\;\;\;\;\mathbf{f}=\left[ 
+\begin{array}{c}
+f_1 \\ 
+f_2
+\end{array}
+\right] & \;\;\;\;\;\;\mathbf{g}=\left[ 
+\begin{array}{c}
+g_1 \\ 
+g_2
+\end{array}
+\right]
+\end{array}
+\label{DEFMATRIZ}
+\end{equation}
+
+A fun\c{c}\~{a}o de custo, em sua forma expandida, ser\'{a} representada por:
+
+\[
+2E\left[ \mathbf{f}\right] =\left\| \mathbf{Kf}-\mathbf{g}\right\| ^2=\left(
+k_{11}f_1+k_{12}f_2-g_1\right) ^2+\left( k_{21}f_1+k_{22}v_2-g_2\right) ^2 
+\]
+
+\[
+2E\left[ \mathbf{f}\right] =\left( k_{11}^2+k_{21}^2\right) f_1^2+\left(
+k_{12}^2+k_{22}^2\right) f_2^2+\left( 2k_{11}k_{12}+2k_{21}k_{22}\right)
+f_1f_2+\left( -2k_{21}b_2-2k_{11}g_1\right) f_1+ 
+\]
+
+\[
+\left( -2k_{12}g_1-2k_{22}g_2\right) f_2+g_1^2+g_2^2 
+\]
+
+Representando por $C_i$ as constantes, tem-se:
+
+\[
+\begin{array}{ll}
+C_1=\left( k_{11}^2+k_{21}^2\right) & \;\;\;\;\;\;C_2=\left(
+k_{12}^2+k_{22}^2\right) \\ 
+C_3=\left( 2k_{11}k_{12}+2k_{21}k_{22}\right) & \;\;\;\;\;\;C_4=\left(
+-2k_{21}g_2-2k_{11}g_1\right) \\ 
+C_5=\left( -2k_{12}g_1-2k_{22}g_2\right) & \;\;\;\;\;\;C_6=g_1^2+g_2^2
+\end{array}
+\]
+
+\begin{equation}
+E\left[ \mathbf{f}\right] =\frac 12\left[
+C_1f_1^2+C_2f_2^2+C_3f_1f_2+C_4f_1+C_5f_2+C_6\right]  \label{funenerg}
+\end{equation}
+
+Esta fun\c{c}\~{a}o de custo, eliminando-se o termo $C_6$ (que n\~{a}o \'{e}
+relevante em um problema de minimiza\c{c}\~{a}o, pois \'{e} uma constante e
+conseqüentemente possui derivada igual a zero), pode ser escrita como uma
+forma quadr\'{a}tica  \cite{OGATA9301}:
+
+\begin{equation}
+E\left[ \mathbf{f}\right] =\frac 12\left[ 
+\begin{array}{cc}
+f_1 & f_2
+\end{array}
+\right] \left[ 
+\begin{array}{cc}
+C_1 & \frac{C_3}2 \\ 
+\frac{C_3}2 & C_2
+\end{array}
+\right] \left[ 
+\begin{array}{c}
+f_1 \\ 
+f_2
+\end{array}
+\right] +\left[ 
+\begin{array}{cc}
+\frac{C_4}2 & \frac{C_5}2
+\end{array}
+\right] \left[ 
+\begin{array}{c}
+f_1 \\ 
+f_2
+\end{array}
+\right]
+\end{equation}
+
+ou:
+
+\[
+E\left[ \mathbf{f}\right] =\frac 12\mathbf{f}^T\mathbf{Mf}+\mathbf{nf} 
+\]
+onde ${\rm M}=\left[ {\matrix{{C_1}&{{{C_3} \over 2}}\cr
+{{{C_3} \over 2}}&{C_2}\cr
+}} \right]$ 
+e 
+$n=\left[ {\matrix{{{{C_4} \over 2}}&{{{C_5} \over 2}}\cr
+}} \right]$.
+
+Para que exista um m\'{\i}nimo, \'{e} necess\'{a}rio que a derivada seja
+igual a zero e que a Hessiana seja definida positiva \cite{OGATA9301} ou, matematicamente:
+
+\begin{center}
+\begin{enumerate}
+\item  $\nabla _vE=0$
+\item  $\nabla _v^2E>0$
+\end{enumerate}
+\end{center}
+
+A primeira condi\c{c}\~{a}o pode ser representada pelo seguinte sistema de
+equa\c{c}\~{o}es:
+
+\[
+\frac{\partial E}{\partial f_1}=C_1f_1+\frac 12C_3f_2+\frac 12C_4=0 
+\]
+
+\[
+\frac{\partial E}{\partial f_2}=C_2f_2+\frac 12C_3f_1+\frac 12C_5=0 
+\]
+
+\[
+\left[ 
+\begin{array}{cc}
+2C_1 & C_3 \\ 
+C_3 & 2C_2
+\end{array}
+\right] \left[ 
+\begin{array}{c}
+f_1 \\ 
+f_2
+\end{array}
+\right] =\left[ 
+\begin{array}{c}
+-C_4 \\ 
+-C_5
+\end{array}
+\right] 
+\]
+
+Cuja solu\c{c}\~{a}o \'{e} dada por:
+
+\[
+f_1=\frac{C_3C_5-2C_2C_4}{4C_1C_2-C_3^2} 
+\]
+\[
+f_2=\frac{C_3C_4-2C_1C_5}{4C_1C_2-C_3^2} 
+\]
+
+A segunda condi\c{c}\~{a}o analisa a Hessiana da fun\c{c}\~{a}o de energia:
+
+\[
+\mathbf{H}=\left[ 
+\begin{array}{cc}
+\frac{\partial ^2E}{\partial f_1^2} & \frac{\partial ^2E}{\partial
+f_1\partial f_2} \\ 
+\frac{\partial ^2E}{\partial f_2\partial f_1} & \frac{\partial ^2E}{\partial
+f_2^2}
+\end{array}
+\right] =\left[ 
+\begin{array}{cc}
+2C_1 & C_3 \\ 
+C_3 & 2C_2
+\end{array}
+\right] 
+\]
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=9cm,height=7cm]{surf1.eps}
+\end{center}
+\caption{Superf\'{\i}cie de uma matriz com baixo condicionamento}
+\label{FIG1}
+\end{figure}
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=9cm,height=7cm]{cont1.eps}
+\end{center}
+\caption{Contornos de uma matriz com baixo condicionamento}
+\label{FIG2}
+\end{figure}
+
+Sendo uma matriz sim\'{e}trica, para que seja definida positiva, \'{e}
+necess\'{a}rio que possua todos os determinantes principais maiores que zero
+(isto \'{e} tamb\'{e}m conhecido como {\em crit\'{e}rio de Sylvester } \cite{OGATA9301}):
+
+\[
+\det (H_{11})=\left| 2C_1\right| >0 
+\]
+\[
+\det (H_{22})=\left| 
+\begin{array}{cc}
+2C_1 & C_3 \\ 
+C_3 & 2C_2
+\end{array}
+\right| >0 
+\]
+
+Isto \'{e} equivalentes \`{a} condi\c{c}\~{a}o de que o determinante de $\mathbf{K}$
+deva ser diferente de zero. Para $\det (H_{22})$, tem-se:
+
+\[
+\det (H_{22})=4C_1C_2-C_3^2>0 
+\]
+
+Substituindo e simplificando:
+
+\[
+4(k_{11}^2+k_{21}^2)(k_{12}^2+k_{22}^2)-(2k_{11}k_{12}+2k_{22}k_{21})^2>0 
+\]
+
+\[
+4(k_{11}^2k_{12}^2+k_{11}^2k_{22}^2+k_{21}^2k_{12}^2+k_{21}^2k_{22}^2)-4k_{11}^2k_{12}^2-4k_{22}^2k_{21}^2-2k_{11}k_{22}k_{21}k_{12}>0 
+\]
+
+\[
+k_{11}^2k_{22}^2+k_{21}^2k_{12}^2-2k_{11}k_{22}k_{21}k_{12}>0 
+\]
+
+\[
+\left( k_{11}^{}k_{22}^{}-k_{21}k_{12}\right) ^2>0 
+\]
+
+\[
+\left[ \det (\mathbf{K})\right] ^2>0\rightarrow \det (\mathbf{K})\neq 0 
+\]
+
+O $\det (H_{11})$ s\'{o} ser\'{a} igual a zero quando:
+
+\[
+C_1=\left( k_{11}^2+k_{21}^2\right) =0\rightarrow
+k_{11}^2=k_{21}^2=0\rightarrow \det \left( \mathbf{K}\right) =0 
+\]
+
+Isto \'{e} bem consistente com o fato de que se a matriz $\mathbf{K}$ possui
+determinante diferente de zero (rank completo), o sistema admite solu\c{c}\~{a}o
+formal pela inversa e a fun\c{c}\~{a}o de energia do sistema possuir\'{a} um
+\'{u}nico m\'{\i}nimo, com converg\^{e}ncia atrav\'{e}s de uma superf\'{\i}cie
+quadr\'{a}tica. Caso contr\'{a}rio, a solu\c{c}\~{a}o deixa de ser \'{u}nica e o problema
+se torna mal colocado.
+
+A Figura \ref{FIG1} ilustra este caso de rank completo, 
+onde \'{e} representada a superf\'{\i}cie quadr\'{a}tica da fun\c{c}\~{a}o de custo
+definida pela Equa\c{c}\~{a}o \ref{EQFUNENERG}. As curvas de n\'{\i}vel desta
+superf\'{\i}cie podem ser vistas na Figura \ref{FIG2}, onde indicam de
+maneira bem localizada a regi\~{a}o do m\'{\i}nimo. As matrizes utilizadas foram
+as seguintes:
+
+\[
+\mathbf{K}=\left[ {\matrix{{11}&1\cr
+1&{11}\cr
+}} \right]\ \ \ \ e\ \ \ \ \mathbf{g}=\left[ {\matrix{1&1\cr
+}} \right]^t
+\]
+
+\subsubsection{Rank Incompleto}
+
+Em casos onde o sistema n\~{a}o possui rank completo, a condi\c{c}\~{a}o da
+Hessiana n\~{a}o \'{e} obedecida e o sistema n\~{a}o apresenta uma \'{u}nica solu\c{c}\~{a}o, 
+tornando-se mal colocado.
+Mais especificamente, para um sistema com duas vari\'{a}veis, o que se  obt\^{e}m
+s\~{a}o infinitas solu\c{c}\~{o}es dispostas sobre uma reta, como ser\'{a} mostrado mais adiante.
+
+Considerando-se, por
+exemplo, que a segunda coluna da matriz $\mathbf{K}$ seja linearmente
+dependente da primeira, tem-se:
+
+\begin{eqnarray*}
+k_{12} &=&\lambda k_{11} \\
+k_{22} &=&\lambda k_{21}
+\end{eqnarray*}
+
+Substituindo-se estes valores nas defini\c{c}\~{o}es das constantes de $C_1$
+a $C_5$, fica-se com:
+
+\begin{eqnarray*}
+C_2 &=&\lambda ^2C_1 \\
+C_3 &=&2\lambda C_1 \\
+C_5 &=&\lambda C_4
+\end{eqnarray*}
+
+A fun\c{c}\~{a}o de energia (Equa\c{c}\~{a}o \ref{funenerg}) pode ser
+ent\~{a}o escrita como a seguir:
+
+\[
+E\left[ \mathbf{f}\right] =\frac 12\left[ C_1f_1^2+\lambda
+^2C_1f_2^2+2\lambda C_1f_1f_2+C_4f_1+\lambda C_4f_2+C_6\right] 
+\]
+\begin{equation}
+E\left[ \mathbf{f}\right] =\frac{C_1}2\left( f_1+\lambda f_2\right) ^2+\frac{%
+C_4}2\left( f_1+\lambda f_2\right) +\frac{C_6}2  \label{EQFUNENEINC}
+\end{equation}
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=9cm,height=7cm]{surf3.eps}
+\end{center}
+\caption{Superf\'{\i}cie de uma matriz com alto condicionamento}
+\label{FIG5}
+\end{figure}
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=9cm,height=7cm]{cont3.eps}
+\end{center}
+\caption{Contornos de uma matriz com alto condicionamento}
+\label{FIG6}
+\end{figure}
+
+As derivadas em rela\c{c}\~{a}o a $f_1$e $f_2$ para procura do m\'{\i}nimo
+fornecem:
+
+\begin{eqnarray*}
+\frac{\partial E}{\partial f_1} &=&0\rightarrow C_1\left( f_1+\lambda
+f_2\right) +\frac{C_4}2=0 \\
+\frac{\partial E}{\partial f_2} &=&0\rightarrow C_1\left( f_1+\lambda
+f_2\right) \lambda +\frac{C_4}2\lambda =0
+\end{eqnarray*}
+
+Estas express\~{o}es s\~{a}o id\^{e}nticas e conduzem a infinitas solu\c{c}\~{o}es, 
+localizadas sobre a reta abaixo:
+
+\begin{equation}
+f_1=-\lambda f_2-\frac{C_4}{2C_1}  \label{EQRETASOL}
+\end{equation}
+
+Este resultado pode ser visto nas Figuras \ref{FIG5} e \ref{FIG6}. 
+As curvas de n\'{\i}vel deixam claro a exist\^{e}ncia de uma esp\'{e}cie de
+``vale'' onde solu\c{c}\~{o}es m\'{\i}nimas podem ser encontradas. Este ``vale'' \'{e}, 
+na realidade, a representa\c{c}\~{a}o da reta de solu\c{c}\~{o}es.
+
+Para sistemas com dimens\~{o}es maiores, deve valer a generaliza\c{c}\~{a}o
+destas id\'{e}ias. Por exemplo, um sistema de dimens\~{a}o
+tr\^{e}s, quando de rank incompleto, poder\'{a} apresentar solu\c{c}\~{o}es
+dispostas sobre uma curva ou mesmo sobre um plano, dependendo do valor do
+rank.
+
+As matrizes utilizadas foram as seguintes:
+
+\[
+\mathbf{K}=\left[ {\matrix{{1}&1\cr
+1&{1}\cr
+}} \right]\ \ \ \ e\ \ \ \ \mathbf{g}=\left[ {\matrix{1&1\cr
+}} \right]^t
+\]
+
+\subsubsection{Rank Incompleto com regulariza\c{c}\~{a}o}
+
+Finalmente, falta mostrar o efeito da regulariza\c{c}\~{a}o na solu\c{c}\~{a}o de
+um problema de rank incompleto. Para isto, considere a fun\c{c}\~{a}o de custo
+definida pela Equa\c{c}\~{a}o \ref{EQFUNENER3} e a sua solu\c{c}\~{a}o, dada pela Equa\c{c}\~{a}o 
+\ref{EQSOLUCAO}. Ser\'{a} utilizada uma estimativa inicial igual a 
+$\mathbf{\hat f}=\left[ {\matrix{0&0\cr}} \right]^t$. Um
+par\^{a}metro global de regulariza\c{c}\~{a}o $\alpha $ e as matrizes definidas
+pela Equa\c{c}\~{a}o \ref{DEFMATRIZ}, com a devida depend\^{e}ncia linear $\lambda $
+apresentada na se\c{c}\~{a}o anterior, tamb\'{e}m ser\~{a}o utilizadas. Tem-se ent\~{a}o a
+seguinte solu\c{c}\~{a}o:
+
+\[
+\left[ 
+\begin{array}{c}
+f_1 \\ 
+f_2
+\end{array}
+\right] =\left( \left[ 
+\begin{array}{cc}
+k_{11} & \lambda k_{11} \\ 
+k_{21} & \lambda k_{21}
+\end{array}
+\right] ^T\left[ 
+\begin{array}{cc}
+k_{11} & \lambda k_{11} \\ 
+k_{21} & \lambda k_{21}
+\end{array}
+\right] +\alpha \left[ 
+\begin{array}{cc}
+1 & 0 \\ 
+0 & 1
+\end{array}
+\right] \right) ^{-1}\left[ 
+\begin{array}{cc}
+k_{11} & \lambda k_{11} \\ 
+k_{21} & \lambda k_{21}
+\end{array}
+\right] ^T\left[ 
+\begin{array}{c}
+g_1 \\ 
+g_2
+\end{array}
+\right] 
+\]
+
+\[
+\left[ 
+\begin{array}{c}
+f_1 \\ 
+f_2
+\end{array}
+\right] =\left( \left[ 
+\begin{array}{cc}
+k_{11}^2+k_{21}^2+\alpha & \lambda \left( k_{11}^2+k_{21}^2\right) \\ 
+\lambda \left( k_{11}^2+k_{21}^2\right) & \lambda ^2\left(
+k_{11}^2+k_{21}^2\right) +\alpha
+\end{array}
+\right] \right) ^{-1}\left[ 
+\begin{array}{c}
+k_{11}g_1+k_{21}g_2 \\ 
+\alpha \left( k_{11}g_1+k_{21}g_2\right)
+\end{array}
+\right] 
+\]
+
+\[
+\left[ 
+\begin{array}{c}
+f_1 \\ 
+f_2
+\end{array}
+\right] =\left( \left[ 
+\begin{array}{cc}
+C_1+\alpha & \lambda C_1 \\ 
+\lambda C_1 & \lambda ^2C_1+\alpha
+\end{array}
+\right] \right) ^{-1}\left[ 
+\begin{array}{c}
+-\frac{C_4}2 \\ 
+-\frac{\lambda C_4}2
+\end{array}
+\right] 
+\]
+
+Calculando-se a inversa:
+
+\[
+\left[ 
+\begin{array}{c}
+f_1 \\ 
+f_2
+\end{array}
+\right] =\frac 1\Delta \left[ 
+\begin{array}{cc}
+\lambda ^2C_1+\alpha & -\lambda C_1 \\ 
+-\lambda C_1 & C_1+\alpha
+\end{array}
+\right] \left[ 
+\begin{array}{c}
+-\frac{C_4}2 \\ 
+-\frac{\lambda C_4}2
+\end{array}
+\right] 
+\]
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=12cm,height=7cm]{vetores.ps}
+\end{center}
+\caption{Solu\c{c}\~{a}o regularizada e a reta de solu\c{c}\~{o}es}
+\label{FIGPERP}
+\end{figure}
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=9cm,height=7cm]{surf4.eps}
+\end{center}
+\caption{Superf\'{\i}cie de uma matriz com alto condicionamento regularizada}
+\label{FIG7}
+\end{figure}
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=9cm,height=7cm]{cont4.eps}
+\end{center}
+\caption{Contornos de uma matriz com alto condicionamento regularizada}
+\label{FIG8}
+\end{figure}
+
+Onde o determinante \'{e} dado por:
+
+\begin{equation}
+\Delta =\alpha C_1\left( 1+\lambda ^2\right) +\alpha ^2
+\end{equation}
+
+A solu\c{c}\~{a}o final ent\~{a}o se torna:
+
+\[
+\left[ 
+\begin{array}{c}
+f_1 \\ 
+f_2
+\end{array}
+\right] =\frac 1\Delta \left( -\frac{C_4}2\right) \left[ 
+\begin{array}{c}
+\lambda ^2C_1+\alpha -\lambda ^2C_1 \\ 
+-\lambda C_1+\lambda C_1+\alpha \lambda
+\end{array}
+\right] 
+\]
+
+\begin{equation}
+\left[ 
+\begin{array}{c}
+f_1 \\ 
+f_2
+\end{array}
+\right] =-\frac{\alpha C_4}{2\Delta }\left[ 
+\begin{array}{c}
+1 \\ 
+\lambda 
+\end{array}
+\right] 
+\end{equation}
+
+Neste ponto, todos os valores s\~{a}o conhecidos, exceto o par\^{a}metro de
+regulariza\c{c}\~{a}o $\alpha $. Assim, o termo $-\alpha C_4/2\Delta $ pode ser
+escrito como dependente de $\alpha $:
+
+\begin{equation}
+\left[ 
+\begin{array}{c}
+f_1 \\ 
+f_2
+\end{array}
+\right] =k\left( \alpha \right) \left[ 
+\begin{array}{c}
+1 \\ 
+\lambda 
+\end{array}
+\right] 
+\end{equation}
+
+Este \'{e} um resultado bastante interessante. Mesmo partindo de um problema
+de rank incompleto, atrav\'{e}s da regulariza\c{c}\~{a}o foi poss\'{\i}vel 
+encontrar uma solu\c{c}\~{a}o \'{u}nica. Al\'{e}m disto, \'{e} poss\'{\i}vel verificar
+(Figura \ref{FIGPERP}) que esta solu\c{c}\~{a}o, dependendo do valor de $\alpha 
+$, pode chegar at\'{e} mesmo a ser perpendicular \`{a} reta de solu\c{c}\~{o}es
+deduzida na Equa\c{c}\~{a}o \ref{EQRETASOL} quando $k\left( \alpha \right) =1$,
+ou seja, uma vez que o termo de regulariza\c{c}\~{a}o est\'{a} penalizando grandes valores 
+de $\mathbf{f}$, existe realmente a possibilidade de se ter norma m\'{\i}nima em rela\c{c}\~{a}o 
+\`{a} reta de solu\c{c}\~{o}es, quando $k(\alpha )$:
+
+\[
+\frac{f_2}{f_1}=\lambda \;\;\rightarrow \;\;f_1=\frac 1\lambda f_2 
+\]
+
+A superf\'{\i}cie definida pelo problema regularizado, anteriormente descrita
+pela Figura \ref{FIG5}, passa a se apresentar agora como c\^{o}ncava, 
+como pode ser visto na Figuras \ref{FIG7}. As curvas de n\'{\i}vel 
+(Figura \ref{FIG8}) deixam este fato evidente ao mostrarem a regi\~{a}o do m\'{\i}nimo.
+A reta de solu\c{c}\~{o}es est\'{a} representada na Figura~\ref{FIGPERP}
+
+%\begin{figure}[!]
+%\begin{center}
+%\includegraphics[width=9cm,height=7cm]{surf2.eps}
+%\end{center}
+%\caption{Superf\'{\i}cie de uma matriz com condicionamento m\'{e}dio}
+%\label{FIG3}
+%\end{figure}
+
+%\begin{figure}[!]
+%\begin{center}
+%\includegraphics[width=9cm,height=7cm]{cont2.eps}
+%\end{center}
+%\caption{Contornos de uma matriz com condicionamento m\'{e}dio}
+%\label{FIG4}
+%\end{figure}
+
+
+%%%%%%%%%%%%%
+%\bibliographystyle{plain}
+%\bibliography{neural}
+%\end{document}
+%%%%%%%%%%%%%

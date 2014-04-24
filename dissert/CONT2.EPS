@@ -1,0 +1,417 @@
+%!PS-Adobe-2.0 EPSF-1.2
+%%Creator: MATLAB, The Mathworks, Inc.
+%%Title: MATLAB graph
+%%CreationDate: 11/12/97  23:38:23
+%%DocumentFonts: Times-Roman
+%%DocumentNeededFonts: Times-Roman
+%%DocumentProcessColors: Cyan Magenta Yellow Black
+%%Pages: 1
+%%BoundingBox: 017 180 593 611
+%%EndComments
+
+%%BeginProlog
+
+% MathWorks dictionary
+/MathWorks 120 dict begin
+
+% definition operators
+/bdef {bind def} bind def
+/ldef {load def} bind def
+/xdef {exch def} bdef
+/xstore {exch store} bdef
+
+% operator abbreviations
+/c  /clip ldef
+/cc /concat ldef
+/cp /closepath ldef
+/gr /grestore ldef
+/gs /gsave ldef
+/mt /moveto ldef
+/np /newpath ldef
+/rc {rectclip} bdef
+/rf {rectfill} bdef
+/rm /rmoveto ldef
+/rl /rlineto ldef
+/s /show ldef
+/sc /setrgbcolor ldef
+
+% page state control
+/pgsv () def
+/bpage {/pgsv save def} bdef
+/epage {pgsv restore} bdef
+/bplot /gsave ldef
+/eplot {stroke grestore} bdef
+
+% bounding box in default coordinates
+%initialize variables used in binded macros
+/llx 0 def
+/lly 0 def
+/urx 0 def
+/ury 0 def
+/bbox {/ury xdef /urx xdef /lly xdef /llx xdef} bdef
+
+% orientation switch
+/portraitMode 	(op) def
+/landscapeMode 	(ol) def
+/Orientation 	portraitMode def
+/portrait   	{/Orientation portraitMode  	def} bdef
+/landscape 	{/Orientation landscapeMode 	def} bdef
+
+% coordinate system mappings
+/dpi2point 0 def
+
+% font control
+/FontSize 0 def
+/FMS {
+	/FontSize xstore		%save size off stack
+	findfont
+	[FontSize dpi2point mul 0 0 FontSize dpi2point mul neg 0 0]
+	makefont
+	setfont
+	}bdef
+/setPortrait {
+	1 dpi2point div -1 dpi2point div scale
+	llx ury neg translate
+	} bdef
+/setLandscape {
+	1 dpi2point div -1 dpi2point div scale
+	urx ury neg translate
+	90 rotate
+	} bdef
+
+/csm {Orientation portraitMode eq {setPortrait} {setLandscape} ifelse} bdef
+% line types: solid, dotted, dashed, dotdash
+/SO { [] 0 setdash } bdef
+/DO { [.5 dpi2point mul 4 dpi2point mul] 0 setdash } bdef
+/DA { [6 dpi2point mul] 0 setdash } bdef
+/DD { [.5 dpi2point mul 4 dpi2point mul 6 dpi2point mul 4 dpi2point mul] 0 setdash } bdef
+
+% macros for lines and objects
+/L {	% LineTo
+	lineto
+	stroke
+	} bdef
+/MP {	% MakePoly
+	3 1 roll moveto
+	1 sub {rlineto} repeat
+	} bdef
+/AP {	% AddPoly
+	{rlineto} repeat
+	} bdef
+/PP {	% PaintPoly
+	closepath fill
+	} bdef
+/DP {	% DrawPoly
+	closepath stroke
+	} bdef
+/MR {	% MakeRect
+	4 -2 roll moveto
+	dup  0 exch rlineto
+	exch 0 rlineto
+	neg  0 exch rlineto
+	closepath
+	} bdef
+/FR {	% FrameRect
+	MR stroke
+	} bdef
+/PR {	% PaintRect
+	MR fill
+	} bdef
+/L1i {	% Level 1 Image
+	{ currentfile picstr readhexstring pop } image
+	} bdef
+
+/half_width 0 def
+/half_height 0 def
+/MakeOval {
+	newpath
+	/ury xstore /urx xstore /lly xstore /llx xstore
+	/half_width  urx llx sub 2 div store
+	/half_height ury lly sub 2 div store
+	llx half_width add lly half_height add translate
+	half_width half_height scale
+	.5 half_width div setlinewidth
+	0 0 1 0 360 arc
+	} bdef
+/FO {
+	gsave
+	MakeOval stroke
+	grestore
+	} bdef
+/PO {
+	gsave
+	MakeOval fill
+	grestore
+	} bdef
+
+/PD {
+	2 copy moveto lineto stroke
+	} bdef
+
+
+currentdict end def %dictionary
+%%EndProlog
+
+%%BeginSetup
+MathWorks begin
+
+% fonts for text, standard numbers and exponents
+%%IncludeFont: Times-Roman
+
+%line width, line cap, and joint spec
+0 setlinecap 1 setlinejoin
+
+end
+%%EndSetup
+
+%%Page: 1 1
+%%BeginPageSetup
+%%PageBoundingBox: 017 180 593 611
+MathWorks begin
+bpage
+%%EndPageSetup
+
+%%BeginObject: graph1 1
+bplot
+
+/dpi2point 12 def
+0204 2160 7116 7332 bbox portrait csm
+
+0 0 6912 5183 MR c np
+% Colortable Dictionary
+/colortable 76 dict begin
+/c0 { 0 0 0 sc} bdef
+/c1 { 1 1 1 sc} bdef
+/c2 { 1 0 0 sc} bdef
+/c3 { 0 1 0 sc} bdef
+/c4 { 0 0 1 sc} bdef
+/c5 { 1 1 0 sc} bdef
+/c6 { 1 0 1 sc} bdef
+/c7 { 0 1 1 sc} bdef
+currentdict end def % Colortable
+
+colortable begin
+
+
+/Helvetica 12 FMS
+
+c1
+   0    0 6912 5183 PR
+6 setlinewidth
+DO
+SO
+c0
+ 898 4612 mt 6220 4612 L
+ 898  414 mt 6220  414 L
+ 898 4612 mt  898  414 L
+6220 4612 mt 6220  414 L
+ 898  414 mt  898  414 L
+6220 4612 mt 6220 4612 L
+ 898 4612 mt 6220 4612 L
+ 898 4612 mt  898  414 L
+ 898 4612 mt  898 4612 L
+ 898 4612 mt  898 4559 L
+ 898  414 mt  898  467 L
+ 771 4773 mt 
+(-15) s
+1794 4612 mt 1794 4559 L
+1794  414 mt 1794  467 L
+1667 4773 mt 
+(-10) s
+2690 4612 mt 2690 4559 L
+2690  414 mt 2690  467 L
+2603 4773 mt 
+(-5) s
+3586 4612 mt 3586 4559 L
+3586  414 mt 3586  467 L
+3546 4773 mt 
+(0) s
+4482 4612 mt 4482 4559 L
+4482  414 mt 4482  467 L
+4442 4773 mt 
+(5) s
+5378 4612 mt 5378 4559 L
+5378  414 mt 5378  467 L
+5298 4773 mt 
+(10) s
+ 898 4612 mt  951 4612 L
+6220 4612 mt 6167 4612 L
+ 663 4665 mt 
+(-15) s
+ 898 3905 mt  951 3905 L
+6220 3905 mt 6167 3905 L
+ 663 3958 mt 
+(-10) s
+ 898 3199 mt  951 3199 L
+6220 3199 mt 6167 3199 L
+ 743 3252 mt 
+(-5) s
+ 898 2492 mt  951 2492 L
+6220 2492 mt 6167 2492 L
+ 791 2545 mt 
+(0) s
+ 898 1785 mt  951 1785 L
+6220 1785 mt 6167 1785 L
+ 791 1838 mt 
+(5) s
+ 898 1078 mt  951 1078 L
+6220 1078 mt 6167 1078 L
+ 711 1131 mt 
+(10) s
+ 898 4612 mt 6220 4612 L
+ 898  414 mt 6220  414 L
+ 898 4612 mt  898  414 L
+6220 4612 mt 6220  414 L
+ 898 4612 mt  898 4612 L
+6220  414 mt 6220  414 L
+gs 898 414 5323 4199 MR c np
+-21 -41 -45 -127 -25 -128 11 -127 80 -123 5 -4 156 -53 162 -5 
+161 21 161 37 2 0 159 54 162 60 31 13 130 58 148 69 
+13 7 162 86 63 35 98 56 121 71 40 24 161 101 3 2 
+159 107 29 20 132 95 45 33 116 87 52 40 109 86 51 41 
+111 92 41 35 120 105 25 22 136 125 3 3 128 127 31 31 
+90 96 71 77 44 50 109 127 8 11 88 117 73 102 17 25 
+76 127 69 126 0 1 47 128 26 127 -6 127 -67 123 -5 4 
+-157 63 -161 9 -161 -20 -161 -35 -53 -17 -109 -35 -161 -60 -75 -32 
+-86 -38 -162 -76 -26 -13 -135 -71 -102 -56 -59 -34 -161 -94 0 0 
+-162 -103 -36 -24 -125 -84 -62 -43 -99 -71 -78 -56 -83 -63 -85 -65 
+-77 -60 -82 -67 -79 -66 -72 -61 -89 -78 -55 -49 -107 -99 -30 -28 
+-130 -128 -1 0 -119 -127 -42 -47 -71 -80 -90 -106 -18 -21 -96 -127 
+-48 -69 -40 -59 -77 -127 5531 3340 100 MP stroke
+-44 -86 5575 3426 2 MP stroke
+60 90 88 127 13 17 85 110 77 96 25 32 109 127 27 30 
+88 97 73 78 46 49 115 119 9 8 131 128 22 20 114 107 
+47 43 93 84 68 60 78 67 83 71 68 56 94 77 63 51 
+98 77 64 50 97 74 72 53 90 66 85 61 76 54 106 74 
+55 37 135 90 26 17 162 103 11 7 150 91 62 36 99 58 
+123 69 38 22 162 85 40 21 121 60 139 67 22 10 162 70 
+114 47 2235 414 50 MP stroke
+-19 -44 -68 -127 -73 -127 -1 -2 -85 -126 -77 -110 -12 -17 -98 -127 
+-51 -63 -53 -64 -107 -128 -1 0 -116 -127 -45 -48 -75 -79 -87 -88 
+-38 -39 -123 -121 -7 -6 -136 -128 -18 -16 -124 -111 -37 -33 -109 -94 
+-53 -45 -99 -82 -62 -51 -95 -76 -66 -53 -97 -75 -65 -49 -104 -78 
+-57 -41 -119 -86 -42 -30 -140 -97 -21 -15 -162 -107 -8 -6 -153 -96 
+-49 -31 -112 -68 -100 -59 -61 -36 -161 -91 -1 -1 -161 -85 -82 -41 
+-79 -40 -162 -78 -21 -10 -140 -60 -159 -67 -2 -1 -161 -57 -162 -54 
+-55 -15 5469 4612 58 MP stroke
+85 95 76 83 42 44 120 126 1 1 127 127 33 33 98 95 
+63 59 72 68 89 82 50 45 112 100 31 27 130 113 17 14 
+144 122 8 6 153 125 3 2 159 125 2 2 159 121 8 6 
+153 114 19 14 143 102 34 25 127 88 57 39 104 70 85 57 
+76 50 121 77 41 26 161 101 1 1 160 94 56 33 105 60 
+120 67 2875 414 42 MP stroke
+-51 -61 -108 -127 -2 -3 -113 -125 -49 -52 -69 -75 -92 -96 -30 -31 
+-126 -127 -5 -5 -127 -122 -34 -33 -102 -95 -60 -55 -79 -72 -82 -72 
+-62 -55 -99 -86 -49 -41 -112 -95 -40 -32 -122 -99 -35 -29 -126 -99 
+-36 -28 -125 -96 -42 -31 -120 -89 -52 -38 -109 -78 -69 -50 -92 -64 
+-92 -63 -69 -47 -121 -80 -41 -27 -155 -100 -6 -4 -161 -99 -40 -24 
+-121 -73 -95 -55 -67 -38 -157 -89 -4 -2 -161 -85 -78 -40 4685 4612 48 MP stroke
+16 16 127 127 18 18 114 110 48 45 86 82 75 69 64 58 
+97 88 44 39 117 103 29 24 133 114 16 14 145 121 8 6 
+153 124 4 3 157 125 4 2 158 121 8 7 153 114 17 13 
+144 105 31 22 131 92 49 35 112 77 74 50 87 59 104 69 
+57 37 139 90 23 14 161 101 20 12 3297 414 38 MP stroke
+-82 -87 -79 -81 -45 -46 -117 -117 -10 -10 -132 -127 -19 -19 -116 -109 
+-45 -41 -94 -86 -67 -61 -75 -66 -87 -76 -59 -51 -102 -87 -48 -40 
+-113 -95 -40 -33 -121 -98 -37 -29 -125 -98 -37 -29 -124 -96 -42 -31 
+-119 -90 -51 -38 -111 -80 -65 -47 -96 -68 -84 -59 -77 -53 -109 -74 
+-52 -36 -139 -91 -23 -16 -161 -103 -13 -9 -148 -91 -58 -36 -103 -62 
+-110 -65 4233 4612 42 MP stroke
+3 3 135 127 23 22 115 105 47 42 94 85 67 59 77 68 
+84 73 64 55 97 82 54 45 108 89 46 38 115 93 43 34 
+118 93 44 35 117 90 49 37 113 85 56 42 105 77 69 50 
+92 66 87 61 75 53 107 75 54 36 134 91 27 18 161 107 
+4 2 3636 414 34 MP stroke
+-63 -62 -98 -96 -33 -31 -129 -122 -5 -6 -139 -127 -17 -15 -124 -112 
+-37 -33 -108 -94 -53 -46 -95 -81 -67 -57 -85 -71 -76 -63 -78 -64 
+-83 -67 -76 -60 -85 -68 -77 -59 -85 -66 -81 -62 -80 -60 -90 -67 
+-71 -52 -103 -75 -59 -42 -120 -85 -41 -29 -141 -98 -20 -14 -161 -109 
+-7 -5 -155 -101 -40 -26 -121 -77 -79 -50 3880 4612 38 MP stroke
+-85 -80 -76 -71 -61 -56 -101 -91 -39 -36 -122 -108 -22 -19 -139 -122 
+-7 -5 -149 -128 -5 -4 -149 -123 -13 -11 -143 -116 -18 -15 -141 -112 
+-20 -16 -143 -112 -18 -14 -148 -113 -14 -10 -156 -117 -5 -4 -161 -118 
+-8 -5 -154 -110 -24 -17 -137 -96 -45 -32 -116 -79 -71 -48 -90 -60 
+-101 -67 3579 4612 34 MP stroke
+30 28 131 119 9 8 144 127 9 8 137 120 24 20 126 107 
+35 30 117 97 44 36 112 91 50 40 109 88 52 40 111 87 
+50 39 116 88 45 35 124 92 38 28 135 99 26 19 151 109 
+10 7 162 113 10 7 151 103 35 24 3927 414 30 MP stroke
+-136 -123 -25 -23 -118 -104 -44 -38 -102 -89 -59 -51 -89 -77 -72 -60 
+-80 -67 -81 -68 -73 -59 -89 -72 -68 -55 -93 -74 -68 -54 -93 -73 
+-70 -54 -91 -70 -76 -57 -86 -64 -84 -63 -77 -57 -97 -70 -64 -47 
+-113 -81 -49 -34 -132 -93 -29 -20 -156 -107 3312 4612 30 MP stroke
+88 77 73 65 72 63 90 77 58 50 103 87 48 40 113 94 
+41 33 120 98 37 30 125 99 35 28 126 98 37 29 124 95 
+43 32 118 89 52 38 110 81 63 47 98 70 79 57 82 58 
+99 69 4186 414 26 MP stroke
+-68 -61 -93 -82 -52 -45 -110 -95 -37 -33 -124 -105 -26 -22 -135 -112 
+-18 -15 -143 -118 -12 -9 -150 -120 -9 -8 -152 -120 -9 -7 -152 -118 
+-12 -9 -149 -113 -19 -14 -143 -107 -28 -20 -133 -98 -41 -30 -120 -86 
+-58 -41 -104 -73 -77 -54 3072 4612 28 MP stroke
+21 18 140 121 7 6 149 127 6 4 147 123 14 12 142 116 
+19 15 139 112 22 18 139 109 23 18 141 109 20 16 147 111 
+14 11 156 117 5 4 162 118 7 5 154 111 23 16 4423 414 24 MP stroke
+-14 -12 -146 -128 -1 -1 -149 -126 -13 -11 -138 -116 -23 -19 -132 -108 
+-29 -24 -128 -104 -33 -27 -126 -100 -36 -28 -127 -99 -34 -27 -131 -100 
+-30 -23 -138 -104 -23 -18 -148 -110 -14 -10 -160 -117 -1 -1 -161 -115 
+-16 -11 2849 4612 26 MP stroke
+118 100 43 37 108 90 54 45 100 83 61 49 96 78 65 52 
+94 75 67 53 95 74 67 52 98 75 63 48 105 80 56 42 
+115 85 46 34 128 93 4641 414 20 MP stroke
+-121 -103 -40 -34 -110 -93 -52 -43 -102 -84 -59 -49 -96 -79 -65 -52 
+-93 -75 -68 -54 -93 -73 -69 -54 -94 -73 -67 -51 -100 -76 -61 -47 
+-107 -81 -54 -40 -118 -87 -44 -32 -131 -95 2642 4612 22 MP stroke
+79 66 82 69 71 59 91 74 64 53 97 78 61 49 100 79 
+61 48 100 79 63 48 99 77 67 51 94 71 74 56 87 65 
+85 62 4845 414 18 MP stroke
+-91 -77 -70 -59 -82 -68 -80 -66 -75 -62 -86 -70 -71 -57 -90 -72 
+-69 -55 -92 -73 -70 -54 -92 -72 -72 -55 -89 -68 -78 -60 -83 -62 
+-87 -65 -74 -55 -98 -72 2447 4612 20 MP stroke
+50 43 111 91 44 36 118 96 38 31 123 98 36 29 125 99 
+37 28 124 97 40 31 122 93 45 34 116 87 53 40 5038 414 16 MP stroke
+-70 -58 -91 -76 -63 -52 -99 -81 -56 -46 -105 -84 -53 -43 -108 -85 
+-53 -42 -108 -85 -55 -42 -107 -83 -58 -45 -103 -78 -65 -49 -96 -72 
+-75 -55 2263 4612 18 MP stroke
+31 26 130 107 25 20 137 110 21 17 140 111 20 16 141 111 
+22 17 139 107 26 20 136 103 32 24 5220 414 14 MP stroke
+-57 -48 -104 -85 -51 -42 -111 -90 -46 -37 -115 -92 -44 -35 -117 -92 
+-45 -35 -116 -91 -48 -37 -114 -87 -52 -40 -109 -82 -60 -45 2087 4612 16 MP stroke
+19 15 142 116 14 11 148 118 11 9 150 118 12 10 149 116 
+15 11 146 112 20 15 5394 414 12 MP stroke
+-51 -42 -110 -90 -46 -37 -116 -93 -43 -34 -118 -94 -42 -33 -119 -94 
+-44 -34 -117 -91 -48 -36 -114 -87 -53 -40 1919 4612 14 MP stroke
+14 11 147 119 11 8 151 120 9 8 152 118 11 9 150 116 
+14 11 5561 414 10 MP stroke
+-52 -42 -109 -89 -48 -38 -114 -91 -45 -36 -116 -91 -46 -37 -115 -89 
+-49 -38 -112 -86 -54 -41 1758 4612 12 MP stroke
+16 12 145 117 14 11 148 116 13 11 148 115 16 12 5720 414 8 MP stroke
+-58 -47 -103 -83 -56 -44 -106 -84 -54 -44 -107 -83 -56 -44 -105 -81 
+-60 -46 1603 4612 10 MP stroke
+23 19 138 109 23 18 139 109 23 18 5874 414 6 MP stroke
+-70 -56 -91 -73 -69 -55 -93 -73 -68 -54 -93 -72 -71 -55 1453 4612 8 MP stroke
+36 29 125 99 37 28 6022 414 4 MP stroke
+-87 -70 -74 -59 -86 -68 -76 -59 -87 -68 1308 4612 6 MP stroke
+54 43 6166 414 2 MP stroke
+-108 -86 -53 -42 -109 -85 1168 4612 4 MP stroke
+-133 -105 1031 4612 2 MP stroke
+gr 
+3483 4933 mt 
+(v1) s
+ 609 2589 mt  -90 rotate
+(v2) s
+90 rotate
+2737  299 mt 
+(Condicionamento = 3.222) s
+
+end	% pop colortable dictionary
+
+eplot
+%%EndObject graph 1
+
+epage
+end
+
+showpage
+
+%%Trailer
+%%EOF

@@ -1,0 +1,357 @@
+%% Marcelo Barros de Almeida
+%% 10-Nov-98
+%% 16:8
+
+\documentclass{article}
+
+\usepackage{epsfig}
+
+\begin{document}
+
+\section{Resultados da simulacao para regularizcao}
+
+\subsubsection{Generalizando com 1 sistema(s)}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C6  real & C6  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeNe & 1.8547 & 1.838977765 & 0.01572223491 & 0.8476969271 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 0.01572 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 1.33159e-014 \\ 
+Raio para a RBF utilizado = 1.000 \\ 
+Numero de nodos = 14 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C8  real & C8  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeNe & 6.2245 & 6.155682259 & 0.0688177407 & 1.105594678 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 0.06882 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 4.40196e-014 \\ 
+Raio para a RBF utilizado = 0.800 \\ 
+Numero de nodos = 14 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C10 real & C10 simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeNe & 24.365 & 24.90714606 & 0.5421460557 & 2.225101809 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 0.54215 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 6.82964e-015 \\ 
+Raio para a RBF utilizado = 0.350 \\ 
+Numero de nodos = 14 (igual ao tamanho do conjunto de treinamento) \\ 
+\subsubsection{Generalizando com 2 sistema(s)}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C6  real & C6  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeHe & 0.9711 & 0.9590520877 & 0.01204791232 & 1.240645899 \\ \hline 
+HeNe & 1.8547 & 1.539613248 & 0.3150867522 & 16.98855622 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 0.16357 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 1.61471e-013 \\ 
+Raio para a RBF utilizado = 0.450 \\ 
+Numero de nodos = 13 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C8  real & C8  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeHe & 2.346 & 1.839752068 & 0.5062479317 & 21.57919573 \\ \hline 
+HeNe & 6.2245 & 2.671877879 & 3.552622121 & 57.0748192 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 2.02944 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 4.16101e-017 \\ 
+Raio para a RBF utilizado = 0.150 \\ 
+Numero de nodos = 13 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C10 real & C10 simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeHe & 8.478 & 10.40720938 & 1.929209377 & 22.75547743 \\ \hline 
+HeNe & 24.365 & 23.70352211 & 0.6614778874 & 2.714869228 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 1.29534 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 1.14691e-015 \\ 
+Raio para a RBF utilizado = 0.300 \\ 
+Numero de nodos = 13 (igual ao tamanho do conjunto de treinamento) \\ 
+\subsubsection{Generalizando com 3 sistema(s)}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C6  real & C6  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeAr & 5.8677 & 5.942915698 & 0.07521569803 & 1.28185998 \\ \hline 
+HeKr & 8.4849 & 8.373543609 & 0.1113563911 & 1.312406641 \\ \hline 
+HeNe & 1.8547 & 1.619835788 & 0.234864212 & 12.66319146 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 0.14048 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 2.32876e-014 \\ 
+Raio para a RBF utilizado = 0.500 \\ 
+Numero de nodos = 12 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C8  real & C8  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeAr & 25.684 & 12.67963071 & 13.00436929 & 50.63218069 \\ \hline 
+HeKr & 45.195 & 41.38598466 & 3.809015335 & 8.427957374 \\ \hline 
+HeNe & 6.2245 & 2.44720707 & 3.77729293 & 60.68427873 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 6.86356 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 1.02964e-016 \\ 
+Raio para a RBF utilizado = 0.200 \\ 
+Numero de nodos = 12 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C10 real & C10 simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeAr & 152.19 & 54.68399177 & 97.50600823 & 64.06860387 \\ \hline 
+HeKr & 176.18 & 43.01035485 & 133.1696451 & 75.58726595 \\ \hline 
+HeNe & 24.365 & 46.67626869 & 22.31126869 & 91.57097758 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 84.32897 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 1.72735e-014 \\ 
+Raio para a RBF utilizado = 1.000 \\ 
+Numero de nodos = 12 (igual ao tamanho do conjunto de treinamento) \\ 
+\subsubsection{Generalizando com 4 sistema(s)}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C6  real & C6  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeHe & 0.9711 & 1.06919406 & 0.09809405958 & 10.10133453 \\ \hline 
+HeXe & 12.107 & 12.42000833 & 0.3130083344 & 2.585350082 \\ \hline 
+ArKr & 57.064 & 57.04598471 & 0.01801528942 & 0.03157032353 \\ \hline 
+HeAr & 5.8677 & 6.1767591 & 0.3090591003 & 5.267125114 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 0.18454 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 2.04095e-013 \\ 
+Raio para a RBF utilizado = 0.700 \\ 
+Numero de nodos = 11 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C8  real & C8  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeHe & 2.346 & 2.765169638 & 0.419169638 & 17.8674185 \\ \hline 
+HeXe & 128.62 & 62.6911003 & 65.9288997 & 51.25866871 \\ \hline 
+ArKr & 401.58 & 416.029382 & 14.44938198 & 3.598132871 \\ \hline 
+HeAr & 25.684 & 32.30017466 & 6.616174657 & 25.75990756 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 21.85341 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 4.85155e-015 \\ 
+Raio para a RBF utilizado = 0.600 \\ 
+Numero de nodos = 11 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C10 real & C10 simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeHe & 8.478 & 3.869251774 & 4.608748226 & 54.36126711 \\ \hline 
+HeXe & 0 & 220.7194558 & 220.7194558 & Inf \\ \hline 
+ArKr & 3725 & 3535.97625 & 189.0237504 & 5.074463099 \\ \hline 
+HeAr & 152.19 & 127.9571817 & 24.23281831 & 15.9227402 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 109.64619 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 4.49729e-015 \\ 
+Raio para a RBF utilizado = 0.500 \\ 
+Numero de nodos = 11 (igual ao tamanho do conjunto de treinamento) \\ 
+\subsubsection{Generalizando com 5 sistema(s)}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C6  real & C6  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeHe & 0.9711 & 0.7492591854 & 0.2218408146 & 22.84428118 \\ \hline 
+NeNe & 4.105 & 3.754524854 & 0.3504751456 & 8.537762378 \\ \hline 
+HeKr & 8.4849 & 8.140048948 & 0.3448510517 & 4.06429129 \\ \hline 
+HeXe & 12.107 & 12.64126701 & 0.5342670104 & 4.412876934 \\ \hline 
+NeAr & 13.1 & 14.34241976 & 1.242419763 & 9.484120325 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 0.53877 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 4.88758e-015 \\ 
+Raio para a RBF utilizado = 0.900 \\ 
+Numero de nodos = 10 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C8  real & C8  simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeHe & 2.346 & 0.4165306342 & 1.929469366 & 82.24507101 \\ \hline 
+NeNe & 12.717 & 13.77486167 & 1.057861668 & 8.31848445 \\ \hline 
+HeKr & 45.195 & 36.63118389 & 8.563816106 & 18.94859189 \\ \hline 
+HeXe & 128.62 & 57.03452917 & 71.58547083 & 55.65656261 \\ \hline 
+NeAr & 64.9 & 78.8079671 & 13.9079671 & 21.42984146 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 19.40892 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 1.60463e-015 \\ 
+Raio para a RBF utilizado = 0.800 \\ 
+Numero de nodos = 10 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Sist & C10 real & C10 simul & Erro absoluto & Erro[\%] \\ \hline \hline 
+
+HeHe & 8.478 & 7.503343232 & 0.9746567681 & 11.49630536 \\ \hline 
+NeNe & 51.541 & 0.0002523921315 & 51.54074761 & 99.99951031 \\ \hline 
+HeKr & 176.18 & 147.5715516 & 28.60844839 & 16.23819298 \\ \hline 
+HeXe & 0 & 43.40413941 & 43.40413941 & Inf \\ \hline 
+NeAr & 409 & 451.7465213 & 42.74652129 & 10.4514722 \\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+Erro quadratico medio total = 33.45490 \\ 
+Parametro de regularizacao ($\lambda$) utilizado = 1.41397e-016 \\ 
+Raio para a RBF utilizado = 0.250 \\ 
+Numero de nodos = 10 (igual ao tamanho do conjunto de treinamento) \\ 
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\\ \hline 
+Num. de Sist. a Gen. & C6 & C8 & C10\\ \hline \hline 
+
+1 
+& 0.01572223491 
+& 0.0688177407 
+& 0.5421460557 
+\\ \hline 
+2 
+& 0.1635673323 
+& 2.029435026 
+& 1.295343632 
+\\ \hline 
+3 
+& 0.140478767 
+& 6.863559184 
+& 84.32897402 
+\\ \hline 
+4 
+& 0.1845441959 
+& 21.85340649 
+& 109.6461932 
+\\ \hline 
+5 
+& 0.538770757 
+& 19.40891702 
+& 33.45490269 
+\\ \hline 
+
+\hline
+\end{tabular}
+
+\end{center}
+
+\section{Dados gerais sobre a simulacao}
+
+Data =  10-Nov-98 \\ 
+Hora = 16:08 \\ 
+Numero de sistemas utilizados = 15 \\ 
+Numero maximo de sistemas utilizado para validacao =  5 \\ 
+Numero de simulacoes realizadas =  250 \\ 
+Tempo total aproximado [h] = 15.331 \\ 
+
+ Sistemas utilizados: \\ 
+\begin{center}
+( 1) \hspace{1cm} HeHe \\ 
+( 2) \hspace{1cm} HeNe \\ 
+( 3) \hspace{1cm} HeAr \\ 
+( 4) \hspace{1cm} HeKr \\ 
+( 5) \hspace{1cm} HeXe \\ 
+( 6) \hspace{1cm} NeNe \\ 
+( 7) \hspace{1cm} NeAr \\ 
+( 8) \hspace{1cm} NeKr \\ 
+( 9) \hspace{1cm} NeXe \\ 
+(10) \hspace{1cm} ArAr \\ 
+(11) \hspace{1cm} ArKr \\ 
+(12) \hspace{1cm} ArXe \\ 
+(13) \hspace{1cm} KrKr \\ 
+(14) \hspace{1cm} KrXe \\ 
+(15) \hspace{1cm} XeXe \\ 
+\end{center}
+
+\end{document}

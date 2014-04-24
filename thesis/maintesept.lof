@@ -1,0 +1,38 @@
+\select@language {english}
+\select@language {brazil}
+\select@language {brazil}
+\select@language {brazil}
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Diagrama de uma m\'aquina de aprendizagem.\relax }}{10}
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Converg\^encia esperada para ao risco emp\IeC {\'\i }rico quando o n\'umero de vetores (p) se torna grande (eixo horizontal). \relax }}{15}
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Dimens\~ao VC para uma fun\c c\~ao indicadora linear em um espa\c co bi-dimensional}}{16}
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Estruturas aninhadas para modelos com diferentes graus de complexidade.\relax }}{18}
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces SVMs e a margem \'otima}}{23}
+\contentsline {figure}{\numberline {3.2}{\ignorespaces SVMs e o mapeamento impl\IeC {\'\i }cito}}{27}
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Conjunto de trainamento para o exemplo do tabuleiro.\relax }}{30}
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Bordas de decis\~ao no espa\c co de entrada para o exemplo do tabuleiro.\relax }}{31}
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Interpreta\c c\~ao geom\'etrica dos vetores de suporte}}{35}
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Regi\~ao fact\IeC {\'\i }vel para um caso 3D}}{36}
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Simula\c c\~ao sem redu\c c\~ao de dimensionalidade}}{66}
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Resultados usando sele\c c\~ao de caracter\IeC {\'\i }sticas}}{67}
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Resultados usando extra\c c\~ao de caracter\IeC {\'\i }sticas}}{68}
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Quatro poss\IeC {\'\i }veis posi\c c\~oes para um vetor de treinamento.\relax }}{75}
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Grupos gerados pela EDR, para $n_E = 5$.\relax }}{77}
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Conjunto de treinamento e limites entre classes para o experimento 1 usando SVM-EDR}}{87}
+\contentsline {figure}{\numberline {6.4}{\ignorespaces Tempo de treinamento como fun\c c\~ao de $n_E \times e_i^x$}}{88}
+\contentsline {figure}{\numberline {6.5}{\ignorespaces N\'umero de itera\c c\~oes como fun\c c\~ao de $n_E \times e_i^x$}}{89}
+\contentsline {figure}{\numberline {6.6}{\ignorespaces Conjunto virtual como fun\c c\~ao de $n_E \times e_i^x$}}{90}
+\contentsline {figure}{\numberline {6.7}{\ignorespaces Taxa de generaliza\c c\~ao como fun\c c\~ao de $n_E \times e_i^x$}}{91}
+\contentsline {figure}{\numberline {6.8}{\ignorespaces N\'umero de vetores de suporte como fun\c c\~ao de $n_E \times e_i^x$}}{92}
+\contentsline {figure}{\numberline {6.9}{\ignorespaces Evolu\c c\~ao da distribui\c c\~ao dos erros para os vetores pertencentes a classe $+1$.\relax }}{96}
+\contentsline {figure}{\numberline {6.10}{\ignorespaces Evolu\c c\~ao da distribui\c c\~ao dos erros para os vetores pertencentes a classe $-1$.\relax }}{97}
+\contentsline {figure}{\numberline {6.11}{\ignorespaces Evolu\c c\~ao do conjunto virtual para a classe $+1$.\relax }}{97}
+\contentsline {figure}{\numberline {6.12}{\ignorespaces Evolu\c c\~ao do conjunto virtual para a classe $-1$\relax }}{98}
+\contentsline {figure}{\numberline {6.13}{\ignorespaces Evolu\c c\~ao do tempo por itera\c c\~ao.\relax }}{98}
+\addvspace {10\p@ }
+\contentsfinish 

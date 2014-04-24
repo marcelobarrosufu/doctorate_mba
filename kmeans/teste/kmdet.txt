@@ -1,0 +1,20 @@
+###### Stop
+1
+###### Init
+0
+###### Number of iterations 
+1
+###### Extraction feature reduction 
+0
+###### selection feature reduction 
+3
+###### InitCenters() time 
+0.01
+###### Swap in each iteration - one per line
+6
+###### Time in each iteration - one per line
+0
+###### Distance computed in each iteration - one per line
+24
+###### Dimension reduced used
+8

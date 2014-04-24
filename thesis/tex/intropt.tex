@@ -1,0 +1,105 @@
+\chapter{Introdução}
+
+\section{Visão geral}
+
+Os primeiros trabalhos relacionados a SVMs para problemas de classificação
+apareceram em 1992, através de Vapnik e colaboradores 
+\cite{BOSER92a,VAPNIK9501}. Eles introduziram um novo 
+algoritmo de treinamento que maximizava a margem de separação entre vetores
+de treinamento e um hiper-plano de separação. Com este algoritmo, ``classificadores
+de margem  ótima'' puderam ser então obtidos para perceptrons, funções de
+bases radiais (RBFs) e polinômios. Além disso, era possível determinar, entre
+todos os vetores de treinamento, aqueles que iriam ajudar a definir 
+o hiper-plano de separação entre as classes, conhecidos como ``vetores de
+suporte''.
+
+Este primeiro modelo de SVMs não podia lidar com vetores mal classificados,
+apenas padrões de treinamento linearmente separáveis (no espaço de características)
+podiam ser usados. SVMs baseadas neste algoritmo de treinamento são conhecidas
+como SVMs com margens rígidas  \cite{VAPNIK9501}.
+
+Com a adaptação de ``variáveis de folga'' no processo de treinamento, 
+padrões não linearmente separáveis puderam ser então tratados, permitindo
+obter hiper-planos de separação com margem máxima e menores erros de classificação.
+Este novo modelo de SVMs ficou conhecido como SVMs com ``margens flexíveis''
+ \cite{VAPNIK9801,CRISTIANINI0001,CAMPBELL0201}.
+
+No processo de construção de uma SVM, funções geralmente não lineares
+realizam um mapeamento do espaço de entrada num espaço de dimensão
+elevada, conhecido como ``espaço de características'', onde
+um hiper-plano de separação entre as classes é obtido como a 
+solução do problema de classificação. Este mapeamento é realizado 
+através de funções de kernel, tais como polinômios, Funções de Base Radial
+(RBF - \emph{Radial Basis Functions}) e sigmóides. 
+A solução é então obtida considerando-se o erro de treinamento e a margem
+de separação entre as classes, conceitos chaves na formulação das
+SVMs. A margem de separação pode ser indiretamente controlada pelo 
+usuário e está relacionada com o erro de classificação permitido no
+hiper-plano de separação.
+
+O treinamento de SVMs consiste basicamente em solucionar um problema
+quadrático (QP) com restrições lineares que depende dos vetores de
+treinamento, alguns parâmetros de kernel e um limite para os multiplicadores
+de Lagrange. A solução deste problema fornece a informação necessária
+para escolher, entre todos os dados, os vetores de treinamento mais 
+importantes na definição do hiper-plano de separação entre as classes,
+conhecidos como vetores de suporte (SV).
+
+\section{Motivações}
+
+Desde a sua descrição formal em 1992 \cite{BOSER92a}, as Máquinas de Vetores 
+Suporte (SVMs) vêm sendo aplicadas a diversos problemas, tanto de
+regressão quanto de classificação. 
+SVMs têm se tornado uma ferramenta bastante útil para o
+reconhecimento de padrões, com aplicações em várias áreas como
+reconhecimento de mensagens
+de correio eletrônico indesejadas \cite{Drucker99}, 
+reconhecimento de texturas \cite{Barzilay99,KIM0201}, 
+análise de expressão genética \cite{Brown00,VALENTINI0201}, 
+categorização de textos \cite{Joachims98}, 
+reconhecimento de sinais olfativos \cite{DISTANTE0301}, 
+segmentação de imagens \cite{KOTROPOULOS0301},
+reconhecimento de faces \cite{SHAONING0301,WANG0201,JEFFREY0201}
+e reconhecimento de dígitos \cite{VAPNIK9801,LOO0201}.
+
+Um assunto presente na área de pesquisa de SVMs é a redução do seu alto custo computacional, representado por um problema de programação quadrática que cresce quadraticamente com o número de vetores de treinamento. Uma forma de se reduzir o custo computacional é através da redução do conjunto de treinamento, utilizando métodos de pré- seleção de vetores. A seleção aleatória  é, de longe, a estratégia mais simples e fácil de se implementar mas apresenta uma grande desvantagem: não leva em consideração a estrutura bastante específica de uma SVM, totalmente baseada em vetores de suporte escolhidos à partir do conjunto de dados. O desenvolvimento de métodos de treinamento que tentam escolher vetores com uma probabilidade maior de se tornarem vetores de suporte irá garantir melhores taxas de generalização para a SVM quando comparado com a seleção aleatória. Existem várias formas de se resolver o problema de programação quadrática presente no treinamento de SVMs. Novas estratégias que implementem algoritmos mais simples e rápidos são outras formas de se reduzir o custo computacional.
+
+\section{Contribuições}
+
+Um dos objetivos desta tese é propor algumas estratégias de pré-seleção baseadas em $k$-mean. Devido às características de detecção de bordas, como será demonstrado, estas estratégias são melhores do que o tradicional método de seleção aleatória já que a topologia da SVM é considerada. Isto é feito aplicando-se o $k$-means para organizar os vetores de entrada em vários agrupamentos dos quais são selecionados os vetores que irão compor o novo conjunto de treinamento. As estratégias diferem na forma como a pré-seleção dos padrões é feita. Além disso, o custo computacional do $k$-means é reduzido com a aplicação de métodos de redução da dimensionalidade, gerando um algoritmo de treinamento misto para SVMs, denominado SVM-KM,  com uma fase inicial baseada em $k$-means e melhor  performance final. Como esperado, a redução do conjunto de treinamento acaba gerando uma pequena perda na capacidade de generalização da SVM.
+
+SVM-KM fornece uma nova tendência para o processo de pré-seleção de padrões para SVMs, evidenciando a necessidade de se considerar a estrutura da SVM antes de se criar um novo método. A idéia é que se a SVM favorece alguns vetores ao final do treinamento (vetores de suporte) é natural que estes mesmo vetores sejam favorecidos nas estratégias de pré-seleção.
+
+Outro resultado deste trabalho é um novo algoritmo de treinamento para SVMs baseado na estratégia de seleção de vetores denominado EDR (Repetição Dependente do Erro). Usando um processo iterativo baseado em gradiente ascendente, SVM-EDR resolve o problema dual presente em SVM sem precisar levar em conta informações como vetores de suporte e condições de Karush-Kuhn-Tucker (KKT). É apresentado o relacionamento existente entre SVM-EDR é a teoria de Boosting, evidenciando a distribuição de probabilidade que governa a seleção dos padrões e a sua convergência.
+
+A terceira contribuição é um programa para treinamento de SVMs, chamado SVMBR. Apesar de já existirem vários programas para isto, uma razão para desenvolver um novo é criar uma estrutura onde possam ser adicionados não somente novos \emph{kernels}, como acontece na maioria dos programas para SVMs, mas também métodos de treinamentos de estratégias para solução do problema QP. 
+
+\section{Descrição dos capítulos}
+
+Esta tese está organizado como descrito a seguir:
+
+No Capítulo \ref{SEC-APREND-ESTAT-PT} é apresentada uma breve introdução sobre a teoria de
+aprendizagem estatística, ressaltando conceitos importantes como
+risco empírico, risco estrutural e dimensão Vapnik-Chervonenkis (VC).
+
+A formulação básica de SVMs com margens flexíveis e rígidas para 
+problemas de classificação é vista no Capítulo \ref{SEC-SVM-CLASSIF-PT}. Funções de kernel
+e o mapeamento implícito no espaço de características, dois conceitos 
+muito importantes em SVMs, também são brevemente descritos. 
+O funcionamento das SVMs é exemplificado através de um problema 
+de classificação.
+%Já a formulação equivalente para regressão é 
+%encontrada no Capítulo \ref{SEC-SVM-REGRESS-PT}. 
+%O funcionamento das SVMs é exemplificado através de um problema 
+%de classificação e outro de regressão, na Seção \ref{SEC-EXEMPLO-PT}.
+
+O capítulo \ref{SEC-SVM-TRAINING-PT} apresenta vários métodos para o treinamento de SVMs,
+divididos basicamente em quatro grupos: clássicos, geométricos, 
+iterativos e conjuntos ativos. 
+
+O método SVM-KM é descrito no Capítulo \ref {CAP-SVM-KM-PT}. É explicado como a estimação de limites entre classes utilizando-se $k$-means funciona e cinco estratégias de pré-seleção são apresentadas. Resultado de simulações são colocados ao final e discutidos.
+
+SVM-EDR, uma nova estratégia de treinamento para de SVMs, é apresentada no Capítulo 
+\ref{CAP-SVM-EDR-PT}. SVM-EDR usa um algoritmo gradiente ascendente associado com estratégias de seleção de padrões para resolver o problema dual. Resultado de simulações e discussão são colocados ao final.
+
+Conclusões e perspectivas para trabalhos futuros são apresentadas no Capítulo \ref{CAP-CONC-FUTURE-PT}

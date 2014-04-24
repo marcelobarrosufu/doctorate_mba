@@ -1,0 +1,126 @@
+%===============================================================================
+%0123456789012345678901234567890123456789012345678901234567890123456789012345678
+%===============================================================================
+
+\chapter*{Abreviações e Símbolos}
+
+\section*{Abreviações}
+
+\begin{tabular}{ll}
+%BVLS & \\
+%CSVM & Central Support Vector Machine \\
+EDR & Repetição Dependente do Erro \\
+    & (Error-Dependent Repetition) \\
+ERM & Minimizaçãp do Risco Empírico \\
+    & (Empirical Risk Minimization) \\
+iid & Independente e identicamente distribuído \\
+KKT & Karush-Kuhn-Tucker \\
+KM  & $k$-means \\
+LP  & Programação Linear (Linear Programming) \\
+MIPS & Milhão de Instruções por Segundo \\
+MFLOPS & Milhão de Instruções de Ponto Flutuante por Segundo \\
+NC  & Número de Agrupamentos \\
+NPA & Algoritmo de Ponto mais Próximo \\
+    & (Nearest Point Algorithm) \\
+PCA & Análise de Componentes Principais \\
+    & (Principal Component Analysis) \\
+QP  & Programação Quadrática (Quadratic Programming) \\
+RBF & Função de Base Radial (Radial Basis Function) \\
+SMO & Sequential Minimal Optimization \\
+SOR & Successive Over Relation \\
+SRM & Minimização do Risco Estrutural \\
+    & (Structural Risk Minimization) \\
+SV  & Vetor de Suporte (Support Vector) \\
+LM  & Multiplicador de Lagrange (Lagrange multiplier) \\
+\end{tabular}
+
+\begin{tabular}{ll}
+    & {\bf Abreviações  } (continuação)\\
+    & \\
+SVM & Máquina de Vetor Suporte (Support Vector Machine) \\
+SVD & Decomposição em Valores Singulares \\
+    & (Singular Value Decomposition) \\
+VC  & Vapnik-Chervonenskis \\
+$O(\cdot)$ & Ordem de \\
+$\log$ & Logaritmo natural \\
+$\mathrm{max}$ & Máximo \\
+$\mathrm{min}$ & Mínimo \\
+$\mathrm{mod}$ & Módulo \\
+\end{tabular}
+
+\section*{Símbolos}
+
+\begin{tabular}{ll}
+                   & {\bf Convenções gerais }\\
+                   & \\
+$y$ 		           & Escalar  \\
+$\mathbf{a}$ 	     & Vetor $\mathbf{a}$ com dimensão $n \times 1$ \\
+$\mathbf{A}$ 	     & Matriz $\mathbf{A}$ com dimensão $n \times m$ \\
+$\mathbf{1}$ 	     & Um vetor de uns com dimensão $n \times 1$ \\
+$\mathbf{I}$ 	     & Matriz identidade com dimensão $n \times n$ \\
+$\mathbf{x}^T$     & Transposta de um vetor  $\mathbf{x}$ \\
+$|x|$              & Valor absoluto de $x$ \\
+$\|\mathbf{x}\|$   & Norma Euclidiana de $\mathbf{x}$ \\
+$p(x)$             & Probabilidade de $x$  \\
+$p(x|y)$           & Probabilidade Condicional de $x$ dado $y$ \\
+$L(\cdot)$         & Função de Perda \\
+$R(\cdot)$         & Funcional Risco \\
+\phantom{$P(x|y)$} & \\
+\end{tabular}
+
+\noindent
+\begin{tabular}{ll}
+                   & {\bf Convenções Específicas }\\
+\phantom{$P(x|y)$} & \\
+                   %%% ---  SVM ----
+$\mathrm{x}_i$  	   & $i$-ésimo padrão de entrada \\
+$p$                & Número de padrões de entrada \\
+$m$                & Dimensão do padrão de entrada \\
+$y_i$ 		         & Saída desejada para o padrão $\mathbf{x}_i$  \\
+$\alpha_i$         & $i$-ésimo multiplicador de Lagrange\\
+$f(\mathbf{x}_i)$  & Saída da SVM para o padrão $\mathbf{x}_i$  \\
+\end{tabular}
+
+\noindent
+\begin{tabular}{ll}                   
+                  & {\bf Convençoes Específicas  } (continuação)\\
+                   & \\  
+$w_i$ 		         & $i$-ésimo peso  \\
+$\varphi_i(\cdot)$ & $i$-ésima função de mapeamento \\
+$b$                & Polarização (Bias) \\
+$\xi_i$            & $i$-ésima variável de folga \\
+$C$                & Limite superior para os multiplicadores de Lagrange \\
+$K(\cdot,\cdot)$   & Função de Kernel \\
+							     %%% ---  KM ----
+$\omega$           & Estado da natureza \\
+$k$                & Número de agrupamentos para o algoritmo $k$-means \\
+$\lambda_i$        & Grau de ``mistura'' para o padrão $\mathbf{x}_i$ \\
+$S_i$              & $i$-ésimo subconjunto disjunto (agrupamento) \\
+$S_i^{(t)}$        & $i$-ésimo subconjunto disjunto na iteração $t$ \\
+$\mathbf{c}_i$     & Centro do agrupamento $S_i$  \\
+$\mathbf{c}_i^{(t)}$         & Centro do agrupamento $S_i^(t)$ na iteração $t$\\
+$f_d(\mathbf{x},\mathbf{y})$ & Distância entre os vetores $\mathbf{x}$ e $\mathbf{y}$ \\
+$d$                & Dimensão do padrão de entrada após a \\
+                   & redução de dimensionalidade \\
+$\varepsilon$      & Pequena constante positiva \\
+$t_h$              & Valor de corte para seleção de características \\                   
+							     %%% --- EDR ----
+$\mathcal X$       & Espaço de entrada \\
+$\mathcal Y$       & Espaço de saída \\
+$h_t$              & Hipótese na iteração $t$, um regra de predição em $\mathcal X$ \\
+$1-\epsilon$       & Precisão da hipótese ($\epsilon$ é, idealmente, \\
+                   & uma constante pequena) \\
+$1-\delta$         & Confiabilidade da hipótese  ($\delta$ é, idealmente, \\
+                   & uma constante pequena) \\                   
+$D_t(i)$           & Distribuição de probabilidade para o padrão $x_i$ \\
+                   & na iteração $t$ \\
+$\epsilon_t$       & Erro da hipótese na iteração $t$\\
+$a_t$              & Ponderação para a hipótese $h_t$ na iteração $t$\\
+$e_i$ 		         & Erro de saída para o padrão $\mathbf{x}_i$  \\
+$n_E$              & Número de passagens EDR \\
+$\mathcal{E}_t$    & Conjunto ordenado de erros, na iteração $t$ \\
+$\mathcal{E}_t^E$  & Conjunto ordenado de erros, na iteração $t$, após aplicar \\
+                   & a função de comparação \\
+$m_t^E$            & Tamanho do conjunto $\mathcal{E}_t^E$ na iteração $t$ \\
+$d_t(i)$           & Número de apresentação na iteração $t$ para o padrão $i$ \\
+\end{tabular}

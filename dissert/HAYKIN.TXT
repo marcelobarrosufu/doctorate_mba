@@ -1,0 +1,12 @@
+@Book{hayki94,
+  title =        "Neural Networks : {A} Comprehensive Foundation",
+  author =       "Simon Haykin",
+  publisher =    "Macmillan",
+  address =      "NY",
+  year =         "1994",
+}
+GEOMETRIC AND PROBABILISTIC METHODS 
+http://www.cs.unm.edu/~brayer/geomprob/
+Mathematics Archives
+Lessons, Tutorials and Lecture Notes
+http://archives.math.utk.edu/tutorials.html

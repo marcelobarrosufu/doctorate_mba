@@ -1,0 +1,29 @@
+% book.cls
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cpdeetes}[1998/04/03 - Pacote para preparacao de dissertacao - CPDEE - UFMG]
+\RequirePackage{epsfig}
+
+
+\DeclareOption{dvips}{\input{dvips.def}}
+\DeclareOption*{%
+  \PassOptionsToClass{\CurrentOption}{book}%
+}
+\ProcessOptions
+
+\renewcommand\contentsname{Sum\'{a}rio}
+\renewcommand\listfigurename{Lista de Figuras}
+\renewcommand\listtablename{Lista de Tabelas}
+\renewcommand\bibname{Bibliografia}
+\renewcommand\indexname{\'{I}ndice}
+\renewcommand\figurename{Figura}
+\renewcommand\tablename{Tabela}
+\renewcommand\partname{Parte}
+\renewcommand\chaptername{Cap\'{\i}tulo}
+\renewcommand\appendixname{Ap\^{e}ndice}
+
+
+%\setlength{\paperheight}{297mm}
+%\setlength{\paperwidth}{210mm}
+
+%\newcommand{\figura}[1]{ \includegraphics{#1}}

@@ -1,0 +1,362 @@
+%!PS-Adobe-2.0 
+%%Creator: MATLAB, The Mathworks, Inc.
+%%Title: MATLAB graph
+%%CreationDate: 05/27/98  09:53:51
+%%DocumentFonts: Times-Roman
+%%DocumentNeededFonts: Times-Roman
+%%DocumentProcessColors: Cyan Magenta Yellow Black
+%%Pages: (atend)
+%%BoundingBox: (atend)
+%%EndComments
+
+%%BeginProlog
+
+% MathWorks dictionary
+/MathWorks 120 dict begin
+
+% definition operators
+/bdef {bind def} bind def
+/ldef {load def} bind def
+/xdef {exch def} bdef
+/xstore {exch store} bdef
+
+% operator abbreviations
+/c  /clip ldef
+/cc /concat ldef
+/cp /closepath ldef
+/gr /grestore ldef
+/gs /gsave ldef
+/mt /moveto ldef
+/np /newpath ldef
+/rc {rectclip} bdef
+/rf {rectfill} bdef
+/rm /rmoveto ldef
+/rl /rlineto ldef
+/s /show ldef
+/sc /setrgbcolor ldef
+
+% page state control
+/pgsv () def
+/bpage {/pgsv save def} bdef
+/epage {pgsv restore} bdef
+/bplot /gsave ldef
+/eplot {stroke grestore} bdef
+
+% bounding box in default coordinates
+%initialize variables used in binded macros
+/llx 0 def
+/lly 0 def
+/urx 0 def
+/ury 0 def
+/bbox {/ury xdef /urx xdef /lly xdef /llx xdef} bdef
+
+% orientation switch
+/portraitMode 	(op) def
+/landscapeMode 	(ol) def
+/Orientation 	portraitMode def
+/portrait   	{/Orientation portraitMode  	def} bdef
+/landscape 	{/Orientation landscapeMode 	def} bdef
+
+% coordinate system mappings
+/dpi2point 0 def
+
+% font control
+/FontSize 0 def
+/FMS {
+	/FontSize xstore		%save size off stack
+	findfont
+	[FontSize dpi2point mul 0 0 FontSize dpi2point mul neg 0 0]
+	makefont
+	setfont
+	}bdef
+/setPortrait {
+	1 dpi2point div -1 dpi2point div scale
+	llx ury neg translate
+	} bdef
+/setLandscape {
+	1 dpi2point div -1 dpi2point div scale
+	urx ury neg translate
+	90 rotate
+	} bdef
+
+/csm {Orientation portraitMode eq {setPortrait} {setLandscape} ifelse} bdef
+% line types: solid, dotted, dashed, dotdash
+/SO { [] 0 setdash } bdef
+/DO { [.5 dpi2point mul 4 dpi2point mul] 0 setdash } bdef
+/DA { [6 dpi2point mul] 0 setdash } bdef
+/DD { [.5 dpi2point mul 4 dpi2point mul 6 dpi2point mul 4 dpi2point mul] 0 setdash } bdef
+
+% macros for lines and objects
+/L {	% LineTo
+	lineto
+	stroke
+	} bdef
+/MP {	% MakePoly
+	3 1 roll moveto
+	1 sub {rlineto} repeat
+	} bdef
+/AP {	% AddPoly
+	{rlineto} repeat
+	} bdef
+/PP {	% PaintPoly
+	closepath fill
+	} bdef
+/DP {	% DrawPoly
+	closepath stroke
+	} bdef
+/MR {	% MakeRect
+	4 -2 roll moveto
+	dup  0 exch rlineto
+	exch 0 rlineto
+	neg  0 exch rlineto
+	closepath
+	} bdef
+/FR {	% FrameRect
+	MR stroke
+	} bdef
+/PR {	% PaintRect
+	MR fill
+	} bdef
+/L1i {	% Level 1 Image
+	{ currentfile picstr readhexstring pop } image
+	} bdef
+
+/half_width 0 def
+/half_height 0 def
+/MakeOval {
+	newpath
+	/ury xstore /urx xstore /lly xstore /llx xstore
+	/half_width  urx llx sub 2 div store
+	/half_height ury lly sub 2 div store
+	llx half_width add lly half_height add translate
+	half_width half_height scale
+	.5 half_width div setlinewidth
+	0 0 1 0 360 arc
+	} bdef
+/FO {
+	gsave
+	MakeOval stroke
+	grestore
+	} bdef
+/PO {
+	gsave
+	MakeOval fill
+	grestore
+	} bdef
+
+/PD {
+	2 copy moveto lineto stroke
+	} bdef
+
+
+currentdict end def %dictionary
+%%EndProlog
+
+%%BeginSetup
+MathWorks begin
+
+% fonts for text, standard numbers and exponents
+%%IncludeFont: Times-Roman
+
+%line width, line cap, and joint spec
+0 setlinecap 1 setlinejoin
+
+end
+%%EndSetup
+
+%%Page: 1 1
+%%BeginPageSetup
+%%PageBoundingBox: 017 180 593 611
+MathWorks begin
+bpage
+%%EndPageSetup
+
+%%BeginObject: graph1 1
+bplot
+
+/dpi2point 12 def
+0204 2160 7116 7332 bbox portrait csm
+
+0 0 6912 5183 MR c np
+% Colortable Dictionary
+/colortable 76 dict begin
+/c0 { 0 0 0 sc} bdef
+/c1 { 1 1 1 sc} bdef
+/c2 { 1 0 0 sc} bdef
+/c3 { 0 1 0 sc} bdef
+/c4 { 0 0 1 sc} bdef
+/c5 { 1 1 0 sc} bdef
+/c6 { 1 0 1 sc} bdef
+/c7 { 0 1 1 sc} bdef
+currentdict end def % Colortable
+
+colortable begin
+
+
+/Helvetica 12 FMS
+
+c1
+   0    0 6912 5183 PR
+6 setlinewidth
+DO
+SO
+c0
+ 898 4612 mt 6220 4612 L
+ 898  414 mt 6220  414 L
+ 898 4612 mt  898  414 L
+6220 4612 mt 6220  414 L
+ 898  414 mt  898  414 L
+6220 4612 mt 6220 4612 L
+ 898 4612 mt 6220 4612 L
+ 898 4612 mt  898  414 L
+ 898 4612 mt  898 4612 L
+ 898 4612 mt  898 4559 L
+ 898  414 mt  898  467 L
+ 858 4773 mt 
+(0) s
+1563 4612 mt 1563 4559 L
+1563  414 mt 1563  467 L
+1523 4773 mt 
+(5) s
+2229 4612 mt 2229 4559 L
+2229  414 mt 2229  467 L
+2149 4773 mt 
+(10) s
+2894 4612 mt 2894 4559 L
+2894  414 mt 2894  467 L
+2814 4773 mt 
+(15) s
+3559 4612 mt 3559 4559 L
+3559  414 mt 3559  467 L
+3479 4773 mt 
+(20) s
+4224 4612 mt 4224 4559 L
+4224  414 mt 4224  467 L
+4144 4773 mt 
+(25) s
+4890 4612 mt 4890 4559 L
+4890  414 mt 4890  467 L
+4810 4773 mt 
+(30) s
+5555 4612 mt 5555 4559 L
+5555  414 mt 5555  467 L
+5475 4773 mt 
+(35) s
+6220 4612 mt 6220 4559 L
+6220  414 mt 6220  467 L
+6140 4773 mt 
+(40) s
+ 898 4612 mt  951 4612 L
+6220 4612 mt 6167 4612 L
+ 791 4665 mt 
+(0) s
+ 898 4192 mt  951 4192 L
+6220 4192 mt 6167 4192 L
+ 631 4245 mt 
+(200) s
+ 898 3772 mt  951 3772 L
+6220 3772 mt 6167 3772 L
+ 631 3825 mt 
+(400) s
+ 898 3353 mt  951 3353 L
+6220 3353 mt 6167 3353 L
+ 631 3406 mt 
+(600) s
+ 898 2933 mt  951 2933 L
+6220 2933 mt 6167 2933 L
+ 631 2986 mt 
+(800) s
+ 898 2513 mt  951 2513 L
+6220 2513 mt 6167 2513 L
+ 551 2566 mt 
+(1000) s
+ 898 2093 mt  951 2093 L
+6220 2093 mt 6167 2093 L
+ 551 2146 mt 
+(1200) s
+ 898 1673 mt  951 1673 L
+6220 1673 mt 6167 1673 L
+ 551 1726 mt 
+(1400) s
+ 898 1254 mt  951 1254 L
+6220 1254 mt 6167 1254 L
+ 551 1307 mt 
+(1600) s
+ 898  834 mt  951  834 L
+6220  834 mt 6167  834 L
+ 551  887 mt 
+(1800) s
+ 898  414 mt  951  414 L
+6220  414 mt 6167  414 L
+ 551  467 mt 
+(2000) s
+ 898 4612 mt 6220 4612 L
+ 898  414 mt 6220  414 L
+ 898 4612 mt  898  414 L
+6220 4612 mt 6220  414 L
+ 898 4612 mt  898 4612 L
+6220  414 mt 6220  414 L
+gs 898 414 5323 4199 MR c np
+gr 
+ 995 4400 1067 4472 FO
+1128 4413 1200 4485 FO
+1261 4418 1333 4490 FO
+1394 4418 1466 4490 FO
+1527 4392 1599 4464 FO
+1660 4415 1732 4487 FO
+1793 4412 1865 4484 FO
+1926 4391 1998 4463 FO
+2059 3393 2131 3465 FO
+2193 4052 2265 4124 FO
+2326 3827 2398 3899 FO
+2459 4238 2531 4310 FO
+2592 4162 2664 4234 FO
+2725 4318 2797 4390 FO
+2858 4356 2930 4428 FO
+2991 4411 3063 4483 FO
+3124 4327 3196 4399 FO
+3257 4392 3329 4464 FO
+3390 4389 3462 4461 FO
+3523 4250 3595 4322 FO
+3656 4554 3728 4626 FO
+3789 4461 3861 4533 FO
+3922 3963 3994 4035 FO
+4055 4201 4127 4273 FO
+4188 4297 4260 4369 FO
+4321 4393 4393 4465 FO
+4454 3136 4526 3208 FO
+4587 4391 4659 4463 FO
+4720 3991 4792 4063 FO
+4854 4215 4926 4287 FO
+4987 4071 5059 4143 FO
+5120 4364 5192 4436 FO
+5253  603 5325  675 FO
+5386 4318 5458 4390 FO
+5519 4543 5591 4615 FO
+5652 4365 5724 4437 FO
+gs 898 414 5323 4199 MR c np
+133 -178 133 225 133 3715 133 -3761 133 293 133 -144 134 224 133 -400 
+133 1255 133 -1257 133 96 133 96 133 238 133 -498 133 -93 133 304 
+133 -139 133 -3 133 65 133 -84 133 55 133 38 133 156 133 -76 
+133 411 133 -225 134 659 133 -998 133 -21 133 -3 133 23 133 -26 
+133 0 133 5 133 13 1031 4436 36 MP stroke
+gr 
+2531 4933 mt 
+(Dados sem qualquer eliminacao) s
+2629  299 mt 
+(Erro medio global = 205.05%) s
+
+end	% pop colortable dictionary
+
+eplot
+%%EndObject graph 1
+
+epage
+end
+
+showpage
+
+%%Trailer
+%%BoundingBox: 017 180 593 611
+%%Pages: 001
+%%EOF

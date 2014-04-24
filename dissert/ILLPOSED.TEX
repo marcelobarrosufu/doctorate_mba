@@ -1,0 +1,366 @@
+% Capitulo 02
+% Marcelo - 26/08/1997
+
+\chapter{Problemas mal colocados}
+
+\label{CAP-ILLPOSED} 
+
+\section{Introdu\c{c}\~{a}o}
+
+A defini\c{c}\~{a}o matem\'{a}tica do que \'{e} um problema mal colocado n\~{a}o \'{e}
+nova. Na verdade, \'{e} conhecida desde 1923, atrav\'{e}s da publica\c{c}\~{a}o dos
+crit\'{e}rios que caracterizam um problema bem colocado, feita por Hadamard 
+\cite{HADAMARD2301}. 
+Caso o problema violasse qualquer um destes crit\'{e}rios, Hadamard podia
+identificar rapidamente o problema como de natureza mal colocada
+e, segundo ele, poupar tempo e trabalho, j\'{a} que acreditava que problemas
+desse tipo n\~{a}o poderiam descrever sistemas f\'{\i}sicos. 
+Em linhas gerais, os crit\'{e}rios s\~{a}o os seguintes:
+
+\begin{enumerate}
+\item  \textbf{Exist\^{e}ncia}: $\forall x\in X\rightarrow \exists f(x)$
+
+\item  \textbf{Unicidade}: $\forall x,y\in X,\;\;f(x)=f(y)\Leftrightarrow x=y
+$
+
+\item  \textbf{Continuidade}: $\forall \epsilon >0\rightarrow \exists \delta
+=\delta (\epsilon )\;\mid \;\rho (x,y)<\delta \rightarrow \rho
+(f(x),f(y))<\epsilon $
+\end{enumerate}
+onde $x$ e $y$ s\~{a}o vetores pertencentes ao espa\c{c}o $X$ e $f$ \'{e} uma fun\c{c}\~{a}o
+qualquer deste espa\c{c}o.
+
+Em um problema mal colocado \'{e} comum n\~{a}o se ter uma \'{u}nica solu\c{c}\~{a}o
+(crit\'{e}rio 2 violado), pequenas varia\c{c}\~{o}es na entrada podem provocar
+grandes varia\c{c}\~{o}es na sa\'{\i}da (crit\'{e}rio 3 violado) ou ainda pode
+n\~{a}o existir um mapeamento completo entre os conjuntos de entrada e sa\'{\i}da 
+(crit\'{e}rio 1 violado).
+
+Apesar disso, uma gama enorme de problemas, das mais
+diversas \'{a}reas (v\'{a}rios deles ligados ao tratamento de dados
+experimentais) apesar de n\~{a}o se enquadrar nos crit\'{e}rios definidos por
+Hadamard, possui solu\c{c}\~{a}o. Reconstru\c{c}\~{a}o de imagens, tomografia
+computadorizada, treinamento de redes neurais, an\'{a}lise s\'{\i}smica,
+transformada inversa de Laplace, problemas de espalhamento (\emph{inverse
+scattering}) e diferencia\c{c}\~{a}o num\'{e}rica s\~{a}o alguns exemplos em
+\'{a}reas que v\~{a}o da medicina \`{a} engenharia. Apesar de tornar a solu\c{c}\~{a}o do problema mais
+complexa ao exigir novas t\'{e}cnicas e um conhecimento mais espec\'{\i}fico do
+problema, os problemas mal colocados v\^{e}m sendo tratados com sucesso 
+(para alguns exemplos e suas solu\c{c}\~{o}es, ver refer\^{e}ncias \cite{ARNOLD01,WING9101,TIKHONOV8701}).
+
+
+\section{Equa\c{c}\~{o}es de Fredholm}
+\label{SECFRED}
+
+Um exemplo cl\'{a}ssico de problema mal colocado pode ser representado pela
+equa\c{c}\~{a}o a seguir, conhecida como equa\c{c}\~{a}o de Fredholm de primeira
+ordem (uma descri\c{c}\~{a}o detalhada sobre este tipo de equa\c{c}\~{a}o pode ser
+encontrada em \cite{WING9101}):
+
+%MathType!ZZhx47!ceaadaGcbmqfcaqasm4sdeaaaeGedINacYIedMhacyjkcyzkaiXGMn
+%qaaaqasmiEaiGLOiGLPaGedsMedINag2JedE2abaaabiXG5bGawIIa
+%wMcaceiiceiiceiiceiiceiice4yce4BceyBceiiceiiceiiceiidi
+%qaaeqbbeqaceaaaeGedgMagoQedINagoQedkgabiXGJjGHJkXG5jGH
+%JkXGKbaaaiGL7baaleGedggabiXGIbqdcyO8aaaa!2716!
+\begin{equation}
+\int_a^b {K\left( {x,y} \right)f\left( x \right)dx=g\left( y \right)\ \ \ \ \ com\ \ \ \ \left\{ {\matrix{{a\le x\le b}\cr
+{c\le y\le d}\cr
+}} \right.}
+\label{EQFREDHOLM}
+\end{equation}
+
+Onde $f,g$ e $K$ s\~{a}o fun\c{c}\~{o}es reais definidas, respectivamente, em 
+$\left[ {a,b}\right] \subseteq \Re ^1$, $\left[ {c,d}\right] \subseteq \Re ^1$
+e $\left[ {a,b}\right] \times \left[ {c,d}\right] \subseteq \Re ^2$.
+
+Na pr\'{a}tica, a fun\c{c}\~{a}o $g(y)$ representa os dados experimentais, ou seja, 
+um conjunto finito de pontos geralmente com algum ru\'{\i}do
+proveniente do processo de aquisi\c{c}\~{a}o. 
+J\'{a} $K(x,y)$ modela o comportamento do equipamento utilizado, isto \'{e}, 
+seu modelo funcional. Em alguns casos, $K$ pode ser obtido analiticamente 
+ou ent\~{a}o experimentalmente, atrav\'{e}s da aquisi\c{c}\~{a}o de um conjunto 
+de pontos dentro da faixa de varia\c{c}\~{a}o de $x$ e $y$ com uma precis\~{a}o 
+que seja adequada ao experimento. Por fim, $f(x)$ \'{e} o sinal que
+se deseja conhecer \cite{WING9101}.
+
+Por exemplo,
+considerando-se o eletroencefalograma (EEG), o problema direto seria
+descobrir a distribui\c{c}\~{a}o de tens\~{o}es el\'{e}tricas no cr\^{a}nio atrav\'{e}s
+de medidas de distribui\c{c}\~{a}o de tens\~{o}es el\'{e}tricas no c\'{o}rtex
+cerebral, estando o cabe\c{c}a do paciente submetida a um campo magn\'{e}tico
+conhecido e controlado. J\'{a} o problema inverso seria tentar descobrir o que
+se passa no c\'{o}rtex cerebral atrav\'{e}s de medidas no cr\^{a}nio, que \'{e} bem
+mais plaus\'{\i}vel.
+
+Isto deixa claro o principal problema em teoria de problemas inversos, que
+\'{e} definir que par\^{a}metros externos devem ser utilizados de forma que
+se possa determinar unicamente e com estabilidade par\^{a}metros internos ao
+sistema cujo acesso n\~{a}o \'{e} poss\'{\i}vel por meios diretos de observa\c{c}\~{a}o 
+\cite{HANSEN9201,HANSEN9801,ANGER9301}.
+
+\subsection{Equa\c{c}\~{o}es de Fredholm discretizada}
+
+\label{SEC-AXB} Como a Equa\c{c}\~{a}o~\ref{EQFREDHOLM} representa um sistema
+cont\'{\i}nuo, uma discretiza\c{c}\~{a}o pode ser feita atrav\'{e}s do m\'{e}todo de quadratura \cite{WING9101}, 
+tornando a equa\c{c}\~{a}o de Fredholm um sistema
+matricial:
+
+\[
+a=x_1,x_2,\cdots ,x_n=b
+\]
+\[
+c=y_1,y_2,\cdots ,y_m=d
+\]
+\[
+\mathbf{f}=\left[ {\matrix{{f(x_1)}&{f(x_2)}&\cdots &{f(x_m)}\cr}}\right] ^T
+\]
+\[
+\mathbf{g}=\left[ {\matrix{{g(y_1)}&{g(y_2)}&\cdots &{g(y_m)}\cr}}\right] ^T
+\]
+%MathType!ZZhx47!ceaadaGcbiWHljGH9mWaaaqafeqabqabaaaaaeGedg3apeaaleGaig
+%daraGcsm4sdeaaaeGedI3apeaaleGaigdaraGcciilsmyEd8qaaSqa
+%cGymaebaaOGawIIawMcaaeGedg3apeaaleGaikdaraGcsm4sdeaaae
+%GedI3apeaaleGaikdaraGcciilsmyEd8qaaSqacGymaebaaOGawIIa
+%wMcaaeGalYeabiXGXnWdbaWcbiXGUbqeaOGedU0abaaabiXG4nWdba
+%WcbiXGUbqeaOGacYIedM3apeaaleGaigdaraaakiGLOiGLPaaabiXG
+%XnWdbaWcbiaIXaqeaOGedU0abaaabiXG4nWdbaWcbiaIXaqeaOGacY
+%IedM3apeaaleGaikdaraaakiGLOiGLPaaabiXGXnWdbaWcbiaIYaqe
+%aOGedU0abaaabiXG4nWdbaWcbiaIYaqeaOGacYIedM3apeaaleGaik
+%daraaakiGLOiGLPaaabiWImbqasmyCd8qaaSqasmOBaebakiXGlnqa
+%aaqasmiEd8qaaSqasmOBaebakiGGSiXG5nWdbaWcbiaIYaqeaaGccy
+%jkcyzkaaqacSytaeGal2eabiWIpbqacSytaeGedg3apeaaleGaigda
+%raGcsm4sdeaaaeGedI3apeaaleGaigdaraGcciilsmyEd8qaaSqasm
+%yBaebaaOGawIIawMcaaeGedg3apeaaleGaikdaraGcsm4sdeaaaeGe
+%dI3apeaaleGaikdaraGcciilsmyEd8qaaSqasmyBaebaaOGawIIawM
+%caaeGalYeabiXGXnWdbaWcbiXGUbqeaOGedU0abaaabiXG4nWdbaWc
+%biXGUbqeaOGacYIedM3apeaaleGed2garaaakiGLOiGLPaaaaaGawU
+%Law2faaaa!5E02!
+
+\[
+K=\left[ {\matrix{{q_1K\left( {x_1,y_1} \right)}&{q_2K\left( {x_2,y_1} \right)}&\cdots &{q_nK\left( {x_n,y_1} \right)}\cr
+{q_1K\left( {x_1,y_2} \right)}&{q_2K\left( {x_2,y_2} \right)}&\cdots &{q_nK\left( {x_n,y_2} \right)}\cr
+\vdots &\vdots &\ddots &\vdots \cr
+{q_1K\left( {x_1,y_m} \right)}&{q_2K\left( {x_2,y_m} \right)}&\cdots &{q_nK\left( {x_n,y_m} \right)}\cr
+}} \right]
+\]
+
+Onde $q_i$ s\~{a}o pesos associados com o processo de integra\c{c}\~{a}o
+num\'{e}rica. Dessa forma, o problema se torna um sistema matricial do
+tipo:
+
+\begin{equation}
+\mathbf{Kf}=\mathbf{g}  \label{EQAXY}
+\end{equation}
+
+Para casos onde a matriz $\mathbf{K}$ \'{e} de rank completo, ou seja, 
+possui todos os seus vetores coluna linearmente independentes, a
+solu\c{c}\~{a}o \'{e} determinada facilmente atrav\'{e}s da inversa (ou pseudo
+inversa, caso $\mathbf{K}$ n\~{a}o seja uma matriz quadrada). Sendo a
+dimens\~{a}o de $\mathbf{K}$ igual a $m\times n$, a solu\c{c}\~{a}o pode ser dada
+por \cite{WANG9701}:
+
+\begin{equation}
+\mathbf{f}=\mathbf{K}^{+}\mathbf{g}
+\end{equation}
+
+Onde $\mathbf{K}^{+}$ \'{e} representada por:
+
+\begin{equation}
+\mathbf{K}^{+}=\left\{ 
+\begin{array}{lrc}
+\left( \mathbf{K}^T\mathbf{K}\right) ^{-1}\mathbf{K}^T & se & m>n \\ 
+\mathbf{K}^{-1} & se & m=n \\ 
+\mathbf{K}^T\left( \mathbf{KK}^T\right) ^{-1} & se & m<n
+\end{array}
+\right.   \label{EQSOLPINV}
+\end{equation}
+
+J\'{a} quando ocorre uma defici\^{e}ncia de rank na matriz $\mathbf{K}$ (neste
+caso o rank de $\mathbf{K}$ \'{e} inferior \`{a} menor dimens\~{a}o de $\mathbf{K}$, ou seja,
+menor que o $min(m,n)$) a solu\c{c}\~{a}o n\~{a}o
+pode ser obtida utilizando-se a Equa\c{c}\~{a}o~\ref{EQSOLPINV} devido a
+singularidade que \'{e} encontrada ao se realizar a inversa do produto 
+$\mathbf{K}^T\mathbf{K}$ (ou $\mathbf{KK}^T$) ou mesmo devido a singularidade da
+pr\'{o}pria matriz $K$, quando esta for quadrada.
+
+Em alguns casos, mesmo que o rank da matriz seja completo, respostas
+inst\'{a}veis podem ser obtidas, ou seja, muito dependentes da precis\~{a}o
+num\'{e}rica envolvida nos c\'{a}lculos e violando o terceiro crit\'{e}rio de
+Hadamard  \cite{TIKHONOV8701}. Nestas situa\c{c}\~{o}es, o c\'{a}lculo do 
+condicionamento da matriz (ver \cite{HANSEN9801,GOLUB9601} para mais informa\c{c}\~{o}es 
+sobre condicionamento)
+pode ser uma outra forma para concluir se o problema \'{e} ou n\~{a}o mal
+colocado. Matrizes com condicionamento alto ir\~{a}o exibir solu\c{c}\~{o}es com
+comportamento inst\'{a}vel enquanto que matrizes com baixo condicionamento
+ir\~{a}o representar problemas bem comportados. Vale lembrar que o
+condicionamento \'{e} definido como a raz\~{a}o entre o maior e o menor valor
+singular da matriz, de forma que matrizes com defici\^{e}ncia de rank ir\~{a}o
+apresentar condicionamento tendendo ao infinito.
+
+Uma forma mais direta de visualizar este problema \'{e} entender a a equa\c{c}\~{a}o 
+de Fredholm como uma fun\c{c}\~{a}o de alisamento, onde os
+ru\'{\i}dos na fun\c{c}\~{a}o $f(x)$ n\~{a}o afetar\~{a}o sobremaneira a fun\c{c}\~{a}o 
+$g(y)$, devido principalmente \`{a} integral realizada sobre $f(x)$. 
+Mas, ao se resolver o problema inverso, fica claro que
+pequenas varia\c{c}\~{o}es em $g(y)$ ir\~{a}o provocar grandes altera\c{c}\~{o}es 
+em $f(x)$ \cite{HAYKIN9401}.
+
+Um exemplo encontrado no livro de Tikhonov \cite{TIKHONOV8701} evidencia
+estas caracter\'{\i}sticas de mal condicionamento. Considere o seguinte
+sistema matricial:
+
+\[
+\left[ {\matrix{1&7\cr
+{\sqrt 2}&{\sqrt {98}}\cr }} \right] \left[ {\matrix{{z_1}\cr
+{z_2}\cr }} \right]  = \left[ {\matrix{5\cr
+{\sqrt {50}}\cr }} \right] 
+\]
+
+Como $\sqrt{98} = 7\sqrt{2}$, fica clara a depend\^{e}ncia linear entre 
+a primeira e a segunda coluna da matriz acima. Dessa forma, a matriz
+n\~{a}o ir\'{a} admitir inversa. Mas, caso a precis\~{a}o utilizada n\~{a}o seja suficiente, 
+a matriz pode at\'{e} mesmo ter rank completo.
+
+Algumas solu\c{c}\~{o}es encontradas por Tikhonov s\~{a}o apresentadas a
+seguir, onde o \'{\i}ndice superior representa a precis\~{a}o utilizada (um
+\'{\i}ndice igual a $100$ significa uma precis\~{a}o de uma parte em $10^{-100}$):
+
+\begin{center}
+$z_1^{(100)} \approx 0$; \hspace{.5cm} $z_1^{(300)} \approx 1.6$; 
+\hspace{.5cm} $z_1^{(500)} \approx 5$
+\end{center}
+
+Dessa forma, a avalia\c{c}\~{a}o do condicionamento \'{e} bastante \'{u}til
+ao revelar a sensibilidade da matriz \`{a} precis\~{a}o utilizada.
+
+\section{Conhecimento \emph{a priori}}
+
+Uma abordagem que pode ser aplicada ao problema \'{e} descrever a
+Equa\c{c}\~{a}o~\ref{EQAXY} como uma fun\c{c}\~{a}o de custo e utilizar
+algum algoritmo de minimiza\c{c}\~{a}o ou mesmo uma rede neural para
+realizar a busca do m\'{\i}nimo:
+
+%MathType!ZZhx47!ceaadaGcbiXGfjGGOiXGMjGGPiGH9mqbaaqasmyqsmOzcyylsm4zai
+%GLJjGLKbWapaaaleracGOmaaaaaa!0A71!
+\begin{equation}
+E\left[ \mathbf{f}\right] =\left\| \mathbf{Kf}{-}\mathbf{g}\right\| ^2
+\end{equation}
+
+Esta solu\c{c}\~{a}o \'{e} bastante ajustada para casos onde o problema \'{e} 
+bem colocado, como ser\'{a} visto ao final deste cap\'{\i}tulo. 
+Em problemas mal colocados, a solu\c{c}\~{a}o dependeria
+das condi\c{c}\~{o}es iniciais impostas ao problema. Mais especificamente,
+dependendo da configura\c{c}\~{a}o inicial que seja utilizada para $\mathbf{f}$, 
+teriam-se respostas diferentes. Sem nenhum conhecimento \emph{a priori }
+do problema seria praticamente imposs\'{\i}vel decidir por esta ou aquela
+solu\c{c}\~{a}o: todas ir\~{a}o satisfazer \`{a} Equa\c{c}\~{a}o~\ref{EQAXY}.
+
+A import\^{a}ncia do conhecimento \emph{a priori} pode ser muito bem
+entendida atrav\'{e}s dos trabalhos publicados desde 1995 por Wolpert e
+Macready, criadores do teorema \emph{No Free Lunch} (NFL) \cite
+{WOLPERT0195,WOLPERT0196}. O teorema NFL procura mostrar uma nova postura
+para processos de busca, comprovando matematicamente a influ\^{e}ncia
+determinante que o conhecimento \emph{a priori} pode provocar na solu\c{c}\~{a}o 
+de problemas envolvendo fun\c{c}\~{o}es de custo. Outros trabalhos \cite
+{ZHU0196,GOUTTE0197}, tamb\'{e}m baseados em NFL, fornecem novas abordagens e
+prop\~{o}em alguns questionamentos para a utiliza\c{c}\~{a}o da valida\c{c}\~{a}o
+cruzada, que apesar de ser vastamente aplicada, pode falhar at\'{e} mesmo em
+casos muito simples.
+
+\subsection{No Free Lunch}
+
+A abordagem para explica\c{c}\~{a}o do NFL passa por uma simplifica\c{c}\~{a}o 
+(sem perda de generaliza\c{c}\~{a}o), que \'{e} trabalhar com
+conjuntos finitos. Considere um conjunto de $m$ pontos $x$ e o seus valores
+de custo $y$, pertencentes a conjuntos finitos $X$ e $Y$, representados por 
+$(x,y)^m \in ( X,Y)^m $. Este conjunto \'{e} denominado $d_m$ e pode ser
+definido como a seguir \cite{WOLPERT0195}:
+
+\begin{equation}
+d_m\equiv \left\{ d_m^{}\left( i\right) \right\} \equiv \left\{ d_m^x\left(
+i\right) ,d_m^y\left( i\right) \right\}
+\end{equation}
+Onde $i$ varia de 1 a $m$.
+
+Considere tamb\'{e}m uma fun\c{c}\~{a}o de custo $f$ pertencente a um
+conjunto de poss\'{\i}veis fun\c{c}\~{o}es de custo $F$, que associa os
+valores de $x$ e $y$. O que o NFL afirma \'{e} que ``\textit{todos os
+algoritmos que procuram por um extremo da fun\c{c}\~{a}o de custo possuem o
+mesmo desempenho, para qualquer medida de desempenho utilizada, quando se
+usa uma m\'{e}dia envolvendo as fun\c{c}\~{o}es de custo '' (Wolpert e
+Macready).}
+
+Para isto, considere um vetor $\vec c$, de dimens\~{a}o igual ao n\'{u}mero
+de elementos no conjunto $d_m^y$, onde a sua \textit{i}-\'{e}sima posi\c{c}\~{a}o 
+cont\'{e}m o n\'{u}mero de elementos no conjunto $d_m$ tendo custo 
+$f_i$, ou seja, $\vec c$ \'{e} um vetor de freqü\^{e}ncias (histograma). Este
+vetor ser\'{a} utilizado como um crit\'{e}rio para compara\c{c}\~{a}o de
+algoritmos de busca.
+
+Assim, deseja-se saber a probabilidade de ocorrer um determinado vetor $\vec
+c$, dada uma fun\c{c}\~{a}o de custo $f$, $m$ pontos e um algoritmo de busca 
+$a$. Matematicamente \cite{WOLPERT0195}:
+
+\begin{equation}
+P\left( \vec c\mid f,m,a\right)
+\end{equation}
+
+O que se afirma \'{e} que, sendo $F_1$ e $F_2$ dois conjuntos de fun\c{c}\~{o}es 
+de custo, $a_1$ e $a_2$ dois algoritmos de busca diferentes e
+tendo-se um crit\'{e}rio de compara\c{c}\~{a}o baseado no somat\'{o}rio das
+probabilidades condicionais sobre cada conjunto de fun\c{c}\~{o}es, os
+valores finais ser\~{a}o iguais, ou seja \cite{WOLPERT0195}:
+
+\begin{equation}
+\sum\limits_{f\in F_1}^{}P\left( \vec c\mid f,m,a_1\right)
+=\sum\limits_{f\in F_2}^{}P\left( \vec c\mid f,m,a_2\right)
+\end{equation}
+
+Mais genericamente, poderia-se utilizar $P\left( \Phi \left( \vec c\right)
+\mid f,m,a\right) $, onde $\Phi \left( \vec c\right) $ \'{e} um crit\'{e}rio
+qualquer para medida de desempenho, baseado em $\vec c$.
+
+Um resultado bastante interessante est\'{a} relacionado com o conhecimento 
+{\em a priori} da fun\c{c}\~{a}o de custo utilizada. Para um caso onde n\~{a}o se
+tenha conhecimento {\em a priori}, isto \'{e}, n\~{a}o se tem depend\^{e}ncia
+condicional de $f $, pode-se escrever \cite{WOLPERT0195}:
+
+\begin{equation}
+P\left( \vec c\mid m,a\right) =\sum\limits_{f\in F}^{}P\left( \vec c\mid
+f,m,a\right) P\left( f\mid m,a\right) =\sum\limits_{f\in F}^{}P\left( \vec
+c\mid f,m,a\right) P\left( f\right)
+\end{equation}
+
+Outro resultado est\'{a} ligado ao fato do valor esperado para $\vec c$ ser
+o mesmo para todos os algoritmos utilizados, ou matematicamente \cite{WOLPERT0195}:
+
+\begin{equation}
+E\left( \vec c\mid f,m,a\right) =\sum\limits_{\vec c}^{}\vec cP\left( \vec
+c\mid f,m,a\right)
+\end{equation}
+
+Dessa forma, para que se tenha uma busca eficiente, \'{e} necess\'{a}rio que
+haja um casamento entre o algoritmo e a fun\c{c}\~{a}o de custo, procurando
+utilizar conhecimento {\em a priori}. Caso contr\'{a}rio, a busca estar\'{a} exibindo
+apenas um comportamento m\'{e}dio. Nas palavras dos autores: 
+``\textit{intuitivamente, o teorema NFL ilustra que mesmo que se conhe\c{c}a alguma
+coisa sobre f (talvez especificado atrav\'{e}s de P(f) ) mas n\~{a}o se
+incorpore este conhecimento em a, ent\~{a}o n\'{o}s n\~{a}o temos certeza de que a
+ser\'{a} efetivo, estando simplesmente confiando em uma associa\c{c}\~{a}o
+fortuita entre f e a.''}
+
+\'{E} claro que a utiliza\c{c}\~{a}o de conhecimento {\em a priori} pode acabar sendo feita
+de uma forma subjetiva, onde o pesquisador, atrav\'{e}s de sua experi\^{e}ncia
+com problemas de determinado tipo, j\'{a} conhece (\emph{a priori}) que
+m\'{e}todo \'{e} mais ajustado a aquele tipo de problema em quest\~{a}o.
+
+Tudo isto \'{e}, na realidade, um forte incentivo para a utiliza\c{c}\~{a}o de 
+\emph{Regulariza\c{c}\~{a}o} na solu\c{c}\~{a}o de problemas de procura de
+extremos de fun\c{c}\~{o}es. Regulariza\c{c}\~{a}o ser\'{a} o assunto da pr\'{o}xima
+se\c{c}\~{a}o.
+
+%%%%%%%%%%%%%
+%\bibliographystyle{plain}
+%\bibliography{neural}
+%\end{document}
+%%%%%%%%%%%%%

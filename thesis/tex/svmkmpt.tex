@@ -1,0 +1,473 @@
+%----------------------------------------------------------------------
+\chapter{A estratégia de treinamento SVM-KM}
+\label{CAP-SVM-KM-PT}
+%----------------------------------------------------------------------
+
+\section{Introdução}
+
+Neste capítulo são propostas várias estratégias para reduzir a 
+complexidade do treinamento de SVMs através do emprego 
+do algoritmo $k$-means como método de pre-seleção.
+Estas estratégias se baseiam no fato de que o $k$-means
+pode detectar os limites entre as classes, selecionando os
+vetores que apresentam maiores chances de se tornarem 
+vetores de suporte, sem uma perda significativa na 
+capacidade de generalização. Isto é feito através da 
+aplicação do $k$-means no conjunto de treinamento,
+gerando vários pequenos agrupamentos de vetores.
+Um tratamento é então realizado nos agrupamentos e,
+dependendo da estratégia adotada, gera-se um novo
+conjunto de dados de treinamento.
+Além disso, devido ao alto custo computacional do
+$k$-means, são aplicadas também técnicas de redução de
+dimensionalidade com o objetivo de tornar factível a 
+aplicação conjunta de $k$-means e SVMs.
+
+\section{Modelando o processo de estimação de limites entre classes}
+\label{SEC-BOUNDARY-ESTIMATION-KM-PT}
+
+A estimação de limites entre as classes através de $k$-means
+é baseada na idéia de que agrupamentos com composição mista,
+isto é, que possuem vetores pertencentes a classes diferentes,
+geralmente estão posicionados mais próximos das margens
+de separação entre as classes do que agrupamentos formados por vetores de 
+uma mesma classe \cite{BARROS2000A}.
+ 
+Uma vez que é necessário realizar o treinamento da SVM para 
+descobrir que vetores estão ou não na região das margens,
+não é uma tarefa fácil estimar, \emph{a priori}, os futuros 
+vetores de suporte.
+Apesar disso, utilizando-se a Teoria de Decisão de Bayes, é
+possível modelar este problema e comprovar a sua eficiência.
+A notação utilizada é baseada no livro  clássico
+``Pattern classification and scene analysis'', de Duda 
+e Hart \cite{dudahart73}.
+
+Considere $\mathbf\omega$ como um estado da natureza, com
+dois possíveis valores:
+%
+\begin{itemize}
+\item $\omega_1$: indica que o vetor está na região entre as classes,
+			isto é, tem grandes chances de se tornar um vetor de suporte.
+\item $\omega_2$: um vetor comum, geralmente posicionado distante das
+      margens de separação.
+\end{itemize}
+%
+Uma vez que o estado da natureza é determinado somente após o
+treinamento da SVM, ele é não predizível e $\gbf\omega$
+é considerada uma variável aleatória.
+
+Seja $P(\omega_1)$ e $P(\omega_2)$ as probabilidades \emph{a priori}
+para estes estados, de forma que:
+%%
+$$
+\sum\limits_{i=1}^{2}P(\omega_i) = 1
+$$
+%%
+Para auxiliar no processo de decisão, define-se $\lambda_j$ 
+como um vetor de características que apresenta uma variação
+na faixa $[0,1]$ para indicar o grau de ``mistura'' de um
+agrupamento. Valores perto de zero indicam agrupamentos mistos
+e valores perto de um indicam agrupamentos não mistos. Uma possível 
+medida para esta característica pode ser dada por:
+\begin{equation}
+\lambda_j = 
+\frac{|\mathbf{1}^T\mathbf{Y}_j|}
+{\mathbf{Y}_j^T\mathbf{Y}_j}
+\label{SVMKM-FEATURE-DEF-PT}
+\end{equation}
+%
+onde o índice $j$ indica os agrupamentos $c_j$, $\mathbf{Y}_j$ é um
+vetor coluna com as saídas desejadas para os vetores que pertencem
+ao agrupamento $c_j$ ($\mathbf{Y}_j = \{y_i \;|\; \mathbf{x}_i \in c_j\}$) 
+e $\mathbf 1$ é um vetor coluna formados por uns e com o mesmo
+comprimento de $\mathbf{Y}_j$ (valores de saída válidos
+são somente $\pm 1$).
+Ou, de forma equivalente:
+%
+\begin{equation}
+\lambda_j = 
+\frac{\left|\sum\limits_{i \in c_j}y_i\right|}
+{\sum\limits_{i \in c_j}|y_i|}
+\label{SVMKM-FEATURE-DEF-2-PT}
+\end{equation}
+%
+Aplicando-se a Regra de Bayes \cite{dudahart73} aos valores acima, tem-se:
+%
+\begin{equation}
+P(\omega_i | \lambda) = 
+\frac{ P(\lambda | \omega_i)P(\omega_i)}{P(\lambda)}
+\label{EQ-BAYES-RULE-PT}
+\end{equation}
+%
+Com a Regra de Bayes é possível observar como 
+uma probabilidade  \emph{a posteriori} $P(\omega_i | \lambda)$ 
+é alterada baseada na informação fornecida por $\lambda$ 
+e por probabilidades \emph{a priori} dos estados da
+natureza,  $P(\omega_i)$.
+Em outras palavras, com esta regra, a decisão se um vetor
+está ou não na região de separação entre as classes não é somente
+baseada em uma probabilidade \emph{a priori} $P(\omega_i)$,
+mas leva também em consideração a composição do agrupamento.
+Usando a Equação \ref{EQ-BAYES-RULE-PT}, é possível usar a
+seguinte regra de decisão
+%
+\begin{equation}
+\mathrm{Decida \; por} \; \omega_1 \;
+\mathrm{se}  \;
+ P(\lambda|\omega_1) P(\omega_1)
+>
+ P(\lambda|\omega_2) P(\omega_2)\;
+\mathrm{senao \; use} \;
+\omega_2
+\label{EQ-BAYES-RULE-DECISION-PT}
+\end{equation}
+%
+tornando a decisão mais acurada.
+
+% -----------------------------------------------------------------------
+% SIMULATION RESULTS
+% -----------------------------------------------------------------------
+\section{Generalização e análise de desempenho}
+\label{SEC-KM-SPEEDUP-PT}
+
+Devido ao alto custo computacional do algoritmo $k$-means, a sua
+aplicação conjunta com SVMs pode resultar num tempo muito grande
+de treinamento. Algumas ações podem ser tomadas para diminuir
+este custo:
+%
+\begin{itemize}
+\item Na primeira iteração do $k$-means, a quantidade de vetores
+    	que muda de agrupamento é muito grande. Nas iterações seguintes
+    	este valor se torna muito pequeno \cite{Fredrik00}, indicando
+    	que seria possível interromper o $k$-means após a primeira
+    	iteração.
+\item Redução da dimensionalidade dos dados através de técnicas
+			de seleção de características ou de extração de 
+			características \cite{Fuka0101}.
+			A seleção de características é feita através da eliminação
+			de componentes com pouca representação. Por exemplo, uma análise
+			em todo o conjunto de dados procurando por características
+			(coordenadas) que não possuam pelo menos $t_h$ valores diferentes
+			de zero e que poderiam ser excluídas do cálculo de distância.
+			Já a extração de características ocorre um agrupamentos de
+			características vizinhas, onde as características são trocadas
+			pela sua média, diminuindo também o custo do 
+			cálculo de distância. Neste caso, o parâmetro é a nova dimensão
+			que se deseja para os vetores ($d$).
+\end{itemize}
+%
+A escolha entre seleção ou extração de características irá depender
+da natureza dos dados. De uma forma geral, quando o vetor de
+treinamento está associado com processos físicos, como séries 
+temporais e imagens, a extração de característica pode apresentar
+melhores resultados. Já para vetores de treinamento sem 
+representação física ou com muitos valores iguais, uma redução através
+do método de seleção de características parece mais indicado.
+
+% ------------------------------------------------------------------------------
+\section{Estratégias propostas}
+\label{SEC-PROPOSED-STRATEGIES-PT}
+% ------------------------------------------------------------------------------
+Como descrito nas seções anteriores, o algoritmo proposta trabalha com a redução do conjunto de treinamento.  As estratégias diferem em como a pré-seleção dos padrões de entrada é feita, após a aplicação do $k$-means, apesar de um procedimento comum, descrito a seguir:
+%
+\begin{enumerate}
+\item Defina o número de $k$ agrupamentos a serem calculados pelo $k$-means. Este é um parâmetro definido pelo usuário que irá depender de quão esparso são os dados e do tamanho do conjunto de treinamento.
+\item Execute o $k$-means utilizando todo o conjunto de treinamento e calcule todos os agrupamentos. Algumas técnicas descritas na Seção \ref{SEC-KM-SPEEDUP-PT} podem ser aplicadas para agilizar a descoberta dos agrupamentos.
+\item Obtenha um conjunto de treinamento reduzido através da análise de cada agrupamento individualmente, aplicando uma heurística específica. 
+\item Treine a SVM com o conjunto reduzindo de treinamento definido no passo anterior.
+\end{enumerate}
+%
+Cinco heurísticas de pré-seleção são propostas a seguir. O nome das heurísticas são formados à partir de uma base comum KM seguidas por duas letras que representam a ação a ser tomada quando se encontra agrupamentos mistos e não mistos, respectivamente.
+As ações possíveis são: [D]escartar todos os vetores, usar somente o [C]entro do agrupamentos ou usar todos os vetores ([A]ll).
+%%
+\begin{description}
+%---------------------------------------
+\item[KMDC]: %KM  Hard:\\
+%---------------------------------------
+Se os vetores do agrupamento pertencem à mesma classe, utilizar somente o centro do agrupamento. Já para agrupamentos mistos, todos os vetores devem ser descartados. 
+Esta abordagem é justificada pelo fato de que agrupamentos pertencentes a classes diferentes são mais prováveis de ocorrer próximo à superfícies de separação e ao descarta-los espera-se ter um aumento na margem de separação entre as classes. Além disso, o tempo de treinamento deve diminuir devido a grande redução no conjunto de treinamento.
+%
+%---------------------------------------
+\item[KMCC]: %KM  Soft]:\\
+%---------------------------------------
+Tanto agrupamentos mistos e não mistos receberão o mesmo tratamento: apenas o centro do agrupamento é utilizado. No caso do agrupamento misto, o centro receberá o rótulo da classe com maior representatividade no agrupamento.
+Esta é a aplicação padrão de $k$-means.  
+%
+%---------------------------------------
+\item[KMAC]: %KM  Complete]:\\
+%---------------------------------------
+Nesta heurística são considerados todos os vetores pertencentes a agrupamentos mistos. Já para agrupamentos não mistos apenas o centro é preservado, com rótulo igual ao da classe com maior representatividade.
+Neste caso espera-se não provocar danos na região de separação entre as classes, já que os agrupamentos mistos são preservados. 
+%---------------------------------------
+\item[KMCD]: %KM Hard Margin]:\\
+%---------------------------------------
+Para esta estratégia são usados apenas os centros dos agrupamentos mistos, com rótulo de classe definido pela maioria. Já os agrupamentos não mistos são simplesmente descartados.
+A lógica por trás disso é a suposição de que agrupamentos não mistos estão mais distantes das superfícies de separação e, portanto, tendem a não possuir vetores de suporte.
+Para aumentar o desempenho, apenas os centros de agrupamento mistos são utilizados.
+%---------------------------------------
+\item[KMAD]: %KM Soft Margin]:\\
+%---------------------------------------
+Para esta estratégia, todos os agrupamentos mistos são mantidos intactos ao passo que agrupamentos não mistos são descartados. Esta estratégia pode ser considerada um caso extremo da KMAC e pode gerar uma capacidade de generalização maior, apesar do inevitável ganho em desempenho.
+%---------------------------------------
+\end{description}
+
+% -------------------------------------------------------------
+\section{Simulações}
+% -------------------------------------------------------------
+
+Neste experimento foi usada a base de dados Adult \cite{UCI1998}, com $1605$ vetores de dimensão $123$, para testar todas as estratégias propostas. A tarefa é prever se a receita 
+anual de uma família é de  pelo menos $50$ mil dólares ou não, baseada em $14$ campos proveniente de dados do censo.
+
+Para o $k$-means, somente a primeira iteração é usada e o número de agrupamentos foi fixado em  20\%, 40\%, 60\% e 80\% do conjunto de treinamento total, gerando 321, 642, 963 e 1284 agrupamentos. Três grupos de resultados foram gerados: no primeiro não foi utilizado nenhum método de redução de dimensionalidade, no segundo foi aplicada seleção de características ($t_h = 200$)  e no terceiro a extração de características ($d = 71$).
+Cada simulação foi repetida 10 vezes e a média e variância foram geradas.
+ Foi utilizado um Pentium III 750MHz com 128MB de memória, 1982 MIPS
+(Dhrystone), 1007 MFLOPS (Whetstone) e rodando Windows 2000.
+Na generalização foram empregados 9865 vetores.
+
+Na Figura \ref{FIG-RESUL-FINAL-NO-DIMRED-PT} estão representados os resultados para o primeiro grupo de simulações, com um conjunto de oito gráficos organizados da esquerda para direita e de cima para baixo, numerados de 1 a 8, como descrito na Tabela 
+\ref{TAB-LEGEND-1-PT}. O desvio padrão está indicado por barras verticais ao longo das curvas para valores que superem pelo menos 1\% do valor da média.
+
+Nas Tabelas \ref{TAB-RESUL-FINAL-NO-DIMRED-A-PT} e \ref{TAB-RESUL-FINAL-NO-DIMRED-B-PT} estão resumidos todos os resultados, permitindo uma fácil comparação entre eles.
+%
+\begin{table}
+%\begin{center}
+\centering
+\caption{\label{TAB-LEGEND-1-PT}Organização dos gráficos}
+\begin{tabular}{||l|c|c|l||}\hline
+\textbf{Gráfico} & \textbf{Posição} &  \textbf{eixo} $x$&  \textbf{eixo} $y$\\ 
+\hline\hline
+Inicialização do KM & (1) \picpos{1}{.25} & NC & Segundos \\ 
+Execução do KM                & (2) \picpos{2}{.25} & NC & Segundos \\ 
+Treinamento SVM & (3) \picpos{3}{.25} & NC & Segundos \\ 
+Tempo total             & (4) \picpos{4}{.25} & NC & Segundos \\ 
+Número vet. de treinamento& (5) \picpos{5}{.25} & NC & Val. absoluto\\ 
+Generalização da SVM & (6) \picpos{6}{.25} & NC & Percentual \\ 
+Número de SVs           & (7) \picpos{7}{.25} & NC & Val. absoluto \\ 
+SVs oriundos de agrup. mistos & (8) \picpos{8}{.25} & NC & Percentual \\ 
+\hline
+\end{tabular}
+%\end{center}
+\end{table}
+%
+%
+A mesma estrutura é usada para representar os resultados com seleção de características como método de redução de dimensionalidade (Figura \ref{FIG-RESUL-FINAL-SELECTION-PT}, Tabelas \ref{TAB-RESUL-FINAL-SELECTION-A-PT} e
+\ref{TAB-RESUL-FINAL-SELECTION-B-PT}) e com extração de características  
+(Figura \ref{FIG-RESUL-FINAL-EXTRACTION-PT}, Tabelas \ref{TAB-RESUL-FINAL-EXTRACTION-A-PT} e \ref{TAB-RESUL-FINAL-EXTRACTION-B-PT}).
+
+Com relação ao valor de NC é importante ter em mente que números muito grandes provocam agrupamentos muito pequenos e, em sua maioria, não mistos. O caso extremo ocorre quando NC é igual a $n$, gerando agrupamentos com apenas um vetor. O aposto também é válido: se o $k$-means é programado para procurar por um NC muito pequeno, os agrupamentos se tornam muito grandes e, em sua maior parte, mistos. O extremo é ter apenas um agrupamento com todos os vetores, para NC igual a um.
+% -------------------------------------------------------------
+\section{Discussão}
+% -------------------------------------------------------------
+
+\subsection{Tempo de inicialização e execução do KM}
+
+Dentro de um mesmo grupo de simulação, o tempo de inicialização do KM não varia significativamente para um mesmo número de agrupamentos uma vez que somente um algoritmo é empregado para todas as estratégias de pré-seleção. Entre os grupos de simulação uma pequena diferença é notada, dependendo do método de redução de dimensionalidade empregado, sendo que o menor custo pertence ao primeiro grupo, onde a única tarefa é escolher $k$ vetores distintos. Já os outros dois apresentam um custo mais elevado.
+
+Obviamente, quando se faz redução de dimensionalidade, ocorre um grande decréscimo no tempo de execução do KM, com seleção de características como o melhor desempenho devido à própria natureza dos dados do Adult, bastante esparsa.
+
+\subsection{Tempo para SVM, tamanho do conjunto de treinamento e SVs}
+
+Dependendo da estratégia de pré-seleção escolhida, a quantidade de vetores usados no treinamento de SVMs irá variar, gerando tempos de treinamento diversos. Como o custo do SMO aumenta com a quantidade de vetores, é possível perceber esta relação em praticamente todos os gráficos(3 e 5). A exceção fica por conta da estratégia KMAC no primeiro grupo. Entretanto, devido ao grande desvio padrão presente neste caso, é possível ter inclusive o KMAC dentro da regra acima.
+Apesar de se esperar um tempo proporcional, alguma variação pode acontecer principalmente se a estratégia de seleção muda significativamente a superfície de decisão, afetando o desempenho do treinamento da SVM.
+
+Já o tamanho do conjunto de treinamento e o número de vetores de suporte (Gráficos (5) e (7)) apresentam um estreito relacionamento. Dependendo da quantidade de vetores de treinamento selecionados, a quantidade de SV varia. Se o KMAC não é considerado, este comportamento é compartilhado entre todas as estratégias de pré-seleção e todos os grupos de simulação. KMAC é um caso especial uma vez que a sua estratégia de pré-seleção é baseada justamente na preservação dos vetores próximos à superfícies de decisão, o lugar mais provável de se encontrar vetores de suporte.
+
+Como pode ser visto no Gráfico (7), este objetivo é alcançado, com a quantidade de vetores de suporte alta aproximadamente constante para o KMAC. Outro fato que corrobora esta idéia está representado no Gráfico (8): o número de SVs que vieram de agrupamentos mistos é relativamente alto para KMAC. Mesmo quando o número de agrupamentos aumenta, gerando poucos agrupamentos mistos, KMAC apresenta mais SV provenientes de agrupamentos mistos do que KMCC, por exemplo. Nas estratégias KMCD e KMAD, onde os agrupamentos não mistos são descartados, todos os SV vieram de agrupamentos mistos. Já a estratégia KMDC descarta todos os agrupamentos mistos e encontra os seus SVs a partir de agrupamentos não mistos.
+
+\subsection{Tempo total e generalização}
+
+A habilidade do KMAC para descobrir SVs garante a ele duas características: a de estratégia mais lenta e a com melhor taxa de generalização. KMAC supera o problema de estimação de NC e estima os limites dos conjuntos de dados, mas usando um grande número de vetores para isto. Aplicado junto com $k$-means e seleção de características, o tempo consumido por esta estratégia é mais de três vezes menor do que o tempo original de treinamento da SVM (8.46s para 321 agrupamentos contra os originais 28s para o treinamento puro de SVM  e com taxa de generalização de 84.45\%).
+
+Outra solução estável a ser considerada é o KMCC, a abordagem tradicional: 82.25\% em 2.75s, usando NC igual 321 e seleção de características. O tempo é dez vezes menor do que o treinamento puro e com um leve decréscimo na generalização. Infelizmente, KMCC não leva em consideração a natureza da SVMs e pode ignorar vários vetores de suporte.
+ 
+KMCD foi o pior método em todos os grupos de simulação, um caso típico onde muita informação é perdida devido a eliminação excessiva de vetores. KMCD tem o menor número de vetores de treinamento com o melhor resultado de 79.87\%, em 2.38s.
+
+O método KMAD pode ser considerado uma melhoria no método KMCD, coletando mais informação para o seu treinamento e obtendo 84.12\% de generalização em 7.05s. Infelizmente, KMAD  é bastante sensível a NC e a sua taxa de generalização decresce rapidamente quando NC cresce. Novamente, a falta de informação é evidente.
+
+Um caso bastante interessante ocorre quando KMDC é usado. A idéia principal da estratégia é aumentar as margens de separação através da remoção de agrupamentos mistos. Para pequenos valores de NC, esta meta não é alcançada uma vez que muitos agrupamentos são mistos. Agora, quando NC se torna elevado, KMDC apresenta bons resultados. Por exemplo, usando o segundo grupo de simulação (seleção de características) e NC igual a 642, a taxa de generalização é de 83.49\%, em 4.37s.
+
+
+% -------------------------------------------------------------
+\section{Conclusão}
+% -------------------------------------------------------------
+
+Neste capítulo foram proposta cinco estratégias para reduzir a complexidade do treinamento de SVMs usando $k$-means como método de pré-seleção. Estas estratégias diferem em como a seleção dos vetores de entrada é feita, após o agrupamento dos vetores por $k$-means. Alguns deles, como o KMAC, apresentam a habilidade de detectar os limites entre as classes, selecionando os vetores com maiores chances de se tornar vetores de suporte, sem perda significativa na capacidade de generalização. No próximo capítulo será apresentado um novo método para o treinamento de SVMs denominado de SVM-EDR.
+
+
+
+
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Simulação sem redução de dimensionalidade (A)]
+{\label{TAB-RESUL-FINAL-NO-DIMRED-A-PT}Simulação sem redução de dimensionalidade
+e com uma iteração para o $k$-means (parte A)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small  Tempo de inicialização do KM} \\ \hline 
+\scriptsize 321 & \scriptsize $0.12\pm0.01$ & \scriptsize $0.12\pm0.00$ & \scriptsize $0.12\pm0.00$ & \scriptsize $0.14\pm0.03$ & \scriptsize $0.12\pm0.00$ \\\scriptsize 642 & \scriptsize $0.25\pm0.01$ & \scriptsize $0.26\pm0.01$ & \scriptsize $0.26\pm0.02$ & \scriptsize $0.25\pm0.01$ & \scriptsize $0.25\pm0.01$ \\\scriptsize 963 & \scriptsize $0.28\pm0.00$ & \scriptsize $0.29\pm0.01$ & \scriptsize $0.29\pm0.01$ & \scriptsize $0.28\pm0.00$ & \scriptsize $0.28\pm0.00$ \\\scriptsize 1284 & \scriptsize $0.51\pm0.01$ & \scriptsize $0.51\pm0.01$ & \scriptsize $0.51\pm0.00$ & \scriptsize $0.52\pm0.01$ & \scriptsize $0.51\pm0.01$ \\
+\hline \multicolumn{6}{|c|}{\small Tempo do KM} \\ \hline 
+\scriptsize 321 & \scriptsize $3.57\pm0.43$ & \scriptsize $3.50\pm0.07$ & \scriptsize $3.47\pm0.08$ & \scriptsize $3.49\pm0.10$ & \scriptsize $3.50\pm0.09$ \\\scriptsize 642 & \scriptsize $6.92\pm0.25$ & \scriptsize $6.91\pm0.24$ & \scriptsize $6.89\pm0.23$ & \scriptsize $6.85\pm0.09$ & \scriptsize $6.93\pm0.27$ \\\scriptsize 963 & \scriptsize $10.20\pm0.02$ & \scriptsize $10.20\pm0.02$ & \scriptsize $10.20\pm0.01$ & \scriptsize $10.20\pm0.02$ & \scriptsize $10.20\pm0.02$ \\\scriptsize 1284 & \scriptsize $13.59\pm0.01$ & \scriptsize $13.59\pm0.01$ & \scriptsize $13.59\pm0.01$ & \scriptsize $13.59\pm0.02$ & \scriptsize $13.59\pm0.02$ \\
+\hline \multicolumn{6}{|c|}{\small Tempo de treinamento da SVM } \\ \hline 
+\scriptsize 321 & \scriptsize $1.50\pm0.22$ & \scriptsize $1.28\pm0.34$ & \scriptsize $7.67\pm1.65$ & \scriptsize $1.21\pm0.16$ & \scriptsize $5.45\pm0.63$ \\\scriptsize 642 & \scriptsize $2.65\pm0.52$ & \scriptsize $1.99\pm0.32$ & \scriptsize $6.60\pm0.48$ & \scriptsize $1.24\pm0.34$ & \scriptsize $2.53\pm0.46$ \\\scriptsize 963 & \scriptsize $5.06\pm1.16$ & \scriptsize $4.17\pm0.85$ & \scriptsize $7.64\pm0.62$ & \scriptsize $1.24\pm0.21$ & \scriptsize $1.77\pm0.32$ \\\scriptsize 1284 & \scriptsize $7.54\pm0.66$ & \scriptsize $7.10\pm0.81$ & \scriptsize $9.59\pm1.12$ & \scriptsize $1.02\pm0.07$ & \scriptsize $1.29\pm0.44$ \\
+\hline \multicolumn{6}{|c|}{\small Tempo total} \\ \hline 
+\scriptsize 321 & \scriptsize $5.20\pm0.41$ & \scriptsize $4.90\pm0.32$ & \scriptsize $11.26\pm1.65$ & \scriptsize $4.84\pm0.19$ & \scriptsize $9.07\pm0.65$ \\\scriptsize 642 & \scriptsize $9.82\pm0.54$ & \scriptsize $9.15\pm0.44$ & \scriptsize $13.74\pm0.58$ & \scriptsize $8.34\pm0.33$ & \scriptsize $9.70\pm0.56$ \\\scriptsize 963 & \scriptsize $15.55\pm1.17$ & \scriptsize $14.65\pm0.85$ & \scriptsize $18.12\pm0.63$ & \scriptsize $11.72\pm0.20$ & \scriptsize $12.25\pm0.32$ \\\scriptsize 1284 & \scriptsize $21.63\pm0.66$ & \scriptsize $21.20\pm0.81$ & \scriptsize $23.69\pm1.13$ & \scriptsize $15.13\pm0.07$ & \scriptsize $15.39\pm0.45$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Simulação sem redução de dimensionalidade (B)]
+{\label{TAB-RESUL-FINAL-NO-DIMRED-B-PT}Simulação sem redução de dimensionalidade
+e  uma iteração para o $k$-means (parte B)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small Tamanho do conjunto de treinamento} \\ \hline 
+\scriptsize 321 & \scriptsize $318.60\pm0.97$ & \scriptsize $200.50\pm4.79$ & \scriptsize $1038.90\pm28.87$ & \scriptsize $122.10\pm4.01$ & \scriptsize $842.10\pm18.05$ \\\scriptsize 642 & \scriptsize $633.30\pm2.83$ & \scriptsize $498.00\pm5.81$ & \scriptsize $1066.50\pm22.04$ & \scriptsize $135.30\pm7.38$ & \scriptsize $544.60\pm28.17$ \\\scriptsize 963 & \scriptsize $943.70\pm2.00$ & \scriptsize $832.10\pm10.19$ & \scriptsize $1173.00\pm18.02$ & \scriptsize $114.10\pm8.17$ & \scriptsize $351.40\pm19.20$ \\\scriptsize 1284 & \scriptsize $1253.10\pm4.23$ & \scriptsize $1182.90\pm9.00$ & \scriptsize $1355.70\pm11.02$ & \scriptsize $70.00\pm4.59$ & \scriptsize $167.00\pm13.49$ \\
+\hline \multicolumn{6}{|c|}{\small Generalização} \\ \hline 
+\scriptsize 321 & \scriptsize $82.69\pm0.62$ & \scriptsize $80.46\pm2.07$ & \scriptsize $84.35\pm0.20$ & \scriptsize $77.62\pm1.56$ & \scriptsize $84.30\pm0.24$ \\\scriptsize 642 & \scriptsize $83.61\pm0.42$ & \scriptsize $83.64\pm0.34$ & \scriptsize $84.40\pm0.19$ & \scriptsize $79.54\pm1.88$ & \scriptsize $83.00\pm0.60$ \\\scriptsize 963 & \scriptsize $84.22\pm0.11$ & \scriptsize $84.09\pm0.23$ & \scriptsize $84.59\pm0.14$ & \scriptsize $76.42\pm2.95$ & \scriptsize $81.54\pm1.52$ \\\scriptsize 1284 & \scriptsize $84.44\pm0.25$ & \scriptsize $84.44\pm0.11$ & \scriptsize $84.62\pm0.12$ & \scriptsize $74.03\pm4.80$ & \scriptsize $78.21\pm1.89$ \\
+\hline \multicolumn{6}{|c|}{\small Número de SVs} \\ \hline 
+\scriptsize 321 & \scriptsize $145.50\pm6.10$ & \scriptsize $63.80\pm6.86$ & \scriptsize $630.80\pm9.59$ & \scriptsize $87.90\pm4.25$ & \scriptsize $588.80\pm9.52$ \\\scriptsize 642 & \scriptsize $278.60\pm8.53$ & \scriptsize $183.10\pm6.85$ & \scriptsize $608.30\pm7.60$ & \scriptsize $113.00\pm8.88$ & \scriptsize $444.90\pm18.68$ \\\scriptsize 963 & \scriptsize $407.70\pm10.09$ & \scriptsize $317.30\pm17.64$ & \scriptsize $607.50\pm9.70$ & \scriptsize $97.70\pm13.48$ & \scriptsize $312.90\pm14.53$ \\\scriptsize 1284 & \scriptsize $531.80\pm8.39$ & \scriptsize $474.60\pm13.69$ & \scriptsize $626.50\pm8.55$ & \scriptsize $63.30\pm4.97$ & \scriptsize $159.60\pm11.64$ \\
+\hline \multicolumn{6}{|c|}{\small SVs provenientes de agrup. mistos} \\ \hline 
+\scriptsize 321 & \scriptsize $59.74\pm3.21$ & \scriptsize $0.00\pm0.00$ & \scriptsize $91.45\pm0.95$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 642 & \scriptsize $38.95\pm1.67$ & \scriptsize $0.00\pm0.00$ & \scriptsize $70.37\pm1.53$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 963 & \scriptsize $22.03\pm1.90$ & \scriptsize $0.00\pm0.00$ & \scriptsize $45.11\pm2.54$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 1284 & \scriptsize $11.34\pm1.20$ & \scriptsize $0.00\pm0.00$ & \scriptsize $22.75\pm1.93$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Resultados usando seleção de características (A)]
+{\label{TAB-RESUL-FINAL-SELECTION-A-PT}Resultados usando seleção de características
+ ($t_h=200$) como método de redução de dimensionalidade e uma iteração para o $k$-means
+(parte A)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small Tempo de inicialização do KM} \\ \hline 
+\scriptsize 321 & \scriptsize $0.16\pm0.01$ & \scriptsize $0.16\pm0.01$ & \scriptsize $0.15\pm0.01$ & \scriptsize $0.16\pm0.01$ & \scriptsize $0.15\pm0.00$ \\\scriptsize 642 & \scriptsize $0.28\pm0.00$ & \scriptsize $0.30\pm0.02$ & \scriptsize $0.28\pm0.00$ & \scriptsize $0.28\pm0.01$ & \scriptsize $0.29\pm0.00$ \\\scriptsize 963 & \scriptsize $0.32\pm0.00$ & \scriptsize $0.33\pm0.01$ & \scriptsize $0.32\pm0.01$ & \scriptsize $0.32\pm0.00$ & \scriptsize $0.32\pm0.00$ \\\scriptsize 1284 & \scriptsize $0.55\pm0.00$ & \scriptsize $0.56\pm0.01$ & \scriptsize $0.56\pm0.01$ & \scriptsize $0.55\pm0.01$ & \scriptsize $0.55\pm0.01$ \\
+\hline \multicolumn{6}{|c|}{\small Tempo do KM} \\ \hline 
+\scriptsize 321 & \scriptsize $1.03\pm0.00$ & \scriptsize $1.03\pm0.01$ & \scriptsize $1.04\pm0.01$ & \scriptsize $1.04\pm0.01$ & \scriptsize $1.04\pm0.00$ \\\scriptsize 642 & \scriptsize $2.05\pm0.01$ & \scriptsize $2.04\pm0.01$ & \scriptsize $2.05\pm0.01$ & \scriptsize $2.04\pm0.01$ & \scriptsize $2.05\pm0.01$ \\\scriptsize 963 & \scriptsize $3.12\pm0.01$ & \scriptsize $3.12\pm0.01$ & \scriptsize $3.10\pm0.03$ & \scriptsize $3.13\pm0.01$ & \scriptsize $3.12\pm0.01$ \\\scriptsize 1284 & \scriptsize $4.16\pm0.05$ & \scriptsize $4.13\pm0.03$ & \scriptsize $4.13\pm0.04$ & \scriptsize $4.13\pm0.04$ & \scriptsize $4.15\pm0.05$ \\
+\hline \multicolumn{6}{|c|}{\small Tempo de treinamento da SVM} \\ \hline 
+\scriptsize 321 & \scriptsize $1.57\pm0.24$ & \scriptsize $1.30\pm0.38$ & \scriptsize $7.27\pm1.01$ & \scriptsize $1.19\pm0.22$ & \scriptsize $5.86\pm0.83$ \\\scriptsize 642 & \scriptsize $2.07\pm0.20$ & \scriptsize $2.03\pm0.33$ & \scriptsize $7.08\pm0.62$ & \scriptsize $1.26\pm0.15$ & \scriptsize $3.57\pm0.73$ \\\scriptsize 963 & \scriptsize $4.55\pm0.88$ & \scriptsize $3.22\pm0.47$ & \scriptsize $7.52\pm0.89$ & \scriptsize $1.33\pm0.32$ & \scriptsize $1.96\pm0.30$ \\\scriptsize 1284 & \scriptsize $6.34\pm0.91$ & \scriptsize $5.88\pm0.88$ & \scriptsize $8.98\pm1.31$ & \scriptsize $1.06\pm0.12$ & \scriptsize $1.41\pm0.21$ \\
+\hline \multicolumn{6}{|c|}{\small Tempo total} \\ \hline 
+\scriptsize 321 & \scriptsize $2.75\pm0.25$ & \scriptsize $2.49\pm0.38$ & \scriptsize $8.46\pm1.01$ & \scriptsize $2.38\pm0.22$ & \scriptsize $7.05\pm0.84$ \\\scriptsize 642 & \scriptsize $4.40\pm0.20$ & \scriptsize $4.37\pm0.33$ & \scriptsize $9.41\pm0.62$ & \scriptsize $3.58\pm0.15$ & \scriptsize $5.90\pm0.73$ \\\scriptsize 963 & \scriptsize $7.99\pm0.88$ & \scriptsize $6.67\pm0.47$ & \scriptsize $10.95\pm0.90$ & \scriptsize $4.77\pm0.32$ & \scriptsize $5.40\pm0.30$ \\\scriptsize 1284 & \scriptsize $11.05\pm0.90$ & \scriptsize $10.57\pm0.87$ & \scriptsize $13.67\pm1.30$ & \scriptsize $5.75\pm0.11$ & \scriptsize $6.11\pm0.20$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Resultados usando seleção de características (B)]
+{\label{TAB-RESUL-FINAL-SELECTION-B-PT}Resultados usando seleção de características
+ ($t_h=200$) como método de redução de dimensionalidade e uma iteração para o $k$-means
+(parte B)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small Tamanho do conjunto de treinamento} \\ \hline 
+\scriptsize 321 & \scriptsize $307.80\pm4.05$ & \scriptsize $176.40\pm7.32$ & \scriptsize $1046.60\pm18.57$ & \scriptsize $132.50\pm6.11$ & \scriptsize $877.90\pm13.63$ \\\scriptsize 642 & \scriptsize $602.80\pm3.94$ & \scriptsize $449.00\pm5.98$ & \scriptsize $1054.10\pm17.72$ & \scriptsize $148.40\pm3.57$ & \scriptsize $601.80\pm24.09$ \\\scriptsize 963 & \scriptsize $877.50\pm4.65$ & \scriptsize $742.10\pm8.16$ & \scriptsize $1159.50\pm10.11$ & \scriptsize $132.00\pm5.60$ & \scriptsize $410.00\pm22.26$ \\\scriptsize 1284 & \scriptsize $1136.10\pm7.81$ & \scriptsize $1048.70\pm9.23$ & \scriptsize $1295.00\pm7.87$ & \scriptsize $94.80\pm5.83$ & \scriptsize $255.10\pm4.91$ \\
+\hline \multicolumn{6}{|c|}{\small Generalização} \\ \hline 
+\scriptsize 321 & \scriptsize $82.25\pm1.92$ & \scriptsize $80.26\pm1.75$ & \scriptsize $84.45\pm0.16$ & \scriptsize $79.87\pm1.97$ & \scriptsize $84.12\pm0.20$ \\\scriptsize 642 & \scriptsize $83.67\pm0.34$ & \scriptsize $83.49\pm0.56$ & \scriptsize $84.49\pm0.13$ & \scriptsize $78.51\pm1.83$ & \scriptsize $83.05\pm0.62$ \\\scriptsize 963 & \scriptsize $84.06\pm0.24$ & \scriptsize $83.85\pm0.34$ & \scriptsize $84.48\pm0.15$ & \scriptsize $76.70\pm0.71$ & \scriptsize $81.88\pm1.27$ \\\scriptsize 1284 & \scriptsize $84.30\pm0.18$ & \scriptsize $84.34\pm0.16$ & \scriptsize $84.60\pm0.08$ & \scriptsize $65.87\pm15.24$ & \scriptsize $77.66\pm1.76$ \\
+\hline \multicolumn{6}{|c|}{\small Número de SVs} \\ \hline 
+\scriptsize 321 & \scriptsize $134.00\pm9.71$ & \scriptsize $53.30\pm8.12$ & \scriptsize $634.30\pm6.22$ & \scriptsize $94.30\pm6.70$ & \scriptsize $602.90\pm4.58$ \\\scriptsize 642 & \scriptsize $264.00\pm9.38$ & \scriptsize $153.30\pm13.78$ & \scriptsize $608.80\pm5.65$ & \scriptsize $124.20\pm7.91$ & \scriptsize $486.50\pm16.19$ \\\scriptsize 963 & \scriptsize $377.40\pm10.70$ & \scriptsize $265.40\pm13.33$ & \scriptsize $600.80\pm7.18$ & \scriptsize $114.20\pm9.94$ & \scriptsize $360.90\pm21.79$ \\\scriptsize 1284 & \scriptsize $478.50\pm6.72$ & \scriptsize $396.10\pm13.81$ & \scriptsize $612.20\pm3.77$ & \scriptsize $87.10\pm6.95$ & \scriptsize $236.20\pm5.31$ \\
+\hline \multicolumn{6}{|c|}{\small SVs provenientes de agrup. mistos} \\ \hline 
+\scriptsize 321 & \scriptsize $68.16\pm4.45$ & \scriptsize $0.00\pm0.00$ & \scriptsize $93.55\pm1.03$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 642 & \scriptsize $43.97\pm2.24$ & \scriptsize $0.00\pm0.00$ & \scriptsize $74.25\pm1.47$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 963 & \scriptsize $28.34\pm1.98$ & \scriptsize $0.00\pm0.00$ & \scriptsize $53.27\pm1.74$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 1284 & \scriptsize $16.53\pm0.90$ & \scriptsize $0.00\pm0.00$ & \scriptsize $32.69\pm1.38$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Resultados usando extração de características (A)]
+{\label{TAB-RESUL-FINAL-EXTRACTION-A-PT}Resultados usando extração de características
+ ($d=71$) como método de redução de dimensionalidade e uma iteração para o $k$-means
+(parte A)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small Tempo de inicialização do KM} \\ \hline 
+\scriptsize 321 & \scriptsize $0.16\pm0.00$ & \scriptsize $0.16\pm0.00$ & \scriptsize $0.16\pm0.00$ & \scriptsize $0.16\pm0.00$ & \scriptsize $0.16\pm0.00$ \\\scriptsize 642 & \scriptsize $0.29\pm0.00$ & \scriptsize $0.30\pm0.01$ & \scriptsize $0.30\pm0.01$ & \scriptsize $0.29\pm0.00$ & \scriptsize $0.29\pm0.00$ \\\scriptsize 963 & \scriptsize $0.34\pm0.01$ & \scriptsize $0.34\pm0.01$ & \scriptsize $0.35\pm0.01$ & \scriptsize $0.34\pm0.00$ & \scriptsize $0.34\pm0.01$ \\\scriptsize 1284 & \scriptsize $0.57\pm0.01$ & \scriptsize $0.57\pm0.01$ & \scriptsize $0.57\pm0.01$ & \scriptsize $0.57\pm0.01$ & \scriptsize $0.57\pm0.01$ \\
+\hline \multicolumn{6}{|c|}{\small Tempo do KM} \\ \hline 
+\scriptsize 321 & \scriptsize $2.04\pm0.01$ & \scriptsize $2.04\pm0.01$ & \scriptsize $2.04\pm0.01$ & \scriptsize $2.04\pm0.01$ & \scriptsize $2.05\pm0.01$ \\\scriptsize 642 & \scriptsize $4.07\pm0.01$ & \scriptsize $4.07\pm0.01$ & \scriptsize $4.07\pm0.01$ & \scriptsize $4.07\pm0.01$ & \scriptsize $4.07\pm0.01$ \\\scriptsize 963 & \scriptsize $6.12\pm0.04$ & \scriptsize $6.12\pm0.02$ & \scriptsize $6.11\pm0.03$ & \scriptsize $6.13\pm0.04$ & \scriptsize $6.13\pm0.02$ \\\scriptsize 1284 & \scriptsize $8.15\pm0.01$ & \scriptsize $8.15\pm0.01$ & \scriptsize $8.15\pm0.02$ & \scriptsize $8.15\pm0.03$ & \scriptsize $8.15\pm0.01$ \\
+\hline \multicolumn{6}{|c|}{\small Tempo de treinamento da SVM} \\ \hline 
+\scriptsize 321 & \scriptsize $1.51\pm0.19$ & \scriptsize $1.37\pm0.32$ & \scriptsize $7.24\pm0.68$ & \scriptsize $1.11\pm0.11$ & \scriptsize $6.27\pm0.81$ \\\scriptsize 642 & \scriptsize $2.23\pm0.30$ & \scriptsize $1.83\pm0.26$ & \scriptsize $7.21\pm0.87$ & \scriptsize $1.35\pm0.32$ & \scriptsize $3.24\pm0.72$ \\\scriptsize 963 & \scriptsize $4.58\pm0.86$ & \scriptsize $3.42\pm0.39$ & \scriptsize $7.58\pm0.84$ & \scriptsize $1.27\pm0.28$ & \scriptsize $1.80\pm0.24$ \\\scriptsize 1284 & \scriptsize $6.92\pm0.71$ & \scriptsize $6.22\pm0.48$ & \scriptsize $8.60\pm0.70$ & \scriptsize $1.02\pm0.04$ & \scriptsize $1.42\pm0.27$ \\
+\hline \multicolumn{6}{|c|}{\small Tempo total} \\ \hline 
+\scriptsize 321 & \scriptsize $3.72\pm0.20$ & \scriptsize $3.57\pm0.32$ & \scriptsize $9.44\pm0.69$ & \scriptsize $3.32\pm0.11$ & \scriptsize $8.48\pm0.81$ \\\scriptsize 642 & \scriptsize $6.59\pm0.30$ & \scriptsize $6.20\pm0.26$ & \scriptsize $11.57\pm0.86$ & \scriptsize $5.71\pm0.32$ & \scriptsize $7.61\pm0.73$ \\\scriptsize 963 & \scriptsize $11.04\pm0.86$ & \scriptsize $9.88\pm0.40$ & \scriptsize $14.04\pm0.84$ & \scriptsize $7.73\pm0.28$ & \scriptsize $8.26\pm0.24$ \\\scriptsize 1284 & \scriptsize $15.64\pm0.71$ & \scriptsize $14.94\pm0.48$ & \scriptsize $17.32\pm0.70$ & \scriptsize $9.74\pm0.04$ & \scriptsize $10.14\pm0.27$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Resultados usando extração de características (B)]
+{\label{TAB-RESUL-FINAL-EXTRACTION-B-PT}Resultados usando extração de características
+ ($d=71$) como método de redução de dimensionalidade e uma iteração para o $k$-means
+(parte B)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small Tamanho do conjunto de treinamento} \\ \hline 
+\scriptsize 321 & \scriptsize $311.30\pm2.45$ & \scriptsize $195.10\pm6.12$ & \scriptsize $1078.40\pm20.87$ & \scriptsize $122.00\pm6.62$ & \scriptsize $887.00\pm35.47$ \\\scriptsize 642 & \scriptsize $603.70\pm5.91$ & \scriptsize $469.80\pm6.99$ & \scriptsize $1078.30\pm19.78$ & \scriptsize $135.90\pm3.45$ & \scriptsize $594.00\pm16.34$ \\\scriptsize 963 & \scriptsize $886.80\pm5.37$ & \scriptsize $764.80\pm5.35$ & \scriptsize $1160.80\pm12.80$ & \scriptsize $119.90\pm6.85$ & \scriptsize $407.50\pm16.55$ \\\scriptsize 1284 & \scriptsize $1152.30\pm7.48$ & \scriptsize $1066.50\pm6.47$ & \scriptsize $1314.00\pm10.31$ & \scriptsize $89.50\pm5.76$ & \scriptsize $237.00\pm9.92$ \\
+\hline \multicolumn{6}{|c|}{\small Generalização} \\ \hline 
+\scriptsize 321 & \scriptsize $82.04\pm1.08$ & \scriptsize $80.05\pm2.14$ & \scriptsize $84.54\pm0.10$ & \scriptsize $79.01\pm2.13$ & \scriptsize $84.24\pm0.22$ \\\scriptsize 642 & \scriptsize $83.43\pm0.29$ & \scriptsize $83.30\pm0.25$ & \scriptsize $84.37\pm0.13$ & \scriptsize $78.82\pm1.50$ & \scriptsize $83.49\pm0.56$ \\\scriptsize 963 & \scriptsize $84.01\pm0.27$ & \scriptsize $84.10\pm0.26$ & \scriptsize $84.41\pm0.16$ & \scriptsize $75.78\pm3.44$ & \scriptsize $82.32\pm0.95$ \\\scriptsize 1284 & \scriptsize $84.38\pm0.18$ & \scriptsize $84.49\pm0.17$ & \scriptsize $84.49\pm0.08$ & \scriptsize $72.70\pm6.90$ & \scriptsize $79.30\pm1.21$ \\
+\hline \multicolumn{6}{|c|}{\small Número de SVs} \\ \hline 
+\scriptsize 321 & \scriptsize $140.50\pm8.73$ & \scriptsize $65.40\pm6.38$ & \scriptsize $639.50\pm4.84$ & \scriptsize $88.60\pm8.68$ & \scriptsize $592.70\pm10.11$ \\\scriptsize 642 & \scriptsize $265.20\pm9.94$ & \scriptsize $172.70\pm11.81$ & \scriptsize $611.50\pm8.37$ & \scriptsize $111.30\pm8.10$ & \scriptsize $472.90\pm14.07$ \\\scriptsize 963 & \scriptsize $391.70\pm9.08$ & \scriptsize $294.90\pm10.35$ & \scriptsize $606.50\pm4.65$ & \scriptsize $103.60\pm7.97$ & \scriptsize $352.30\pm18.44$ \\\scriptsize 1284 & \scriptsize $494.90\pm9.59$ & \scriptsize $419.30\pm7.69$ & \scriptsize $626.70\pm4.27$ & \scriptsize $82.70\pm7.53$ & \scriptsize $217.70\pm11.34$ \\
+\hline \multicolumn{6}{|c|}{\small SVs provenientes de agrup. mistos} \\ \hline 
+\scriptsize 321 & \scriptsize $59.71\pm3.88$ & \scriptsize $0.00\pm0.00$ & \scriptsize $91.99\pm0.79$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 642 & \scriptsize $39.26\pm2.94$ & \scriptsize $0.00\pm0.00$ & \scriptsize $73.34\pm1.79$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 963 & \scriptsize $25.47\pm1.66$ & \scriptsize $0.00\pm0.00$ & \scriptsize $50.96\pm1.62$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 1284 & \scriptsize $15.42\pm0.94$ & \scriptsize $0.00\pm0.00$ & \scriptsize $32.41\pm2.18$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{figure}
+\centering
+\begin{tabular}{cc}
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/kminitime_no}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/kmtime_no}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/svmtime_no}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/totaltime_no}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/trainsize_no}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/generaliz_no}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/numsv_no}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/svfrommix_no}  \\ 
+\end{tabular}
+\caption[Simulação sem redução de dimensionalidade]
+{\label{FIG-RESUL-FINAL-NO-DIMRED-PT}Simulação sem redução de dimensionalidade 
+e com uma iteração para o $k$-means.}
+\end{figure}
+% ----------------------------------------------------------------------------------
+\begin{figure}
+\centering
+\begin{tabular}{cc}
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/kminitime_fe}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/kmtime_fe}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/svmtime_fe}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/totaltime_fe}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/trainsize_fe}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/generaliz_fe}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/numsv_fe}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/svfrommix_fe}  \\ 
+\end{tabular}
+\caption[Resultados usando seleção de características]
+{\label{FIG-RESUL-FINAL-SELECTION-PT}Resultados usando seleção de características
+ ($t_h=200$) como método de redução de dimensionalidade e uma iteração para o $k$-means.}
+\end{figure}
+% ----------------------------------------------------------------------------------
+\begin{figure}
+\centering
+\begin{tabular}{cc}
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/kminitime_fs}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/kmtime_fs}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/svmtime_fs}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/totaltime_fs}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/trainsize_fs}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/generaliz_fs}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/numsv_fs}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/svfrommix_fs}  \\ 
+\end{tabular}
+\caption[Resultados usando extração de características]
+{\label{FIG-RESUL-FINAL-EXTRACTION-PT}
+Resultados usando extração de características ($d=71$) como método de redução de dimensionalidade e uma iteração para o $k$-means.}
+\end{figure}
+
+
+
+
+

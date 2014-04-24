@@ -1,0 +1,515 @@
+
+\chapter{Support Vector Machines para classificação}
+\label{SEC-SVM-CLASSIF-PT}
+
+\section {Introdução}
+
+Support Vector Machines (SVMs) podem ser consideradas como uma máquina 
+de aprendizagem com apenas uma camada escondida, 
+treinada através de um  algoritmo supervisionado e
+com uma grande diferença de outras máquinas similares: SVMs é baseada no
+princípio de Minimização do Risco Estrutural (SRM). É justamente esta 
+característica que proporciona uma melhor capacidade de generalização para
+as SVMs, além da possibilidade de superar possíveis tendências de excesso de
+ajuste.
+
+Os primeiros trabalhos relacionados a SVMs para problemas de classificação
+apareceram em 1992, através de Vapnik e colaboradores \cite{VAPNIK9501}. Eles introduziram um novo 
+algoritmo de treinamento que maximizava a margem de separação entre vetores
+de treinamento e um hiper-plano de separação. Com este algoritmo, ``classificadores
+de margem  ótima'' puderam ser então obtidos para perceptrons, funções de
+bases radiais (RBFs) e polinômios. Além disso, era possível determinar, entre
+todos os vetores de treinamento, aqueles que iriam ajudar a definir 
+o hiper-plano de separação entre as classes, conhecidos como ``vetores de
+suporte''.
+
+Este primeiro modelo de SVMs não podia lidar com vetores mal classificados,
+apenas padrões de treinamento linearmente separáveis (no espaço de características)
+podiam ser usados. SVMs baseadas neste algoritmo de treinamento são conhecidas
+como SVMs com margens rígidas  \cite{VAPNIK9501}.
+
+Com a adaptação de ``variáveis de folga'' no processo de treinamento, 
+padrões não linearmente separáveis puderam ser então tratados, permitindo
+obter hiper-planos de separação com margem máxima e menores erros de classificação.
+Este novo modelo de SVMs ficou conhecido como SVMs com ``margens flexíveis''
+\cite{VAPNIK9501}.
+
+% -----------------------------------------------------------------
+\section{SVMs com margens rígidas}
+% -----------------------------------------------------------------
+
+Considere um conjunto de treinamento $\left\{ {\left(
+{\mathbf{x}_i,y_i} \right)} \right\}_{i=1}^p$, contendo duas classes 
+de padrões, representados por ($+1$) e ($-1$).
+Um vetor $\mathbf{x}_j$ pode ser considerado corretamente classificado
+quando a seguinte expressão é verdadeira:
+%A function able to decide when a vector $\mathbf{x}_j$
+%was correctly classified can be expressed as:
+% ----------------------------------------------------------------
+\begin{equation}
+y_j\left( \sum\limits_{i=1}^{n}w_i\varphi_i(\mathbf{x}_j)+b
+\right) \geq 1 \;\;\;  
+\mathrm{for}
+\;\; j=1,2,\ldots,p 
+\label{EQ-LIN-SEP-PT}
+\end{equation}
+% ----------------------------------------------------------------
+onde $\varphi_i(\cdot)$ representa o mapeamento do vetor de entrada
+$\mathbf{x}_j$ em um espaço de dimensão elevada, denominado de 
+``espaço de característica'' \cite{COVER6501}. As componentes do vetor 
+de peso são dadas por $w_i$ e $b$ é o termo de polarização.
+Valores maiores que um representam um padrão corretamente
+classificado ao passo que valores negativos indicam uma classificação
+incorreta.
+%---
+\begin{figure}[tb]
+\centering
+\psfrag{(a)}{(a)}
+\psfrag{(b)}{(b)}
+\includegraphics[scale=.4]{figs/hiperotimo.eps}\\
+\caption[SVMs e a margem ótima]
+{(a) Uma possível superfício de separação e (b) o hiper-plano 
+	com máxima margem de separação.}
+\label{FIG-MAX-MARGIN-PT}
+\end{figure}
+%-----
+
+Durante o treinamento das SVMs são escolhidos, entre todos os vetores
+de treinamento, aqueles mais importantes no processo
+de definição dos limites de cada classe. Esses vetores definem o 
+o hiper-plano ótimo de separação, isto é, o hiper-plano com menores erros de 
+classificação e máxima margem de separação
+(Figura \ref{FIG-MAX-MARGIN-PT}). O hiper-plano ótimo pode ser 
+representado, em sua forma vetorial, da seguinte maneira:
+% ----------------------------------------------------------------
+\begin{equation}
+\mathbf{w}^T\gbf{\varphi}(\mathbf{x})+ b = 0, \label{EQ-HIPER-NON-LIN-PT}
+\end{equation}
+% ----------------------------------------------------------------
+onde $\gbf{\varphi}(\mathbf{x}) = \left[
+\varphi_1(\mathbf{x}) \; \varphi_2(\mathbf{x}) \;
+\ldots \; \varphi_p(\mathbf{x})
+\right]^T$ e $\mathbf w =\left[ w_1 \; w_2 \; \ldots \;
+w_p \right]^T $
+
+O projeto de uma SVM com margens rígidas pode ser descrito como
+ \cite{VAPNIK9801,HAYKIN9901}:
+% ----------------------------------------------------------------
+\begin{quote}
+{ \em   % ------ Inicio Italico ---
+Dado um conjunto de treinamento
+$\left\{ {\left({\mathbf{x}_i,y_i} \right)} \right\}_{i=1}^p$,
+encontre os valores ótimos para o vetor de pesos
+$\mathbf{w}$ e polarização $b$ de tal forma que as restrições
+\begin{equation}
+\begin{array}{crc}
+y_i(\mathbf{w}^T\gbf{\varphi}(\mathbf{x}_i)+b)\geq 1 &
+\mathrm{para} &  i=1,2,\ldots,p \\
+\end{array}
+\label{EQ-CAP3-PRIMAL-PT}
+\end{equation}
+sejam satisfeitas e o funcional custo
+\begin{equation}
+\Phi (\mathbf{w})=\frac{1}{2}\mathbf{w}^T\mathbf{w}
+\end{equation}
+seja minimizado.
+} % ------ Fim Italico ---
+\end{quote}
+% -------------------------------------
+% ----------------------------------------------------------------
+Esta formulação é conhecida como o ``problema primal''.
+Uma vez que a função de custo é convexa e todas as restrições são lineares,
+é possível utilizar a teoria dos multiplicadores de Lagrange \cite{BAZARAA7901}
+para fornecer uma nova representação para o problema.
+Considere a expressão do Lagrangeano para o problema primal:
+% ----------------------------------------------------------------
+\begin{equation}
+J(\mathbf{w},b,\gbf{\alpha}) = \frac{1}{2}\mathbf{w}^T\mathbf{w} -
+\sum\limits_{i=1}^{p}\alpha_i
+\left[
+y_i(\mathbf{w}^T\gbf{\varphi}(\mathbf{x}_i)+b)-1.
+\right]
+\label{EQ-FORMA-LAGRAN-DUAL-PT}
+\end{equation}
+% ----------------------------------------------------------------
+Derivando-se a Equação \ref{EQ-FORMA-LAGRAN-DUAL-PT} em relação a
+$\mathbf{w}$ e $b$
+% ----------------------------------------------------------------
+\begin{equation}
+\frac{\partial J}{\partial \mathbf{w}} =
+\mathbf{w} - \sum\limits_{i=1}^{p}\alpha_iy_i\gbf{\varphi}(\mathbf{x}_i) =
+\mathbf{0} \;\;\; \Rightarrow \;\;\;
+\mathbf{w} = \sum\limits_{i=1}^{p}\alpha_iy_i\gbf{\varphi}(\mathbf{x}_i)
+\label{EQ-DERIV-PART-W-PT}
+\end{equation}
+% ----------------------------------------------------------------
+\begin{equation}
+\frac{\partial J}{\partial b} =
+\sum\limits_{i=1}^{p}\alpha_iy_i = 0
+\label{EQ-DERIV-PART-B-PT}
+\end{equation}
+% ----------------------------------------------------------------
+e substituindo-se estes valores no problema primal 
+(Equação \ref{EQ-FORMA-LAGRAN-DUAL-PT}), tem-se:
+% ----------------------------------------------------------------
+\begin{equation}
+W(\alpha) = \sum\limits_{i=1}^{p}\alpha_i -
+\frac{1}{2}\sum\limits_{i=1}^{p}\sum\limits_{j=1}^{p}
+\alpha_i\alpha_jy_iy_j
+\gbf{\varphi}(\mathbf{x}_i)^T
+\gbf{\varphi}(\mathbf{x}_j)
+\label{EQ-FORMA-DUAL-PT}
+\end{equation}
+% ----------------------------------------------------------------
+O problema dual, completamente especificado, é então definido como
+ \cite{VAPNIK9801,HAYKIN9901}:
+% ----------------------------------------------------------------
+\begin{quote}
+{ \em   % ------ Inicio Italico ---
+Dado um conjunto de treinamento
+$\left\{ {\left({\mathbf{x}_i,y_i} \right)} \right\}_{i=1}^p$,
+encontre os multiplicadores de Lagrange $\alpha_i$
+para o seguinte problema: \\
+Maximize
+\begin{equation}
+W(\gbf{\alpha})=
+\sum\limits_{i=1}^p {\alpha _i}-
+\frac{1}{2}\sum\limits_{i=1}^p\sum\limits_{j=1}^p \alpha _i\alpha
+_jy_iy_j
+\gbf{\varphi}(\mathbf{x}_i)^T
+\gbf{\varphi}(\mathbf{x}_j)
+\label{EQ-CAP3-DUAL-PT}
+\end{equation}
+sujeito a:
+\begin{itemize}
+  \item $\sum\limits_{i=1}^{p}\alpha_iy_i = 0$
+  \item $\alpha_i \geq 0$
+\end{itemize}
+} % ------ Fim Italico ---
+\end{quote}
+
+\section{SVMs com margens flexíveis}
+
+Com o emprego de ``variáveis de folga'' no processo de treinamento
+\cite{VAPNIK9501}, padrões de treinamento não linearmente separáveis puderam
+ser finalmente tratados.
+O erro de classificação é diminuído com as variáveis de folga, além de
+permitir um melhor equilíbrio entre a topologia da máquina (risco 
+estrutural) e o erro de treinamento (risco empírico).
+
+Usando-se as variáveis de folga, um vetor $\mathbf{x}_j$ é corretamente
+classificado quando a seguinte expressão é verdadeira:
+% ----------------------------------------------------------------
+\begin{equation}
+y_j\left( \mathbf{w}^T\gbf{\varphi}(\mathbf{x}_j)+b \right)
++ \xi_j \geq 1 %\;\;\;\;\;
+%\mathrm{for} \;\; j=1,2,\ldots,p
+\label{EQ-LIN-SEP-FOLGA-PT}
+\end{equation}
+% ----------------------------------------------------------------
+Neste caso, $\xi_j$ representa a variável de folga (sempre
+maior ou igual a zero) associada com o vetor de treinamento
+$\mathbf{x}_j$. Dependendo do valor de  $\xi_j$, mesmo que 
+$y_j\left( \mathbf{w}^T\gbf{\varphi}(\mathbf{x}_j)+b \right) $
+seja menor que zero, quando somado com $\xi_j$, o valor final
+pode ser maior do que um e o padrão ainda considerado como corretamente
+classificado.
+
+O novo funcional custo pode ser expresso como:
+% ----------------------------------------------------------------
+\begin{equation}
+\Phi (\mathbf{w},\gbf{\xi})=\frac{1}{2}\mathbf{w}^T\mathbf{w} +
+C\sum\limits_{i=1}^p \xi_i
+\end{equation}
+% ----------------------------------------------------------------
+onde $C$ é um parâmetro de treinamento positivo que 
+estabelece uma relação entre a complexidade do modelo e o
+erro de treinamento.
+
+O problema primal para SVMs com margens flexíveis pode ser definido 
+como \cite{VAPNIK9801,HAYKIN9901}:
+% ----------------------------------------------------------------
+\begin{quote}
+{ \em   % ------ Inicio Italico ---
+  Dado um conjunto de treinamento
+  $\left\{ {\left({\mathbf{x}_i,y_i} \right)} \right\}_{i=1}^p$,
+  encontre os valores ótimos para o vetor de pesos
+  $\mathbf{w}$, polarização $b$ e variáveis de folga $\xi_i$ 
+  de tal forma que as seguintes restrições
+  %----------------------------------
+  \begin{equation} 
+  \begin{array}{crc}
+  y_i(\mathbf{w}^T\gbf{\varphi}(\mathbf{x}_i) + b)+ \xi_i \geq 1 &
+  \mathrm{para} &  i=1,2,\ldots,p \\
+   & \mathrm{e} & \xi_i \geq 0  \; \forall \; i
+  \end{array}
+  \label{EQ-PRIMAL-SLACK-PT}
+  \end{equation}
+  sejam satisfeitas, ao passo que o funcional custo
+  \begin{equation}
+  \Phi (\mathbf{w},\gbf{\xi})=\frac{1}{2} \mathbf{w}^T\mathbf{w}
+  + C\sum\limits_{i=1}^p \xi_i
+  \end{equation}
+  é minimizado.
+  %---------------------------------
+} % ------ Fim Italico ---
+\end{quote}
+% ----------------------------------------------------------------
+A expressão lagrangeana  para este problema é dada a seguir:
+% ----------------------------------------------------------------
+\begin{equation}
+J(\mathbf{w},b,\gbf{\alpha},\gbf{\xi}) =
+\frac{1}{2}\mathbf{w}^T\mathbf{w} +
+ C\sum\limits_{i=1}^p \xi_i -
+\sum\limits_{i=1}^{p}\alpha_i
+\left[
+y_i(\mathbf{w}^T\gbf{\varphi}(\mathbf{x}_i)+b)+\xi_i-1
+\right]
+\label{EQ-FORMA-LAGRAN-DUAL-FOLGA-PT}
+\end{equation}
+% ----------------------------------------------------------------
+Derivando-se essa equação em relação a 
+$\mathbf{w}$, $b$ e $\xi_i$
+% ----------------------------------------------------------------
+\begin{equation}
+\frac{\partial J}{\partial \mathbf{w}} =
+\mathbf{w} - \sum\limits_{i=1}^{p}\alpha_iy_i\gbf{\varphi}(\mathbf{x}_i) =
+\mathbf{0} \;\;\; \Rightarrow \;\;\;
+\mathbf{w} = \sum\limits_{i=1}^{p}\alpha_iy_i\gbf{\varphi}(\mathbf{x}_i)
+\label{EQ-DERIV-PART-W-FOLGA-PT}
+\end{equation}
+% ----------------------------------------------------------------
+\begin{equation}
+\frac{\partial J}{\partial b} =
+\sum\limits_{i=1}^{p}\alpha_iy_i = 0
+\label{EQ-DERIV-PART-B-FOLGA-PT}
+\end{equation}
+% ----------------------------------------------------------------
+\begin{equation}
+\frac{\partial J}{\partial \xi_i} = C - \alpha_i = 0
+\;\;\; \Rightarrow \;\;\;
+\alpha_i = C
+\label{EQ-DERIV-PART-E-FOLGA-PT}
+\end{equation}
+% ----------------------------------------------------------------
+e substituindo-se essas equações na expressão Lagrangeana, a 
+equação dual se torna:
+% ----------------------------------------------------------------
+\begin{equation}
+W(\alpha) = \sum\limits_{i=1}^{p}\alpha_i -
+\frac{1}{2}\sum\limits_{i=1}^{p}\sum\limits_{j=1}^{p}
+\alpha_i\alpha_jy_iy_j
+\gbf{\varphi}(\mathbf{x}_i)^T
+\gbf{\varphi}(\mathbf{x}_j).
+\label{EQ-FORMA-DUAL-FOLGA-PT}
+\end{equation}
+% ----------------------------------------------------------------
+A diferença entre as Equações \ref{EQ-CAP3-DUAL-PT} e \ref{EQ-FORMA-DUAL-FOLGA-PT}
+é o limite superior que agora passa a existir para cada $\alpha_i$, dado por $C$.
+O problema dual, completamente especificado, é \cite{VAPNIK9801,HAYKIN9901}:
+% ----------------------------------------------------------------
+\begin{quote}
+{ \em   % ------ Inicio Italico ---
+Dado um conjunto de treinamento
+$\left\{ {\left({\mathbf{x}_i,y_i} \right)} \right\}_{i=1}^p$,
+encontre os multiplicadores de Lagrange ótimos $\alpha_i$
+para o problema: \\
+Maximize
+\begin{equation}
+W(\gbf{\alpha})=
+\sum\limits_{i=1}^p {\alpha _i}-
+\frac{1}{2}\sum\limits_{i=1}^p\sum\limits_{j=1}^p \alpha _i\alpha
+_jy_iy_j
+\gbf{\varphi}(\mathbf{x}_i)^T
+\gbf{\varphi}(\mathbf{x}_j)
+\label{EQ-DUAL-SLACK-PT}
+\end{equation}
+sujeito a:
+\begin{itemize}
+  \item $\sum\limits_{i=1}^{p}\alpha_iy_i = 0$
+  \item $0 \leq \alpha_i \leq C$
+\end{itemize}
+} % ------ Fim Italico ---
+\end{quote}
+
+% ----------------------------------------------------------
+\section{Mapeamento implícito}
+% ----------------------------------------------------------
+\label{SUBSEC-MAP-IMP-PT}
+%---
+\begin{figure}[tb]
+\centering
+\psfrag{in}{ \small \shortstack{Dados do espaço\\de entrada}}
+\psfrag{out}{\small \shortstack{Dados do espaço\\de saída}}
+\psfrag{fs}{ \small \shortstack{Espaço de\\características}}
+\psfrag{xg}{$\mathbf X$}
+\psfrag{kg}{$\mathbf K$}
+\psfrag{ys}{$\mathbf{\hat y}$}
+\psfrag{fx}{$\gbf{\varphi}(\mathbf X)$}
+\psfrag{t1}{$\gbf{\varphi}(\cdot)$}
+\psfrag{t2}{$\mathbf w^T\gbf{\varphi}(\mathbf X)$}
+\psfrag{t3}{$\gbf{\alpha}^T\mathbf{Ky}$}
+\psfrag{xgd}{
+\begin{tabular}{lcl}
+$\mathbf X$ & = & $[\mathbf x_1, \; \mathbf x_2,\; \cdots, \; \mathbf x_p]^T$ \\
+$\mathbf K$ & = & $\{k(\mathbf x_i,\mathbf x_j)\}_{i,j=1}^p$ \\
+$\mathbf w$ & = & $[w_1, \; w_2,\; \cdots, \; w_p]^T$ \\
+$\mathbf y$ & = & $[y_1, \; y_2,\; \cdots, \; y_p]^T$ \\
+$\mathbf{\hat y}$ &  = & $[\hat y_1, \; \hat y_2,\; \cdots, \; \hat y_p]^T$ \\
+$\gbf{\alpha}$ & = & $[\alpha_1, \; \alpha_2,\; \cdots, \; \alpha_p]^T$
+\end{tabular}
+}
+\includegraphics[scale=.4]{figs/implicitmapping.eps}\\
+\caption[SVMs e o mapeamento implícito]
+{Mapeamento realizado pela função $\gbf{\varphi}(\cdot)$ 
+e  mapeamento implícito executado pelas funções de kernel.}
+\label{FIG-MAX-IMPMAP-PT}
+\end{figure}
+%-----
+A formulação apresentada para SVMs com margens rígidas e flexíveis 
+(Equações \ref{EQ-CAP3-DUAL-PT} e \ref{EQ-DUAL-SLACK-PT}) apresentam
+uma característica comum: um produto interno realizado no espaço de
+características, representado como
+$\gbf{\varphi}(\mathbf{x}_i)^T\gbf{\varphi}(\mathbf{x}_j)$.
+Se existisse uma função simétrica  tal que 
+% ------------------------
+\begin{equation}%\displaystyle
+K(\mathbf x_i,\mathbf x_j) = K(\mathbf x_j,\mathbf x_i) =
+\gbf{\varphi}(\mathbf x_i)^T
+\gbf{\varphi}(\mathbf x_j)
+\end{equation}
+% ------------------------
+o custo computacional do operador $\gbf{\varphi}(\cdot)$
+poderia ser evitado uma vez que a operação é executada no espaço de entrada
+(Figura \ref{FIG-MAX-IMPMAP-PT}).
+Tais funções são conhecidas como ``kernel produto interno'' ou simplesmente
+``funções de kernel'', sendo que
+o teorema de Mercer \cite{COURANT7001} estabelece quando uma determinada
+função pode ser utilizada ou não como kernel.
+
+Considere uma matriz simétrica $\mathbf K$, com espaço de entrada finito 
+dado por 
+$\mathbf X = \{\mathbf x_1, \; \mathbf x_2,\; \cdots, \; \mathbf x_p\}$.
+Cada elemento de $\mathbf K$ é definido como:
+% ---------
+\begin{equation}
+\mathbf K_{ij} = K(\mathbf x_i,\mathbf x_j)
+\label{EQ-KERNEL-MATRIX-PT}
+\end{equation}
+% ---------
+Se $\mathbf K$ é semi-definida positiva, $K(\mathbf x_i,\mathbf x_j)$
+pode ser considerada como um kernel produto interno \cite{CRISTIANINI0001}.
+Algumas funções de kernel comumente utilizadas são dadas na Tabela \ref{TAB-KERNELTYPES-PT}.
+% --------------------
+\begin{table}[b]
+\centering
+\caption{Algumas funções que podem ser utilizadas como kernel produto interno}
+\label{TAB-KERNELTYPES-PT}
+\begin{tabular}{lcc} \hline
+{\bf Kernel }   & {\bf Expressão} & {\bf Parâmetros} \\ \hline
+RBF             & $\displaystyle e^{
+                 - \left\|\mathbf{x}_i-\mathbf{x}_j
+                \right\|^2/2 \sigma^2}$
+                & $\sigma^2$ \\
+Polinomial  & $(\mathbf{x}_i^T\mathbf{x}_j + a)^{b}$
+            & $a$, $b$ \\
+Sigmóide  & $\tanh(\beta_0 \mathbf{x}_i^T\mathbf{x}_j + \beta_1)$
+            & $\beta_0$, $\beta_1$ \\ \hline
+\end{tabular}
+\end{table}
+% ----------------------------------------------------------------
+
+Em muitos casos, não se conhece a função de mapeamento $\gbf{\varphi}(\cdot)$, sendo o 
+mapeamento executado todo de forma implícita. Uma implicação direta desta fato é 
+a impossibilidade de se avaliar o vetor de pesos, 
+uma vez que a sua expressão é
+% ----------------------------------------------------------------
+\begin{equation}%\textstyle
+\mathbf{w} =  \sum\limits_{i=1}^{p}\alpha_iy_i\gbf{\varphi}(\mathbf x_i).
+\end{equation}
+% ----------------------------------------------------------------
+Apesar disso, a sua norma pode ser determinada:
+% ----------------------------------------------------------------
+$$
+\|\mathbf{w}\|^2 =
+\sum\limits_{i=1}^{p}\alpha_iy_i\gbf{\varphi}(\mathbf x_i)^T
+\sum\limits_{i=1}^{p}\alpha_iy_i\gbf{\varphi}(\mathbf x_i)
+=
+\sum\limits_{i=1}^{p}
+\sum\limits_{j=1}^{p}\alpha_i\alpha_jy_iy_j\gbf{\varphi}(\mathbf x_i)^T
+\gbf{\varphi}(\mathbf x_j)
+$$
+% ----------------------------------------------------------------
+\begin{equation}%\textstyle
+\|\mathbf{w}\|^2 =
+\sum\limits_{i=1}^{p}
+\sum\limits_{j=1}^{p}\alpha_i\alpha_jy_iy_jK(\mathbf x_i,\mathbf x_j).
+\end{equation}
+% ----------------------------------------------------------------
+O hiper-plano de separação também é definido considerando-se a
+função de mapeamento $\varphi(\cdot)$, mas  pode ser representado
+utilizando-se funções de kernel:
+$$
+\mathbf{w}^T\gbf{\varphi}(\mathbf{x})+ b = 0 \;\Rightarrow\;
+%\left(\sum\limits_{i=1}^{p}\alpha_iy_i\gbf{\varphi}(\mathbf x_i)^T\right)^T
+%\gbf{\varphi}(\mathbf{x})+ b = 0 \;\Rightarrow\;
+\sum\limits_{i=1}^{p}\alpha_iy_i\gbf{\varphi}(\mathbf x_i)^T
+\gbf{\varphi}(\mathbf{x})+ b = 0
+$$
+% ----------------------------------------------------------------
+\begin{equation}%\textstyle
+\sum\limits_{i=1}^{p}\alpha_iy_i
+K(\mathbf x_i,\mathbf x)+ b = 0.
+\end{equation}
+% ----------------------------------------------------------------
+
+\section{Exemplo}
+
+Como exemplo de um problema de classificação, 
+foi gerado um conjunto de dados artificial, similar ao
+descrito em \cite{Kaufmann99}.
+O conjunto de treinamento consiste de 1000 vetores distribuídos
+em um tabuleiro $4 \times 4$ (Figura \ref{FIG-EXE-PT}) e o de teste
+é composto de 10000 vetores. Todos os vetores foram criados 
+segundo uma distribuição uniforme no intervalo $[0,2]\times[0,2]$.
+Foi escolhido um kernel RBF, com $\sigma = 0.25$ e o limite superior
+para os multiplicadores de Lagrange foi $C=20$.
+
+O treinamento foi repetido 100 vezes e foi considerada a média dos parâmetros
+mais importantes.
+A simulação foi realizada em um Pentium II 400MHz, com 128 MB de memória e
+rodando Linux 2.2. Uma versão em C++ do método SMO (Sequential Minimal 
+Optimization) \cite{Platt98b} foi implementada para esta simulação.
+Essa implementação é denominada de SMOBR e está disponível na 
+internet \cite{SMOBR}.
+
+Na Figura \ref{FIG-EXE-DEC-PT} é apresentada a superfície de decisão 
+obtida. O número de vetores de suporte médio foi 172.19 e a 
+a taxa de acerto no conjunto de teste foi, em média, 95.96\%.
+
+% ----------------------------------------------------------------
+% ----------------------------------------------------------------
+%---
+\begin{figure}[htb]
+\centering
+\includegraphics[scale=.5]{figs/exemplo_xadrez.ps}\\
+\caption{Conjunto de trainamento para o exemplo do tabuleiro.}
+\label{FIG-EXE-PT}
+\end{figure}
+%-----
+%---
+\begin{figure}[bth]
+\centering
+\includegraphics[scale=.5]{figs/decisao_exemplo_xadrez.ps}\\
+\caption{Bordas de decisão no espaço de entrada para o exemplo do tabuleiro.}
+\label{FIG-EXE-DEC-PT}
+\end{figure}
+
+
+\section{Conclusão}
+
+Neste capítulo foi apresentada a formulação básica de SVMs com margens rígidas e flexíveis
+para problemas de classificação, em suas versões primais e duais.  Uma breve discussão sobre mapeamento implícito no espaço de características utilizando-se funções de kernel também foi discutido. 
+Este conceitos formam a base teórica para o próximo capítulo, onde os métodos para solução do 
+problema dual serão apresentados.
+

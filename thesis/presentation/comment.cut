@@ -1,0 +1,6 @@
+ \margins{.65in}{.65in}{.65in}{.65in}
+ \screensize{6.25in}{8in}
+ %\changeoverlay
+ %\paneloverlay{but.pdf}
+ %\overlay{logo.pdf}
+ \def\pfill{\vskip6pt}

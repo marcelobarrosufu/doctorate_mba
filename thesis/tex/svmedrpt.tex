@@ -1,0 +1,909 @@
+%------------------------------------------------------------------
+\chapter{O algoritmo de treinamento SVM-KM}
+%------------------------------------------------------------------
+\label{CAP-SVM-EDR-PT}
+%------------------------------------------------------------------
+\section{Introdução}
+%------------------------------------------------------------------
+
+Algoritmos de treinamento de SVMs como SOR, SMO e \svmlight{} tem uma característica comum: uma estratégia de seleção de padrões que determinam quais vetores serão otimizados. Por exemplo, o SMO seleciona o seu primeiro padrão para otimizar alternando entre os vetores que obedecem as condições de KKT e entre a lista com todos os vetores. Já o segundo padrão é escolhido de forma que o erro entre eles seja o máximo possível. O algoritmo SOR usa a mesma estratégia empregada pelo SMO para o primeiro vetor. No \svmlight{}, por sua vez, é formulado um problema de otimização para encontrar a melhor direção a otimizar e os vetores de treinamento que pertencem a ela. Uma vez que a quantidade de vetores pode ser elevada, a existência de estratégias deste tipo é bastante importante para o projeto de algoritmos eficientes de treinamento.
+
+Desde 1992, estratégias para aumentar a freqüência de apresentação de padrões relacionados a erros maiores de saída são conhecidas do artigo de Munro \cite{MUNRO9201}. Neste trabalho, Munro propõe uma estratégia de seleção determinística onde os padrões relacionados com os maiores erros de saída são selecionados e apresentados para a rede até que o seu erro caia abaixo de um valor mínimo pré-determinado. A desvantagem deste procedimento é que ele pode direcionar o treinamento para mínimos locais uma vez que padrões aprendidos são gradualmente ``esquecidos'' caso não sejam apresentados mais \cite{CACHIN9401}.
+
+Novas estratégias que levam em consideração padrões aprendidos e padrões com erros de saída elevados são apresentadas em 1994 por Cachin \cite{CACHIN9401}. Cachin descreve algumas estratégias de seleção chamadas ``pedagogical pattern selection strategies'' para o treinamento de redes neurais. O relacionamento entre as estratégias propostas por Cachin e o algoritmo de Boosting é evidente uma vez que ambos se baseiam no conceito de selecionar mais freqüentemente os padrões incorretos dos que os corretos. Enquanto esta seleção segue uma distribuição de probabilidade nos algoritmos de Boosting,  nos métodos propostos por Cachin é empregado um agendamento determinístico.
+
+Neste capítulo é apresentado um novo algoritmo para SVMs baseado na estratégia de seleção chamada EDR  (Error Dependent Repetition - Repetição Dependente do Erro) e denominado de SVM-EDR \cite{barros:2001}. Usando um processo iterativo baseado em gradiente ascendente em uma estratégia de re-amostragem dependente do erro, SVM-EDR resolve o problema dual sem que seja necessário levar em consideração as condições de Karush-Kuhn-Tucker (KKT) ou vetores de suporte. Como será mostrado, SVM-EDR é um algoritmo de Boosting com uma distribuição de probabilidade convergente  que governa a seleção de padrões. Resultados de simulação são apresentados ao final e discutidos.
+
+%------------------------------------------------------------------ 
+\section{Boosting}
+%------------------------------------------------------------------
+Um interessante ramo da teoria de aprendizagem é conhecida como modelo de aprendizagem PAC (Probably Approximately Correct) \cite{VALIANT84,MITCHEL,MICHAEL94}. Neste modelo, o \emph{aprendiz}, baseado num conjunto de exemplos de um \emph{conceito}, tenta formular uma regra de predição \emph{hipótese} que classifique corretamente novas instâncias (padrões) como pertencentes ao conceito ou não. Apesar de a confiabilidade de qualquer algoritmo de aprendizagem poder ser aumentada através da expansão do conjunto de exemplos \cite{HAUSSLER91}, aumentar a precisão da hipótese é uma tarefa complexa. Esta questão foi tratada por Kearns e Valiant \cite{KEARNS88,KEARNS89,KEARNS94}, através da definição de dois modelos PAC diferentes: aprendizagem PAC \emph{fraca} e \emph{forte}.
+
+A diferença entre aprendizagem fraca e forte foi aceita ate 1990, quando Schapire \cite{SCHAPIRE90} provou que a aprendizagem PAC fraca e forte podem ser equivalentes. Schapire demonstrou que uma hipótese fraca pode ser impulsionada (\emph{boosted}) para gerar uma hipótese forte através do emprego de um algoritmo de Boosting. Com o algoritmo de Boosting, várias hipóteses fracas são combinadas para gerar uma hipótese forte, com a precisão requerida.
+
+%------------------------------------------------------------------ 
+\subsection{O algoritmo AdaBoost}
+%------------------------------------------------------------------ 
+
+Considere um conjunto de treinamento $\{(\mathbf{x}_i,yi) \}_{i=1}^{p}$ com duas classes distintas, dadas por $(+1)$ e $(-1)$. Cada instância (padrão) pertence a um espaço de instâncias denotado por $\mathcal{X} \in \Re^m$. Além disso, considere $D_t(i)$ como uma distribuição (\emph{peso}) para o padrão $\mathbf{x}_i$ na rodada $t$. Inicialmente todas as instâncias tem o mesmo peso sendo que estes pesos são alterados durante o treinamento. Padrões incorretamente classificados tem os seus pesos incrementados enquanto pesos associados a padrões corretamente classificados sofrem um decréscimo nos seus pesos correspondentes. Desta forma, o algoritmo de aprendizagem concentra esforços nos padrões mais difíceis de serem aprendidos, como pode ser visto no algoritmo AdaBoost para conceitos binários, representado no Algoritmo \ref{ADABOOST-ALG-PT}.
+% ------------------
+\begin{algorithm}
+\caption{\label{ADABOOST-ALG-PT} Algoritmo AdaBoost para conceitos binários }
+\begin{algorithmic}
+\small
+\STATE \ding{237} Dado um conjunto de treinamento $\{(\mathbf{x}_i,yi) \}_{i=1}^{p}$ %\\
+        com $\mathbf{x}_i \in \mathcal{X}$,
+                  $y_i \in \mathcal{Y} = \{-1,+1\}$
+\STATE \ding{237} Inicialize $D_0(i)=1/p$
+\FOR{$t=1$ to $T$}
+\STATE \ding{237} Treine um aprendiz fraco usando a distribuição $D_t$
+\STATE \ding{237} Obtenha a hipótese fraca $h_t:\mathcal{X} \rightarrow \{-1,+1\}$ com erro: 
+	$$\displaystyle \epsilon_t = \mathrm{Pr}_{i \in D_t}[h_t(\mathbf{x}_i) \neq y_i] $$
+\STATE \ding{237} Escolha: 
+	$$\displaystyle a_t = \frac{1}{2} \ln \left( \frac{1-\epsilon_t}{\epsilon_t}\right) $$
+\STATE \ding{237} Atualize:
+	$$\displaystyle 
+	\begin{array}{lcl}
+	D_{t+1}(i) & = & \displaystyle \frac{D_t(i)}{Z_t}\times\left\{ 
+		\begin{array}{ll}
+		e^{-a_t} \;\; & \mathrm{if}\; h_t(\mathbf{x}_i) = y_i \\
+		e^{a_t}  \;\; & \mathrm{if}\; h_t(\mathbf{x}_i) \neq y_i \\
+		\end{array}
+		\right. \\
+		& = & \displaystyle \frac{D_t(i)\exp(a_ty_ih_t(\mathbf{x}_i))}{Z_t} \\
+	\end{array}
+	$$
+	onde $Z_t$ é um fator de normalização (escolhido de forma que $D_{t+1}$ seja uma distribuição).
+\ENDFOR
+\STATE \ding{237} Gere a hipótese final:
+	$$ 
+	\displaystyle
+	H(\mathbf{x}) = \mathrm{sign}\left( \sum\limits_{t=1}^{T}a_t h_t(\mathbf{x})\right)
+	$$
+\end{algorithmic}
+\end{algorithm}
+% ------------------
+
+%-----------------------------------------------------------
+\section{O algoritmo de treinamento SVM-EDR}
+%-----------------------------------------------------------
+
+O algoritmo de treinamento SVM-EDR é um algoritmo de Boosting que usa um agendamento determinístico baseado em erro para re-amostrar o conjunto de dados. Padrões relacionados a erros elevados apresentam seus multiplicadores de Lagrange atualizados com uma freqüência maior, através de uma estratégia de gradiente ascendente.
+O agendamento é calculado utilizando-se um procedimento EDR modificado para suportar o erro de saída da SVM. 
+O algoritmo é apresentado num formato similar ao algoritmo AdaBoost, com a sua distribuição de probabilidade
+$D_t(i)$ evidenciada. Note que a seleção de padrões é controlada por esta distribuição.
+
+Dois novos parâmetros de treinamento são introduzidos com o SVM-EDR.
+O primeiro, denotado por $n_E$, representa o número de varreduras realizados no conjunto de treinamento que devem ser feitas para a determinação dos padrões relacionados a erros elevados.
+O segundo parâmetro é utilizado para controlar o formato da distribuição de probabilidade de erro e, conseqüentemente, o número de vetores apresentados a cada iteração. 
+
+%-----------------------------------------------------------
+\subsection{Repetição Dependente do Error (EDR)}
+%-----------------------------------------------------------
+A estratégia de seleção de padrões EDR foi introduzida em 1994 \cite{CACHIN9401}. Com EDR, a freqüência de apresentação de um padrão depende do seu erro: padrões associados com grandes erros de saída são selecionados mais freqüentemente do que padrões associados a erros menores. Isto pode ser feito empregando-se o seguinte procedimento, dividido aqui em duas fases para um melhor entendimento:
+%
+\begin{itemize}
+\item {\bf Fase 1:} 
+		Todos os padrões de treinamento são apresentados para a rede e os erros são armazenados. O 			erro para o $i$-ésimo padrão é denotado por:
+    \begin{equation}
+    e_i = f(\mathbf{x}_i) - y_i
+    \end{equation}
+    O maior erro é guardado:
+    $e_{\textrm{max}}=\max\{e_i\}_{i=1}^{p}$
+\item {\bf Fase 2:} 
+		Com estes valores definidos, o conjunto de treinamento é percorrido $n_E$ vezes. Os padrões 		que obedecem a seguinte condição
+	%----------
+	\begin{equation}
+	e_i \geq j \frac{ e_{\textrm{max}} } {n_E},
+	\;\;\;\;\;\mathrm{para}\;\;j=1,2,\ldots,n_E
+	\label{EQ-SVMEDR-COMPAR-PT}
+	\end{equation}
+		%----------
+		são selecionados para otimização. Neste caso, $n_E$ é menor ou igual ao número de padrões 		($p$).
+\end{itemize}
+%
+A quantidade de vetores presentes em cada iteração pode ser mudada através do emprego de expressões de comparação diferentes da apresentada na Equação \ref{EQ-SVMEDR-COMPAR-PT}. Para o SVM-EDR é usada uma função de comparação genérica com o parâmetro $p_E$ para controlar o expoente da função:
+%----------
+%
+\begin{equation}
+\begin{array}{rcl}
+\displaystyle
+(e_i)^{p_E}    &\geq& j \displaystyle \frac{ e_{\textrm{max}} } {n_E} \\
+\label{EQ-SVMEDR-COMPAR-SPECIF-PT}
+\end{array}
+\end{equation}
+%------------------------------------------------------------
+\subsection{SVM-EDR}
+\label{SEC-EDR-SVM-ERROR-PT}
+%------------------------------------------------------------
+%---------------------
+\begin{table}[b]
+\caption[Eliminando a dependência de classe para o erro de saída.]
+{Eliminando a dependência de classe para o erro de saída.
+Erros positivos indicam um padrão incorretamente classificado ao
+Passo que erros negativos indicas um padrão corretamente 
+Classificado}
+\label{TAB-ERRO-EDR-PT}
+\centering
+\begin{tabular}{ccccc} \hline
+Vetor & Classe & Erro & Erro$\times$Classe & 
+Erro$\times$Classe$\times$(-1) \\ \hline
+\ding{192} & $+1$ & $>0$ & $>0$ & $<0$ \\
+\ding{193} & $+1$ & $<0$ & $<0$ & $>0$ \\
+\ding{194} & $-1$ & $<0$ & $>0$ & $<0$ \\
+\ding{195} & $-1$ & $>0$ & $<0$ & $>0$ \\ \hline
+\end{tabular}
+\end{table}
+%--------------------
+O emprego da heurística EDR no treinamento de SVMs não é imediato. Isto acontece porque o erro de saída depende da classe a qual o vetor de treinamento pertence. Usando a seguinte transformação
+%----------
+\begin{equation}
+e_i^{'} = -e_iy_i
+\label{EQ-EDR-ERROR-INDEP-PT}
+\end{equation}
+%----------
+é possível ter uma medida de erro que não mais dependa da classes em questão. A Figura 
+\ref{FIG-ERRO-EDR-PT} ilustra quatro possíveis situações para um vetor de treinamento, representadas por números de 1 a 4 com um círculo ao redor. O vetor 1 (corretamente classificado) e o 2 (incorretamente classificado) pertencem a classe $(+1)$. Já os vetores 3 (corretamente classificados) e o 4 (incorretamente classificado) pertencem a classe $(-1)$. Na Tabela \ref{TAB-ERRO-EDR-PT}  está ilustrado como a transformação proposta muda o erro para gerar erros positivos para vetores incorretamente classificados e erros negativos para vetores corretamente classificados.
+%---------------------
+\begin{figure}[htb]
+\centering
+\psfrag{SV1}{\large\ding{192}}
+\psfrag{SV2}{\large\ding{193}}
+\psfrag{SV3}{\large\ding{194}}
+\psfrag{SV4}{\large\ding{195}}
+\psfrag{CL1}{\shortstack{Class \\$(-1)$}}
+\psfrag{CL2}{\shortstack{Class \\$(+1)$}}
+\psfrag{ZERO}{Hiperplano}
+\includegraphics[scale=.6]{figs/erroedr.eps}
+\caption{Quatro possíveis posições para um vetor de treinamento.}
+\label{FIG-ERRO-EDR-PT}
+\end{figure}
+%------------------------------------
+A EDR assume que o erro de saída é positivo ou zero enquanto que o erro de saída dado por $e_{i}^{'}$ pode assumir qualquer valor real. Conseqüentemente, é necessário deslocar $e_{i}^{'}$, usando-se o erro mínimo:
+%----------
+\begin{equation}
+e_{i}^{\mathrm{svm}} = e_{i}^{'} - e_{\mathrm{min}}^{'}
+\label{EQ-SVMEDR-INDEP-CLASS-MIN-PT}
+\end{equation}
+%----------
+onde
+$
+e_{\mathrm{min}}^{'} = \min\{e_{i}^{'}\}_{i=1}^{p}
+$ 
+e $e_{i}^{\mathrm{svm}}$ é o erro de saída considerando o valor zero como referência.
+
+A expressão SVM-EDR completa, usando as Equações \ref{EQ-SVMEDR-COMPAR-SPECIF-PT}, \ref{EQ-EDR-ERROR-INDEP-PT} e \ref{EQ-SVMEDR-INDEP-CLASS-MIN-PT} é:
+$$
+(e_{i}^{'} - e_{\mathrm{min}}^{'})^{p_E} 
+\geq j \frac{ e_{\textrm{max}}^{'}  - e_{\mathrm{min}}^{'}} {n_E} 
+$$
+%-------------------------
+\begin{equation}
+e_{i}^{'} \geq 
+\sqrt[p_E]
+{
+j \frac{ e_{\textrm{max}}^{'}  - e_{\mathrm{min}}^{'} }{n_E} 
+}
++ e_{\mathrm{min}}^{'}
+\;\;\;\;\;\mathrm{for}\;\;j=1,2,\ldots,n_E
+\end{equation}
+%-------------------------
+onde 
+$
+e_{\mathrm{max}}^{'} = \max\{e_{i}^{'}\}_{i=1}^{p}
+$ 
+é o erro máximo, independente de classe.
+
+Recomenda-se aplicar o SVM-EDR de forma independente, para cada classe. A causa disso é que vetores de treinamento pertencentes a classes diferentes podem ter um erro considerável entre si, podendo ocorrer um favorecimento da classe com erro maior se a EDR não for aplicada por classe. 
+%---------------------------------------------------------
+\subsection{Entendendo e estimando $n_E$}
+\label{SEC-ESTIMATING-NE-PT}
+%---------------------------------------------------------
+O papel de $n_E$ é dividir os erros em $n_E$ grupos diferentes de acordo com seus valores. Na fase 2 do EDR cada grupo será selecionado com uma freqüência que é dependente destes valores. Na Figura \ref{FIG-EDR-GROUPS-PT} é mostrado um exemplo com $n_E$ igual a 5. Os erros estão ordenados, começando de $e_t(1)$ (erro mínimo) e indo até $e_t(p)$ (erro máximo).
+
+Apesar de a fase 1 da EDR ser necessária para determinar os valores de erro usados na fase 2 e também apresentar cada vetor pelo menos uma vez, quando se leva em consideração somente o número de vetores apresentados na iteração $t$, a fase 1 pode ser considerada como parte da fase 2, com $j=0$.
+%---------------------------------------------
+\begin{figure}
+\centering
+\begin{tabular}{|cccl|}
+\hline
+Fase 1: & ($j = 0$) & \vspace*{0.1cm}
+\rule{.32cm}{.32cm}
+\rule{.32cm}{.32cm}
+\rule{.32cm}{.32cm}
+\rule{.32cm}{.32cm}
+\rule{.32cm}{.32cm}
+& all \\
+\hline
+Fase 2: &  & 
+$e_t(1)\leftarrow$ $\rightarrow e_t(p)$ & \\
+& $j=1$ & 
+\setlength{\fboxsep}{0cm}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+& $e \geq e_t(p)/5$ \\
+& $j=2$ & 
+\setlength{\fboxsep}{0cm}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+& $e \geq 2e_t(p)/5$ \\
+& $j=3$ & 
+\setlength{\fboxsep}{0cm}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+& $e \geq 3e_t(p)/5$ \\
+& $j=4$ & 
+\setlength{\fboxsep}{0cm}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\rule{.32cm}{.32cm} 
+& $e \geq 4e_t(p)/5$ \\
+\hline
+\end{tabular}
+\caption{\label{FIG-EDR-GROUPS-PT}Grupos gerados pela EDR, para $n_E = 5$.}
+\end{figure}
+%---------------------------------------------
+Um efeito de $n_E$ é mudar a quantidade de vetores apresentados em cada iteração, dado por $Z_t$. Este número poderia ser precisamente estimado se a distribuição dos erros $\mathcal{E}_t$ fosse conhecida mas, uma vez que a superfície de separação está sendo otimizada, a distribuição dos erros muda a cada iteração. 
+
+De uma forma geral, indicando-se $\pdf(e)$ como a distribuição dos erros, $Z_t$ pode ser calculado da seguinte forma:
+% -------
+\begin{equation}
+Z_t = \int\limits_{0}^{n_E}
+      \int\limits_{e(j)}^{e_t(p)}
+      \pdf(e)dedj
+\label{EQ-Z-SET-SIZE-PT}      
+\end{equation}
+% -------
+%----------------------------------------
+%-
+%-----------------------------------------------------------
+\subsection{SVM-EDR como um algoritmo de Boosting}
+%-----------------------------------------------------------
+O algoritmo de Boosting SVM-EDR realiza a re-amostragem de dados baseada em erros, como acontece em outros algoritmos de Boosting, apesar de terem implementações diferentes para cada caso.
+Duas grandes diferenças podem ser citadas:
+%
+\begin{itemize}
+\item Nos algoritmos de Boosting a seleção de padrões segue uma distribuição de probabilidade ao passo que na EDR é usado um escalonamento determinístico baseado nos erros.
+\item A decisão do Boosting usa uma hipótese final $H(\mathbf{x})$ representada como um conjunto de várias hipóteses fracas ($h_t$) ponderadas por $a_t$. Para SVM-EDR, este tipo de ponderação não é necessário: a mesma hipótese é refinada durante todo o treinamento, dependendo da evolução dos multiplicadores de Lagrange.
+\end{itemize}
+%----
+% ------------------
+\begin{algorithm}
+\caption{\label{EDR-BOOSTING-PT}Algoritmo de Boosting EDR para conceitos binários. }
+\begin{algorithmic}
+\small
+\STATE \ding{237} Dado um conjunto de treinamento $\{(\mathbf{x}_i,yi) \}_{i=1}^{p}$ %\\
+        com $\mathbf{x}_i \in \mathcal{X}$,
+        $y_i \in \mathcal{Y} = \{-1,+1\}$
+\STATE \ding{237} Inicialize $D_0(i)=1/p$, $a_0(i) = 0$ e $b_0 = 0$
+\FOR{$t=1$ to $T$}
+\STATE \ding{237} Treine um aprendiz fraco usando a distribuição $D_t$
+\STATE \ding{237} Obtenha a hipótese fraca $h_t:\mathcal{X} \rightarrow \{-1,+1\}$ com erro: 
+	$$\displaystyle \epsilon_t(i) =  -(f(\mathbf{x}_i) - y_i)y_i$$
+\STATE \ding{237} Escolha: 
+	$$\displaystyle a_t(i) = a_{t-1}(i) - 
+	   \frac{y_i\epsilon_{t-1}(i)}{k(\mathbf{x}_i,\mathbf{x}_i) + 1}$$
+	$$b_t = b_{t-1} - \Delta a_t(i)y_i$$
+	\hspace*{0.4cm} onde 
+	$\Delta a_t(i) = a_t(i) - a_{t-1}(i)$ e
+	$\Delta b_t(i) = b_t(i) - b_{t-1}(i)$.
+\STATE \ding{237} Atualize:
+	$$\displaystyle 
+     D_{t}(i) = \frac{1+d_t(i)}{Z_t} 
+	$$
+	\hspace*{0.4cm}onde $Z_t = p + p_t^E$ é um fator de normalização.
+\ENDFOR
+\STATE \ding{237} Gere a hipótese final:
+	$$ 
+	\displaystyle
+	H(\mathbf{x}) = \mathrm{sign}\left( 
+	\sum\limits_{k=0}^{T}h_k(\mathbf{x})
+	\right)
+	$$
+	\hspace*{0.4cm} onde 
+	$$
+	h_k(\mathbf{x}) = \sum\limits_{j | a_k(j) > 0}
+	\Delta a_k(j)y_jk(\mathbf{x}_j,\mathbf{x}) + \Delta b_k
+	$$
+\end{algorithmic}
+\end{algorithm}
+% ------------------
+Com algumas modificações, o SVM-EDR pode ser apresentado numa forma similar ao tradicional algoritmo AdaBoost \cite{FRESCHAP97}, como representado no Algoritmo \ref{EDR-BOOSTING-PT}. 
+
+As variáveis $a_t$ são, na realidade, os multiplicadores de Lagrange na iteração $t$. Foi necessário introduzir o índice $i$ uma vez que existem vários multiplicadores de Lagrande e não somente um. Eles também variam inversamente em relação aos erros, como no algoritmo AdaBoost. Além disso, a distribuição $D_t$ não leva em consideração os valores anteriores, ($D_{t-1}$), apesar de possuir uma distribuição convergente, como provado a seguir:
+%-----
+\begin{thm}
+\label{THEO-EDR-1-PT}
+Quando o hiperplano ótimo é encontrado, a distribuição $D_t$ converge para
+ % ----
+$$
+D_{t}(i) = \frac{1+d_t(i)}{Z} 
+$$
+% --
+onde 
+$$
+Z=p + p^E \approx 
+\int\limits_{0}^{n_E}
+\int\limits_{e(j)}^{e(p)}
+g(e)dedj.
+$$
+\end{thm}
+
+% -----
+\begin{proof}
+Considere $\mathcal{E}_t=\{e_t(i)\}_{i=1}^p$ um conjunto ordenado, na iteração $t$, de tal forma que $e_t(1)\leq e_t(2)\leq\cdots\leq e_t(p)$.
+Cada elemento $e_t(i)$ está relacionado com um único padrão de treinamento, representando o seu erro.
+Sem perda de generalização, considere ainda uma função de comparação linear sendo aplicada aos erros (Equação \ref{EQ-SVMEDR-COMPAR-PT}) de tal forma que o conjunto $\mathcal{E}_t^{E}$  (conjunto EDR) é definido como:
+ % ----
+\begin{equation}
+\mathcal{E}_t^{E} = \left\{ e_t(i) \;|\; 
+	e_t(i) \geq j \frac{ e_t(p) }{n_E} \right\}
+	\;\;\;\mathrm{para}\;\;j=1,2,\ldots,n_{E}
+\end{equation}
+% ----
+O número de vezes que o conjunto é percorrido é dado por $n_E$ e $p_t^E$ é definido como o tamanho do conjunto $\mathcal{E}_t^E$ na iteração $t$ e $p$ é o número de padrões.
+Note que $\mathcal{E}_t^E$ pode ter elementos repetidos.
+
+Cada padrão é selecionado pelo menos uma vez (fase 1 da EDR) e as outras seleções posteriores (fase 2 da EDR) irão depender do seu erro de saída. Suponha que o número de apresentações na iteração $t$ (fase 2 da EDR) para o padrão $i$ é expresso por $d_t(i)$. A distribuição $D_t(i)$ é dada por:
+\begin{equation}
+D_{t}(i) = \frac{1+d_t(i)}{Z_t} 
+\end{equation}
+onde (Seção  \ref{SEC-ESTIMATING-NE-PT})
+$$
+Z_t=p + p_t^E \approx 
+\int\limits_{0}^{n_E}
+\int\limits_{e(j)}^{e_t(p)}
+g_t(e)dedj.
+$$
+Quando o hiperplano ótimo é encontrado (unicidade e mínimo garantido, como descrito em \cite{VAPNIK9801}, Teoremas 10.1 e 10.2), o conjunto $\mathcal{E}_t$ se torna fixo uma vez que a ordem e o valor dos seus elementos ($e_t(i)$) não muda mais.
+Nesta situação, $d_t(i)$, $g_t(e)$ e $Z_t$ se tornam fixo e a distribuição $D_t(i)$
+converge. Este estado é indicado sem o índice $t$, como visto na proposição
+do teorema.
+\end{proof}
+%---------------------------------------
+\section{Simulações}
+
+Três experimentos foram realizados para ilustrar as características do algoritmo 
+SVM-EDR. O primeiro é um exemplo bi-dimensional com o objetivo de mostrar a superfície de separação gerada pelo SVM-EDR. O segundo é um exemplo de tamanho médio, com dimensionalidade igual a 60 e o terceiro exemplo é focado no algoritmo EDR, mostrando detalhes relacionados a escolha de parâmetros, generalização, convergência e tempo de simulação. Foi utilizado um Pentium III 750MHz com 128MB de memória, 1982 MIPS (Dhrystone), 1007 MFLOPS (Whetstone) e rodando Windows 2000.
+
+\subsection{Primeiro exemplo}
+
+Para o primeiro exemplo foi usado um conjunto de treinamento com 250 vetores de dimensão 2 com 100 vetores pertencentes a classe ($-1$) e 150 vetores pertencentes a classe ($+1$). A classe ($-1$) apresenta seus vetores distribuídos ao redor das coordenadas (1,5) e (5,1), de acordo com uma distribuição Gaussiana com desvio padrão de 0,9. A classe ($+1$) apresenta seus centros ao redor das coordenadas (1,1), (3,3) e (5,5), com o mesmo desvio padrão e distribuição usados na classe ($-1$).
+O parâmetro EDR ($n_E$) foi configurado para 12 após algumas tentativas e foi usada uma função de comparação quadrática. Os mesmo parâmetros foram empregados no SVM-EDR e no SMO: $C = 5$ e kernel RBF com variância igual a 2. A simulação foi repetida 30 vezes. Na generalização foram usados 2000 vetores, gerados de acordo com as distribuições descritas acima. A Tabela \ref{TAB-COMP-EDR1-PT} resume os resultados para o experimento e na Figura \ref{FIG-EXPEDR-1-PT} está representado o hiperplano de separação e os vetores de suporte.
+% ----------------------------------------------------------------
+\begin{table}[b]
+\centering
+\caption{Resultados para o experimento 1, usando SVMBR como programa de treinamento}
+\label{TAB-COMP-EDR1-PT}
+\begin{tabular}{|l|c|c|} \hline \hline
+              & SVM-EDR       		& SMO       \\ \hline
+Número de SVs & 38.00 $\pm$ 0.00			& 38.06 $\pm$ 0.25   \\
+Gener. (\%)		& 93.45 $\pm$ 0.00 & 93.45 $\pm$ 0.00   \\
+Iterações 		& 58,5 $\pm$ 1.01		& 137.9 $\pm$ 32.94 \\
+Tempo          & 0.10 $\pm$ 0.02    & 1.24 $\pm$ 0.09   \\
+Tamanho de Z        & 1170.00 $\pm$ 0.00 & --- \\
+ \hline \hline
+\end{tabular}
+\end{table}
+% ----------------------------------------------------------------
+
+\subsection{Segundo experimento}
+
+Neste experimento foi usada a base de dados Sonar  \cite{SonarDB8801}.
+A tarefa é discriminar entre os sinais do sonar refletidos por metal ou por rochas. A base de dados é formada por 111 padrões obtidos através de reflexão em metal  e 97 padrões de reflexão em rochas, ambos em vários ângulos e condições diferentes. Cada padrão é um vetor com 60 números na faixa $[0,1]$, onde os números representam a energia em uma determinada banda freqüência, integrada em um certo período de tempo.
+
+Os 208 casos são divididos aleatoriamente em 13 conjuntos disjuntos com 16 casos. Para cada experimento, 12 destes conjuntos são usados como dados de treinamento enquanto o último é usado para teste. Este experimento é repetido 13 vezes de forma que cada caso apareça somente uma vez como parte do teste. O desempenho final é uma média entre os resultados de cada experimento, sendo que o experimento é executado 10 vezes.
+
+O parâmetro EDR ($n_E$) foi configurado para 6 após algumas tentativas e foi usada uma função de comparação quadrática. Os mesmo parâmetros foram empregados no SVM-EDR e no SMO: $C = 1$ e kernel RBF com variância igual a 1 e fator de normalização igual 0,5. 
+Na Tabela \ref{TAB-COMP-EDR12-PT} estão resumidos o resultado para esta simulação.
+% ----------------------------------------------------------------
+\begin{table}[b]
+\centering
+\caption{Resultados para o experimento 2 (Sonar), usando SVMBR como programa de treinamento}
+\label{TAB-COMP-EDR12-PT}
+\begin{tabular}{|l|c|c|} \hline \hline
+              & SVM-EDR       		 & SMO       \\ \hline
+Número de SVs & 152.16 $\pm$  2.92 & 152.55 $\pm$  3.02   \\
+Gener. (\%)		&  86.63 $\pm$  9.19 &  87.02 $\pm$  9.35   \\
+Iterações 		& 181.17 $\pm$ 30.06 &  74.11 $\pm$ 10.15 \\
+Tempo          &   0.92 $\pm$  0.66 &   0.95 $\pm$ 0.02   \\
+Tamanho de Z & 516.57 $\pm$ 46.94 & --- \\
+ \hline \hline
+\end{tabular}
+\end{table}
+% ----------------------------------------------------------------
+%EDR size(alphaf,2) 100*nwell/total smo_cputimef numiterf  zs
+%       152.16       86.635      0.92046       181.17       516.57
+%       2.9223       9.1999     0.066155       30.058       46.942  
+% ----------------------------------------------------------------
+%SMO size(alphaf,2) 100*nwell/total smo_cputimef numiterf 
+%      152.55       87.019      0.95392       74.115
+%      3.0246       9.3585     0.024762       10.154
+\subsection{Terceiro experimento}
+
+Para o terceiro experimento foi usada a base de dados Adult \cite{UCI1998} com $1605$ vetores sendo que foi usado somente o SVM-EDR. A tarefa é prever se a receita 
+anual de uma família é de  pelo menos $50$ mil dólares ou não, baseada em $14$ campos proveniente de dados do censo.
+
+O número de varreduras no conjunto de dados ($n_E$) foi variado de 1 até 10 e o expoente da função de comparação de 0,5 a 3,0, em incrementos de 0,5. Cinco propriedades foram avaliadas: tempo de treinamento, número de iterações, número de vetores de suporte, taxa de generalização e tamanho de Z (o conjunto de treinamento virtual gerado pela EDR).
+
+Dois gráficos são apresentados para cada propriedade: um gráfico 3D mostrando a superfície da propriedade em função de $n_E$ e da potência da função de comparação e sua projeção em 2D, num outro gráfico, para melhor compreensão.
+(Figuras \ref{FIG-EDR-S1-TEMPO2D-PT}, \ref{FIG-EDR-S1-NUMIT2D-PT}, 
+\ref{FIG-EDR-S1-GENER2D-PT}, \ref{FIG-EDR-S1-ZSIZE2D-PT} and \ref{FIG-EDR-S1-NUMSV2D-PT}).
+Todos os valores podem ser encontrados nas Tabelas \ref{TAB-EDR-S1-1-PT}, \ref{TAB-EDR-S1-2-PT} and  \ref{TAB-EDR-S1-3-PT}.
+
+A convergência do SVM-EDR é tratada nas últimas cinco figuras. Primeiro, a evolução da distribuição dos erros para as classes $(+1)$ e $(-1)$ (Figuras \ref{FIG-EDR-ERR-A-EV-PT} e \ref{FIG-EDR-ERR-B-EV-PT}). Depois, nas Figuras \ref{FIG-EDR-ZSIZE-EV-A-PT} e \ref{FIG-EDR-ZSIZE-EV-B-PT}, está representada a evolução do tamanho do conjunto virtual $Z$. Finalmente, o tempo consumido em cada iteração pode ser visto na Figura \ref{FIG-EDR-TIME-EV-PT}.
+
+Para comparação, o tempo gasto pelo SMO foi de $7.07 \pm 0.37$s, com taxa de generalização de  of $84.78 \pm 0.00$ e $675 \pm 0.00$ vetores de suporte (o treinamento foi repetido dez vezes).
+
+\section{Discussão}
+
+\subsection{Hiperplanos de separação}
+
+O primeiro objetivo é comparar os hiperplanos de separação gerados pelo SMO e SVM-EDR. Como mostrado na Figura \ref{FIG-EXPEDR-1-PT}, os dois hiperplanos são praticamente idênticos, inclusive com os mesmos vetores de suporte. Podem acontecer pequenas diferenças nos multiplicadores de Lagrange como uma conseqüência dos parâmetros \cmd{eps} e \cmd{tol} usados no treinamento.
+%
+O primeiro deles está relacionado com os limites dos multiplicadores de Lagrange, indicando quando eles devem ser considerados como 0 (se $\mathrm{LM} < \mathrm{eps}$) ou $C$ (se $\mathrm{LM} > (C - \mathrm{eps})$). O segundo é usado para controlar a precisão geral do programa e para verificar as condições de KKT para o algoritmo SMO.
+
+Desta forma, pequenas diferenças entre os multiplicadores de Lagrange são esperadas, mas sempre dentro de uma precisão especificada por \cmd{eps} e \cmd{tol}.
+
+Os resultados para SVM-EDR e SMO no segundo experimento são bastante similares (Tabela \ref{TAB-COMP-EDR12-PT}) também, sem diferenças significativas.
+
+\subsection{Convergência}
+
+
+Desde que o hiperplano é único, a convergência é esperada para qualquer algoritmo que se baseie no gradiente. SVM-EDR implementa um algoritmo gradiente ascendente mas com um certo tipo de aprendizagem por reforço onde os vetores relacionados a erros maiores são apresentados mais freqüentemente. A idéia é tornar o treinamento mais rápido, evitando o tempo gasto com vetores já aprendidos.
+
+Este comportamento tem, como conseqüência, um grande custo computacional inicial, como representado na Figura \ref{FIG-EDR-TIME-EV-PT}. A razão é que alguns vetores serão associados com multiplicadores de Lagrange nulos (no caso do SMO) ou com erros menores (para o método SVM-EDR) somente após a primeira iteração. Estas associações evitam laços desnecessários com vetores sem informação significativa para o processo de treinamento. Além disso, a alocação do cache e a inicialização das estruturas de controle são feitas no início também, deixando a fase inicial do treinamento mais lenta.
+
+Como colocado no Teorema \ref{THEO-EDR-1-PT}, quando a convergência é alcançada, o conjunto EDR se torna estável, com um número e uma ordem fixa de vetores. Nas Figuras \ref{FIG-EDR-ZSIZE-EV-A-PT} e \ref{FIG-EDR-ZSIZE-EV-B-PT} está representado o tamanho do conjunto EDR para os vetores pertencentes as classes $+1$ e $-1$, respectivamente. Uma deficiência presente em praticamente todos os algoritmos para SVM pode ser notada aqui: a dificuldade para refinar a solução final. Para ambas as classes, após cerca de sessenta por cento do treinamento, vários multiplicadores de Lagrange estão muito perto dos seus valores finais. Entretanto, uma vez que a superfície de decisão da SVM é dada por um grande somatório sobre todos os vetores de suporte ponderados pelos multiplicadores de Lagrange, mesmo pequenas diferenças podem gerar resultados insatisfatórios.
+
+Outra forma de se observar o processo de convergência é através da analise da evolução da probabilidade de erro (Figuras \ref{FIG-EDR-ERR-A-EV-PT}
+and \ref{FIG-EDR-ERR-B-EV-PT}). Após vários configurações iniciais, a distribuição de erros aproxima-se rapidamente do seu formato final. Esta convergência em distribuição é essencial para a convergência do algoritmo.
+
+\subsection{Tempo de treinamento}
+
+Para quase todos os treinamento realizados, o tempo consumido esteve entre 8,06 e 10,54 segundos, exceto para o treinamento com $n_E = 12$ e com uma função de comparação com potência igual a 1, onde o tempo de treinamento foi de 13,21s.
+Entretanto, este valor está associado com o maior desvio padrão entre todos os tempos de treinamento, indicado um possível valor fora de faixa.
+
+O menor tempo de treinamento aconteceu para $n_E = 1$ e função de comparação com potência  igual 1, com $8,06 \pm 0,03$s. Uma média entre todos os tempos gera $9,57 \pm 0,60$s, indicando uma sensibilidade muito baixa em relação aos parâmetros de treinamento. Mesmo assim, nenhum destes tempos foi menor do que o tempo de treinamento com SMO ($7,07 \pm 0,37$s).
+
+\subsection{Número de iterações e tamanho do conjunto Z}
+
+Na Figura \ref{FIG-EDR-S1-NUMIT2D-PT} está representado um comportamento bem nítido para o número de iterações: ele decresce quando $n_E$ ou a potência da função de comparação aumenta.
+
+A razão é que quando um valor maior para  $n_E$ é escolhido, o mesmo vetor pode ser apresentado várias vezes, principalmente se ele está associado a erros elevados. Este comportamento, força uma convergência mais rápida do vetor, aumentando o tempo de iteração e diminuindo o número de iterações.
+
+Por sua vez, um aumento na potência da função de comparação favorece a apresentação de vetores associados a erros maiores uma vez que a distribuição dos erros é modificada. De novo, várias apresentações do mesmo vetor podem ocorrer, gerando menos iterações mas com um tempo maior por iteração.
+
+A avaliação do tamanho do conjunto Z é uma forma de avaliar os efeitos de $n_E$  e da potência, como pode ser visto na Figura \ref{FIG-EDR-S1-ZSIZE2D-PT}. Apesar de a taxa de inclinação poder mudar, é esperado um comportamento similar para todos os conjuntos de dados.
+
+\subsection{Taxa de generalização e número de vetores de suporte}
+
+As mudanças na taxa de generalização são muito pequenas, demonstrando a convergência do algoritmo e a independência dos parâmetros do treinamento. 
+Uma média com todos os valores fornece $84,78 \pm 0,01$, indicando uma taxa de generalização bem estável.
+
+A mesma conclusão é válida para o número de vetores de suporte encontrado, com uma estreita faixa de variação entre 682,4 e 683,9. A média entre todos os valores é de $682,95 \pm 0,26$ ou, arredondando para o inteiro mais próximo, 683 vetores de suporte.
+
+\section{Conclusão}
+
+Um novo algoritmo de treinamento para SVMs denominado SVM-EDR e baseado na estratégia de seleção de padrões conhecida como EDR foi apresentado neste capítulo. 
+Com a EDR, a freqüência de apresentação de um padrão depende do seu erro: padrões com erros elevados de saída são selecionados mais freqüentemente do que padrões ligados a erros menores.
+
+SVM-EDR emprega um princípio iterativo baseado em gradiente ascendente para a solução do problema dual, sem qualquer tipo de suposição a respeito dos vetores de suporte ou condições de KKT. A taxa de generalização e número de vetores de suporte encontrados são bastante similares aos obtidos através do método SMO.
+
+%--------------------
+\begin{figure}[!]
+\centering
+\includegraphics[scale=0.45]{figs/edrhp_s1.ps}
+\includegraphics[scale=0.45]{figs/smohp_s1.ps}
+\caption[Conjunto de treinamento e limites entre classes para o experimento 1 usando SVM-EDR]{ Conjunto de treinamento e limites entre classes para o experimento 1 usando SVM-EDR (primeiro gráfico) e SMO (segundo gráfico). Os vetores de suporte estão representados pelo círculos ao redor dos vetores.} 
+\label{FIG-EXPEDR-1-PT}
+\end{figure}
+%--------------------
+\begin{figure}[!tbp]
+\centering
+\includegraphics[scale=0.6]{figs/tempoave3d.ps}
+\includegraphics[scale=0.55]{figs/tempoave2d.ps}
+\caption[Tempo de treinamento como função de $n_E \times e_i^x$]
+{\label{FIG-EDR-S1-TEMPO2D-PT}
+Tempo de treinamento como função de $n_E \times e_i^x$ - representações 3D e 2D.} 
+\end{figure}
+%---------------------
+\begin{figure}[!tbp]
+\centering
+\includegraphics[scale=0.6]{figs/numitave3d.ps}
+\includegraphics[scale=0.55]{figs/numitave2d.ps}
+\caption[Número de iterações como função de $n_E \times e_i^x$]
+{\label{FIG-EDR-S1-NUMIT2D-PT}
+Número de iterações como função de $n_E \times e_i^x$ - representações 3D e 2D.} 
+\end{figure}
+%---------------------
+\begin{figure}[!tbp]
+\centering
+\includegraphics[scale=0.6]{figs/zsizeave3d.ps}
+\includegraphics[scale=0.55]{figs/zsizeave2d.ps}
+\caption[Conjunto virtual como função de $n_E \times e_i^x$]
+{\label{FIG-EDR-S1-ZSIZE2D-PT}
+Conjunto virtual como função de $n_E \times e_i^x$ - representações 3D e 2D.} 
+\end{figure}
+%---------------------
+\begin{figure}[!tbp]
+\centering
+\includegraphics[scale=0.6]{figs/generave3d.ps}
+\includegraphics[scale=0.55]{figs/generave2d.ps}
+\caption[Taxa de generalização como função de $n_E \times e_i^x$]
+{\label{FIG-EDR-S1-GENER2D-PT}
+Taxa de generalização como função de $n_E \times e_i^x$ - representações 3D e 2D.} 
+% ---------------------------------
+\end{figure}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[scale=0.6]{figs/numsvave3d.ps}
+\includegraphics[scale=0.55]{figs/numsvave2d.ps}
+\caption[Número de vetores de suporte como função de $n_E \times e_i^x$]
+{\label{FIG-EDR-S1-NUMSV2D-PT}
+Número de vetores de suporte como função de $n_E \times e_i^x$ - representações 3D e 2D.} 
+\end{figure}
+%---------------------
+
+
+% ----------------------------------------------------------------
+\begin{table}
+\centering
+\caption{\label{TAB-EDR-S1-1-PT}Resultados para a segunda simulação}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\hline \multicolumn{6}{|c|}{\small Potência = 0.5} \\ \hline 
+\small EDR & \small Tempo & \small Iter & \small SV & \small Z & \small Gener \\ \hline 
+\scriptsize 1 & \scriptsize 8.13 $\pm$ 0.04 & \scriptsize 602.70 $\pm$ 1203.41 & 
+ \scriptsize 682.80 $\pm$ 0.16 & \scriptsize 1607.00 $\pm$ 0.00 & 
+ \scriptsize 84.79 $\pm$ 0.00 \\ \hline 
+\scriptsize 2 & \scriptsize 10.01 $\pm$ 1.03 & \scriptsize 567.80 $\pm$ 132.36 & 
+ \scriptsize 682.50 $\pm$ 0.25 & \scriptsize 1607.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 3 & \scriptsize 9.50 $\pm$ 0.55 & \scriptsize 277.50 $\pm$ 143.85 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 2121.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 4 & \scriptsize 9.96 $\pm$ 0.02 & \scriptsize 283.90 $\pm$ 104.29 & 
+ \scriptsize 682.70 $\pm$ 0.21 & \scriptsize 2777.20 $\pm$ 0.16 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 5 & \scriptsize 10.11 $\pm$ 0.41 & \scriptsize 288.70 $\pm$ 142.01 & 
+ \scriptsize 682.60 $\pm$ 0.24 & \scriptsize 3159.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 6 & \scriptsize 9.24 $\pm$ 1.05 & \scriptsize 190.70 $\pm$ 17.41 & 
+ \scriptsize 682.60 $\pm$ 0.24 & \scriptsize 3681.10 $\pm$ 0.09 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 7 & \scriptsize 9.83 $\pm$ 0.46 & \scriptsize 194.40 $\pm$ 2.84 & 
+ \scriptsize 682.40 $\pm$ 0.24 & \scriptsize 4111.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 8 & \scriptsize 10.01 $\pm$ 0.03 & \scriptsize 186.80 $\pm$ 18.16 & 
+ \scriptsize 682.80 $\pm$ 0.16 & \scriptsize 4542.10 $\pm$ 0.09 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 9 & \scriptsize 10.33 $\pm$ 0.04 & \scriptsize 144.60 $\pm$ 40.84 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 5092.10 $\pm$ 0.09 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 10 & \scriptsize 10.13 $\pm$ 0.55 & \scriptsize 145.70 $\pm$ 35.01 & 
+ \scriptsize 682.50 $\pm$ 0.25 & \scriptsize 5566.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 11 & \scriptsize 10.40 $\pm$ 0.02 & \scriptsize 144.30 $\pm$ 9.01 & 
+ \scriptsize 682.60 $\pm$ 0.24 & \scriptsize 5954.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 12 & \scriptsize 9.67 $\pm$ 3.51 & \scriptsize 113.00 $\pm$ 6.80 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 6499.30 $\pm$ 0.21 & 
+ \scriptsize 84.79 $\pm$ 0.00 \\ \hline 
+\scriptsize 13 & \scriptsize 9.75 $\pm$ 0.01 & \scriptsize 111.50 $\pm$ 21.45 & 
+ \scriptsize 682.90 $\pm$ 0.09 & \scriptsize 6971.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 14 & \scriptsize 9.10 $\pm$ 1.32 & \scriptsize 114.90 $\pm$ 2.69 & 
+ \scriptsize 682.70 $\pm$ 0.21 & \scriptsize 7400.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 15 & \scriptsize 9.83 $\pm$ 0.01 & \scriptsize 97.60 $\pm$ 6.64 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 7907.90 $\pm$ 0.09 & 
+ \scriptsize 84.79 $\pm$ 0.00 \\ \hline 
+\hline \multicolumn{6}{|c|}{\small Potência = 1.0} \\ \hline 
+\small EDR & \small Tempo & \small Iter & \small SV & \small Z & \small Gener \\ \hline 
+\scriptsize 1 & \scriptsize 8.06 $\pm$ 0.03 & \scriptsize 603.90 $\pm$ 1352.09 & 
+ \scriptsize 682.80 $\pm$ 0.16 & \scriptsize 1607.00 $\pm$ 0.00 & 
+ \scriptsize 84.79 $\pm$ 0.00 \\ \hline 
+\scriptsize 2 & \scriptsize 9.75 $\pm$ 0.02 & \scriptsize 279.40 $\pm$ 78.64 & 
+ \scriptsize 683.00 $\pm$ 0.20 & \scriptsize 2266.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 3 & \scriptsize 9.81 $\pm$ 0.11 & \scriptsize 275.20 $\pm$ 81.16 & 
+ \scriptsize 682.90 $\pm$ 0.29 & \scriptsize 2902.90 $\pm$ 0.09 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 4 & \scriptsize 10.03 $\pm$ 0.19 & \scriptsize 189.80 $\pm$ 36.56 & 
+ \scriptsize 682.60 $\pm$ 0.24 & \scriptsize 3719.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 5 & \scriptsize 9.66 $\pm$ 0.52 & \scriptsize 184.80 $\pm$ 7.96 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 4384.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 6 & \scriptsize 9.81 $\pm$ 0.19 & \scriptsize 138.90 $\pm$ 30.69 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 5126.00 $\pm$ 0.00 & 
+ \scriptsize 84.79 $\pm$ 0.00 \\ \hline 
+\scriptsize 7 & \scriptsize 9.25 $\pm$ 0.72 & \scriptsize 124.90 $\pm$ 7.49 & 
+ \scriptsize 683.90 $\pm$ 0.09 & \scriptsize 5871.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 8 & \scriptsize 9.81 $\pm$ 0.17 & \scriptsize 110.00 $\pm$ 13.60 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 6571.00 $\pm$ 0.00 & 
+ \scriptsize 84.79 $\pm$ 0.00 \\ \hline 
+\scriptsize 9 & \scriptsize 8.96 $\pm$ 1.52 & \scriptsize 94.60 $\pm$ 8.84 & 
+ \scriptsize 683.10 $\pm$ 0.29 & \scriptsize 7292.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 10 & \scriptsize 9.39 $\pm$ 1.10 & \scriptsize 92.50 $\pm$ 8.45 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 7998.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 11 & \scriptsize 9.84 $\pm$ 0.25 & \scriptsize 80.80 $\pm$ 7.56 & 
+ \scriptsize 682.80 $\pm$ 0.16 & \scriptsize 8763.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 12 & \scriptsize 13.21 $\pm$ 36.13 & \scriptsize 81.60 $\pm$ 13.64 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 9446.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 13 & \scriptsize 9.63 $\pm$ 0.01 & \scriptsize 71.50 $\pm$ 10.65 & 
+ \scriptsize 683.00 $\pm$ 0.20 & \scriptsize 10178.60 $\pm$ 0.84 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 14 & \scriptsize 9.73 $\pm$ 0.01 & \scriptsize 71.70 $\pm$ 10.61 & 
+ \scriptsize 683.20 $\pm$ 0.16 & \scriptsize 10898.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 15 & \scriptsize 9.74 $\pm$ 0.05 & \scriptsize 62.50 $\pm$ 1.45 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 11633.70 $\pm$ 0.41 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+  \hline 
+\end{tabular}
+\end{table}
+% -------------------------------
+
+% ----------------------------------------------------------------
+\begin{table}
+\centering
+\caption{\label{TAB-EDR-S1-2-PT} Resultados para a segunda simulação (continuação)}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\hline \multicolumn{6}{|c|}{\small Potência = 1.5} \\ \hline 
+\small EDR & \small Tempo & \small Iter & \small SV & \small Z & \small Gener \\ \hline 
+\scriptsize 1 & \scriptsize 8.72 $\pm$ 0.94 & \scriptsize 578.10 $\pm$ 758.89 & 
+ \scriptsize 682.40 $\pm$ 0.24 & \scriptsize 1607.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 2 & \scriptsize 9.66 $\pm$ 0.78 & \scriptsize 277.60 $\pm$ 137.44 & 
+ \scriptsize 683.10 $\pm$ 0.29 & \scriptsize 2594.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 3 & \scriptsize 9.71 $\pm$ 0.01 & \scriptsize 184.50 $\pm$ 19.05 & 
+ \scriptsize 682.90 $\pm$ 0.09 & \scriptsize 3671.70 $\pm$ 0.21 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 4 & \scriptsize 9.49 $\pm$ 0.24 & \scriptsize 140.50 $\pm$ 14.05 & 
+ \scriptsize 683.10 $\pm$ 0.09 & \scriptsize 4678.80 $\pm$ 0.16 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 5 & \scriptsize 9.19 $\pm$ 0.90 & \scriptsize 120.20 $\pm$ 15.36 & 
+ \scriptsize 683.60 $\pm$ 0.44 & \scriptsize 5731.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 6 & \scriptsize 8.83 $\pm$ 1.17 & \scriptsize 94.70 $\pm$ 13.81 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 6765.30 $\pm$ 0.21 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 7 & \scriptsize 8.61 $\pm$ 1.27 & \scriptsize 85.70 $\pm$ 16.61 & 
+ \scriptsize 683.30 $\pm$ 0.21 & \scriptsize 7781.80 $\pm$ 0.16 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 8 & \scriptsize 9.22 $\pm$ 1.19 & \scriptsize 82.70 $\pm$ 16.61 & 
+ \scriptsize 683.50 $\pm$ 0.45 & \scriptsize 8797.60 $\pm$ 0.64 & 
+ \scriptsize 84.76 $\pm$ 0.00 \\ \hline 
+\scriptsize 9 & \scriptsize 9.83 $\pm$ 0.02 & \scriptsize 69.50 $\pm$ 6.05 & 
+ \scriptsize 683.20 $\pm$ 0.16 & \scriptsize 9835.00 $\pm$ 0.20 & 
+ \scriptsize 84.76 $\pm$ 0.00 \\ \hline 
+\scriptsize 10 & \scriptsize 8.94 $\pm$ 1.45 & \scriptsize 66.80 $\pm$ 17.56 & 
+ \scriptsize 683.30 $\pm$ 0.21 & \scriptsize 10887.00 $\pm$ 0.00 & 
+ \scriptsize 84.76 $\pm$ 0.00 \\ \hline 
+\scriptsize 11 & \scriptsize 8.86 $\pm$ 2.25 & \scriptsize 62.40 $\pm$ 11.24 & 
+ \scriptsize 683.70 $\pm$ 0.21 & \scriptsize 11884.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 12 & \scriptsize 9.76 $\pm$ 0.21 & \scriptsize 55.80 $\pm$ 10.96 & 
+ \scriptsize 683.30 $\pm$ 0.21 & \scriptsize 12930.50 $\pm$ 0.85 & 
+ \scriptsize 84.76 $\pm$ 0.00 \\ \hline 
+\scriptsize 13 & \scriptsize 9.61 $\pm$ 0.02 & \scriptsize 53.50 $\pm$ 7.25 & 
+ \scriptsize 683.30 $\pm$ 0.21 & \scriptsize 13946.30 $\pm$ 0.21 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 14 & \scriptsize 8.67 $\pm$ 1.63 & \scriptsize 53.00 $\pm$ 6.20 & 
+ \scriptsize 683.10 $\pm$ 0.49 & \scriptsize 14974.50 $\pm$ 0.45 & 
+ \scriptsize 84.76 $\pm$ 0.00 \\ \hline 
+\scriptsize 15 & \scriptsize 8.93 $\pm$ 0.94 & \scriptsize 46.40 $\pm$ 9.04 & 
+ \scriptsize 682.80 $\pm$ 0.36 & \scriptsize 16021.00 $\pm$ 0.00 & 
+ \scriptsize 84.76 $\pm$ 0.00 \\ \hline 
+ \hline \multicolumn{6}{|c|}{\small Potência = 2.0} \\ 
+\hline \small EDR & \small Tempo & \small Iter & \small SV & \small Z & \small Gener \\ \hline 
+\scriptsize 1 & \scriptsize 9.58 $\pm$ 0.93 & \scriptsize 566.20 $\pm$ 388.56 & 
+ \scriptsize 682.60 $\pm$ 0.24 & \scriptsize 1607.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 2 & \scriptsize 9.44 $\pm$ 0.62 & \scriptsize 273.00 $\pm$ 46.80 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 2745.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 3 & \scriptsize 9.97 $\pm$ 0.03 & \scriptsize 192.50 $\pm$ 65.65 & 
+ \scriptsize 682.70 $\pm$ 0.21 & \scriptsize 3921.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 4 & \scriptsize 9.15 $\pm$ 0.94 & \scriptsize 140.10 $\pm$ 28.29 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 5089.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 5 & \scriptsize 9.47 $\pm$ 0.58 & \scriptsize 112.10 $\pm$ 5.29 & 
+ \scriptsize 682.90 $\pm$ 0.09 & \scriptsize 6268.40 $\pm$ 0.24 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 6 & \scriptsize 9.27 $\pm$ 1.15 & \scriptsize 95.70 $\pm$ 7.81 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 7442.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 7 & \scriptsize 8.88 $\pm$ 1.21 & \scriptsize 85.80 $\pm$ 18.96 & 
+ \scriptsize 683.40 $\pm$ 0.24 & \scriptsize 8602.40 $\pm$ 0.24 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 8 & \scriptsize 9.53 $\pm$ 0.70 & \scriptsize 73.30 $\pm$ 17.21 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 9793.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 9 & \scriptsize 9.87 $\pm$ 0.01 & \scriptsize 67.10 $\pm$ 16.49 & 
+ \scriptsize 683.10 $\pm$ 0.09 & \scriptsize 10953.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 10 & \scriptsize 9.86 $\pm$ 0.01 & \scriptsize 58.40 $\pm$ 6.64 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 12136.00 $\pm$ 0.40 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 11 & \scriptsize 9.84 $\pm$ 0.01 & \scriptsize 54.90 $\pm$ 5.29 & 
+ \scriptsize 683.10 $\pm$ 0.09 & \scriptsize 13298.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 12 & \scriptsize 9.58 $\pm$ 0.01 & \scriptsize 52.30 $\pm$ 4.21 & 
+ \scriptsize 683.30 $\pm$ 0.21 & \scriptsize 14477.20 $\pm$ 0.16 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 13 & \scriptsize 9.59 $\pm$ 0.00 & \scriptsize 48.60 $\pm$ 4.64 & 
+ \scriptsize 683.10 $\pm$ 0.09 & \scriptsize 15650.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 14 & \scriptsize 9.57 $\pm$ 0.01 & \scriptsize 45.90 $\pm$ 9.09 & 
+ \scriptsize 683.10 $\pm$ 0.09 & \scriptsize 16831.90 $\pm$ 0.69 & 
+ \scriptsize 84.76 $\pm$ 0.00 \\ \hline 
+\scriptsize 15 & \scriptsize 9.62 $\pm$ 0.01 & \scriptsize 43.50 $\pm$ 1.45 & 
+ \scriptsize 682.90 $\pm$ 0.09 & \scriptsize 17994.10 $\pm$ 2.89 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+ \hline 
+\end{tabular}
+\end{table}
+% -------------------------------
+
+% ----------------------------------------------------------------
+\begin{table}
+\centering
+\caption{\label{TAB-EDR-S1-3-PT} Resultados para a segunda simulação (continuação)}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\hline \multicolumn{6}{|c|}{\small Potência = 2.5} \\ \hline 
+\small EDR & \small Tempo & \small Iter & \small SV & \small Z & \small Gener \\ \hline 
+\scriptsize 1 & \scriptsize 9.81 $\pm$ 0.86 & \scriptsize 567.80 $\pm$ 286.16 & 
+ \scriptsize 682.70 $\pm$ 0.21 & \scriptsize 1607.00 $\pm$ 0.00 & 
+ \scriptsize 84.76 $\pm$ 0.00 \\ \hline 
+\scriptsize 2 & \scriptsize 9.50 $\pm$ 1.25 & \scriptsize 288.30 $\pm$ 73.81 & 
+ \scriptsize 682.60 $\pm$ 0.24 & \scriptsize 2840.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 3 & \scriptsize 9.93 $\pm$ 0.02 & \scriptsize 191.20 $\pm$ 38.56 & 
+ \scriptsize 682.60 $\pm$ 0.24 & \scriptsize 4071.10 $\pm$ 0.09 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 4 & \scriptsize 9.29 $\pm$ 0.98 & \scriptsize 141.20 $\pm$ 36.76 & 
+ \scriptsize 682.90 $\pm$ 0.09 & \scriptsize 5317.20 $\pm$ 0.16 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 5 & \scriptsize 9.32 $\pm$ 0.60 & \scriptsize 112.50 $\pm$ 13.05 & 
+ \scriptsize 682.80 $\pm$ 0.16 & \scriptsize 6564.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 6 & \scriptsize 8.71 $\pm$ 1.58 & \scriptsize 95.40 $\pm$ 4.04 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 7810.20 $\pm$ 0.16 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 7 & \scriptsize 9.18 $\pm$ 0.89 & \scriptsize 81.30 $\pm$ 7.61 & 
+ \scriptsize 682.90 $\pm$ 0.09 & \scriptsize 9040.90 $\pm$ 0.09 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 8 & \scriptsize 10.02 $\pm$ 0.01 & \scriptsize 71.20 $\pm$ 5.36 & 
+ \scriptsize 682.90 $\pm$ 0.09 & \scriptsize 10296.60 $\pm$ 0.24 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 9 & \scriptsize 9.82 $\pm$ 0.12 & \scriptsize 63.70 $\pm$ 2.81 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 11532.90 $\pm$ 0.09 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 10 & \scriptsize 9.66 $\pm$ 1.47 & \scriptsize 58.20 $\pm$ 5.36 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 12790.70 $\pm$ 0.61 & 
+ \scriptsize 84.79 $\pm$ 0.00 \\ \hline 
+\scriptsize 11 & \scriptsize 9.58 $\pm$ 0.62 & \scriptsize 53.40 $\pm$ 3.44 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 14028.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 12 & \scriptsize 9.63 $\pm$ 0.01 & \scriptsize 50.00 $\pm$ 5.40 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 15285.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 13 & \scriptsize 9.66 $\pm$ 0.01 & \scriptsize 46.20 $\pm$ 4.16 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 16519.40 $\pm$ 0.84 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 14 & \scriptsize 9.58 $\pm$ 0.01 & \scriptsize 42.10 $\pm$ 3.89 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 17771.30 $\pm$ 0.41 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 15 & \scriptsize 9.55 $\pm$ 0.01 & \scriptsize 40.60 $\pm$ 2.84 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 19016.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\hline \multicolumn{6}{|c|}{\small Potência = 3.0} \\ \hline 
+\small EDR & \small Tempo & \small Iter & \small SV & \small Z & \small Gener \\ \hline 
+\scriptsize 1 & \scriptsize 10.54 $\pm$ 0.05 & \scriptsize 581.00 $\pm$ 692.00 & 
+ \scriptsize 682.80 $\pm$ 0.16 & \scriptsize 1607.00 $\pm$ 0.00 & 
+ \scriptsize 84.79 $\pm$ 0.00 \\ \hline 
+\scriptsize 2 & \scriptsize 10.30 $\pm$ 0.12 & \scriptsize 300.90 $\pm$ 171.09 & 
+ \scriptsize 682.70 $\pm$ 0.21 & \scriptsize 2891.00 $\pm$ 0.00 & 
+ \scriptsize 84.79 $\pm$ 0.00 \\ \hline 
+\scriptsize 3 & \scriptsize 9.64 $\pm$ 0.57 & \scriptsize 187.90 $\pm$ 46.49 & 
+ \scriptsize 682.70 $\pm$ 0.21 & \scriptsize 4155.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 4 & \scriptsize 9.78 $\pm$ 0.08 & \scriptsize 142.60 $\pm$ 5.84 & 
+ \scriptsize 682.80 $\pm$ 0.16 & \scriptsize 5460.00 $\pm$ 0.00 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 5 & \scriptsize 9.75 $\pm$ 0.73 & \scriptsize 114.80 $\pm$ 10.76 & 
+ \scriptsize 682.50 $\pm$ 0.25 & \scriptsize 6757.10 $\pm$ 0.09 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 6 & \scriptsize 9.23 $\pm$ 1.06 & \scriptsize 97.20 $\pm$ 8.76 & 
+ \scriptsize 682.60 $\pm$ 0.24 & \scriptsize 8036.70 $\pm$ 0.21 & 
+ \scriptsize 84.79 $\pm$ 0.00 \\ \hline 
+\scriptsize 7 & \scriptsize 9.46 $\pm$ 0.46 & \scriptsize 82.60 $\pm$ 2.84 & 
+ \scriptsize 682.90 $\pm$ 0.09 & \scriptsize 9335.00 $\pm$ 0.00 & 
+ \scriptsize 84.79 $\pm$ 0.00 \\ \hline 
+\scriptsize 8 & \scriptsize 10.21 $\pm$ 0.26 & \scriptsize 72.90 $\pm$ 5.29 & 
+ \scriptsize 682.80 $\pm$ 0.16 & \scriptsize 10628.40 $\pm$ 1.04 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 9 & \scriptsize 9.85 $\pm$ 0.65 & \scriptsize 63.80 $\pm$ 5.56 & 
+ \scriptsize 682.90 $\pm$ 0.09 & \scriptsize 11923.30 $\pm$ 0.21 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 10 & \scriptsize 9.27 $\pm$ 1.46 & \scriptsize 59.50 $\pm$ 2.85 & 
+ \scriptsize 682.70 $\pm$ 0.21 & \scriptsize 13215.50 $\pm$ 1.65 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 11 & \scriptsize 8.99 $\pm$ 1.55 & \scriptsize 53.30 $\pm$ 4.81 & 
+ \scriptsize 683.00 $\pm$ 0.00 & \scriptsize 14512.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 12 & \scriptsize 9.72 $\pm$ 0.01 & \scriptsize 49.20 $\pm$ 3.56 & 
+ \scriptsize 682.90 $\pm$ 0.09 & \scriptsize 15800.70 $\pm$ 0.21 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 13 & \scriptsize 9.45 $\pm$ 0.57 & \scriptsize 45.60 $\pm$ 2.64 & 
+ \scriptsize 682.80 $\pm$ 0.16 & \scriptsize 17098.90 $\pm$ 1.29 & 
+ \scriptsize 84.78 $\pm$ 0.00 \\ \hline 
+\scriptsize 14 & \scriptsize 9.35 $\pm$ 0.59 & \scriptsize 42.80 $\pm$ 1.56 & 
+ \scriptsize 682.80 $\pm$ 0.16 & \scriptsize 18386.00 $\pm$ 0.00 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\scriptsize 15 & \scriptsize 9.04 $\pm$ 1.75 & \scriptsize 40.50 $\pm$ 2.65 & 
+ \scriptsize 682.80 $\pm$ 0.16 & \scriptsize 19686.60 $\pm$ 1.64 & 
+ \scriptsize 84.77 $\pm$ 0.00 \\ \hline 
+\hline 
+\end{tabular}
+\end{table}
+% -------------------------------
+
+%---------------------
+\begin{figure}[!tbp]
+\centering
+\includegraphics[scale=0.65]{figs/errdist_a_e5_p2.ps}
+\caption{\label{FIG-EDR-ERR-A-EV-PT}
+Evolução da distribuição dos erros para os vetores pertencentes a classe $+1$.} 
+\end{figure}
+%---------------------
+\begin{figure}[!tbp]
+\centering
+\includegraphics[scale=0.65]{figs/errdist_b_e5_p2.ps}
+\caption{\label{FIG-EDR-ERR-B-EV-PT}
+Evolução da distribuição dos erros para os vetores pertencentes a classe $-1$.}  
+\end{figure}
+%---------------------
+\begin{figure}[!tbp]
+\centering
+\includegraphics[scale=0.6]{figs/zsize_a.ps}
+\caption{\label{FIG-EDR-ZSIZE-EV-A-PT}
+Evolução do conjunto virtual para a classe $+1$.} 
+\end{figure}
+%---------------------
+\begin{figure}[htb]
+\centering
+\includegraphics[scale=0.6]{figs/zsize_b.ps}
+\caption{\label{FIG-EDR-ZSIZE-EV-B-PT}
+Evolução do conjunto virtual para a classe $-1$}
+\end{figure}
+%---------------------
+\begin{figure}[htb]
+\centering
+\includegraphics[scale=0.6]{figs/iter_time.ps}
+\caption{\label{FIG-EDR-TIME-EV-PT}
+Evolução do tempo por iteração.} 
+\end{figure}
+%---------------------
+
+

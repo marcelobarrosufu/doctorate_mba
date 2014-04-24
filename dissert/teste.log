@@ -1,0 +1,123 @@
+This is TeX, Version 3.1415 (C version 6.0) (format=latex2e 95.5.4)  20 NOV 1998 17:59
+**&latex2e e:/marcelo/tese/teste.tex
+(e:/marcelo/tese/teste.tex
+LaTeX2e <1994/02/01> PRELIMINARY TEST RELEASE
+Hyphenation patterns for english, portuges, loaded.
+(c:/tex/texinput/book.cls.tex
+Standard Document Class `book' <1994/01/31>.
+(c:/tex/texinput/bk12.clo.tex)
+\c@part=\count83
+\c@chapter=\count84
+\c@section=\count85
+\c@subsection=\count86
+\c@subsubsection=\count87
+\c@paragraph=\count88
+\c@subparagraph=\count89
+\c@figure=\count90
+\c@table=\count91
+\abovecaptionskip=\skip41
+\belowcaptionskip=\skip42
+\bibindent=\dimen104
+) (c:/tex/texinput/epsfig.sty.tex
+Package: epsfig 94/06/071.3(SPQR)
+
+(c:/tex/texinput/graphicx.sty.tex (c:/tex/texinput/keyval.sty.tex
+Package: keyval 1994/02/01 v1.06 (DPC)
+)
+(c:/tex/texinput/graphics.sty.tex (c:/tex/texinput/trig.sty.tex)
+(c:/tex/texinput/dvips.def.tex))
+\Gin@req@height=\dimen105
+\Gin@req@width=\dimen106
+)
+\epsfxsize=\dimen107
+\epsfysize=\dimen108
+) (cpdeetes.sty) (teste.aux)
+Font Note: Check substitution defaults for T1/cmr/m/n on input line 5.
+Font Note: ... okay on input line 5.
+Font Note: Check substitution defaults for OT1/cmr/m/n on input line 5.
+Font Note: ... okay on input line 5.
+Font Note: Check substitution defaults for OML/cmm/m/it on input line 5.
+Font Note: ... okay on input line 5.
+Font Note: Check substitution defaults for OMS/cmsy/m/n on input line 5.
+Font Note: ... okay on input line 5.
+Font Note: Check substitution defaults for OMX/cmex/m/n on input line 5.
+Font Note: ... okay on input line 5.
+Font Note: Check substitution defaults for U/cmr/m/n on input line 5.
+Font Note: ... okay on input line 5.
+ (concger.tex
+Cap{\accent 19 \i }tulo 1.
+LaTeX Warning: Reference `EQMATRIZ-PROJETO' on page 1 undefined on input line 2
+6.
+Font Note: External font `cmex10' loaded for size <12> on input line 30.
+Font Note: External font `cmex10' loaded for size <8> on input line 30.
+Font Note: External font `cmex10' loaded for size <6> on input line 30.
+[1
+
+
+]
+LaTeX Warning: Citation `MARKORR9501' on page 2 undefined on input line 72.
+LaTeX Warning: Reference `APCMPMET' on page 2 undefined on input line 74.
+
+Underfull \vbox (badness 10000) has occurred while \output is active
+\vbox(592.0+0.0)x444.0, glue set 26.09949
+.\glue(\topskip) 3.0
+.\hbox(9.0+3.0)x444.0, glue set - 0.49586
+..\OT1/cmr/m/n/12 m
+..\OT1/cmr/m/n/12 e
+..\discretionary replacing 2
+...\OT1/cmr/m/n/12 n
+...\OT1/cmr/m/n/12 -
+..\OT1/cmr/m/n/12 n
+..\kern-0.32639
+..etc.
+.\glue(\baselineskip) 6.85004
+.\hbox(9.0+3.0)x444.0, glue set 0.38718
+..\hbox(8.33331+0.0)x12.75
+...\OT1/cmr/bx/n/12 ?
+...\OT1/cmr/bx/n/12 ?
+..\OT1/cmr/m/n/12 )
+..\OT1/cmr/m/n/12 .
+..\glue 5.22217 plus 5.87494 minus 0.43518
+..\OT1/cmr/m/n/12 N
+..etc.
+.\glue(\baselineskip) 7.51672
+.etc.
+
+ [2]
+LaTeX Warning: Reference `LAB-REDE-HOPFIELD' on page 3 undefined on input line 
+77.
+LaTeX Warning: Reference `EQ-METODO-A' on page 3 undefined on input line 79.
+LaTeX Warning: Reference `EQ-METODO-B' on page 3 undefined on input line 79.
+LaTeX Warning: Citation `VANDERBILT8401' on page 3 undefined on input line 87.
+LaTeX Warning: Reference `LAB-PARALELISMO' on page 3 undefined on input line 96
+.
+
+Overfull \hbox (1.31622pt too wide) in paragraph at lines 85--98
+[]\OT1/cmr/m/n/12 Para a rede de Boltz-man-n dis-cretiza-da v^^Sarios aper-fei^
+^Xcoamentos ain-da s~ao necess^^Sarios.
+
+\hbox(8.33331+2.33331)x444.0, glue set - 1.0
+.\hbox(0.0+0.0)x17.62482
+.\OT1/cmr/m/n/12 P
+.\kern-0.32639
+.\OT1/cmr/m/n/12 a
+.\OT1/cmr/m/n/12 r
+.etc.
+
+[3]) (teste.bbl [4]) [5
+
+]
+LaTeX Warning: There are unresolved references.
+(teste.aux)
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+ ) 
+Here is how much of TeX's memory you used:
+ 621 strings out of 11407
+ 6502 string characters out of 77769
+ 50775 words of memory out of 262141
+ 3059 multiletter control sequences out of 9500
+ 8594 words of font info for 30 fonts, out of 100000 for 255
+ 16 hyphenation exceptions out of 607
+ 32i,5n,22p,240b,133s stack positions out of 300i,40n,60p,3000b,4000s
+
+Output written on teste.dvi (5 pages, 10984 bytes).

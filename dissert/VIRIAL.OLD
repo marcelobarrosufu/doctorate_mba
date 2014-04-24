@@ -1,0 +1,109 @@
+\chapter{O problema do Virial}
+
+%\include{intcap4}
+
+\section{Introdu\c{c}\~{a}o}
+
+O conhecimento da for\c{c}a intermolecular, ou da energia potencial $U(R)$, entre \'{a}tomos
+e moleculas, \'{e} central em problemas de qu\'{\i}mica. Por exemplo, o conhecimento desta fun\c{c}\~{a}o
+permite resolver as equa\c{c}\~{o}es de movimento, cl\'{a}ssicas ou qu\^{a}nticas e obter outras 
+propriedades do sistema,  como as probabilidades de transi\c{c}\~{a}o e as se\c{c}\~{o}es de choque.
+
+A rela\c{c}\~{a}o entre as grandezas macrosc\'{o}picas $p$ (press\~{a}o), $V$ (volume) e 
+$T$ (temperatura), isto \'{e}, a equa\c{c}\~{a}o de estado, pode  tamb\'{e}m ser feita
+atrav\'{e}s da energia potencial entre as part\'{\i}culas que comp\~{o}em o
+sistema em estudo.  
+
+\section{Descri\c{c}\~{a}o do Virial}
+
+
+\section{Modelamento matem\'{a}tico}
+
+\subsection{Usando constantes para descrever o virial}
+
+A equa\c{c}\~{a}o de estado pode ser dado pela equa\c{c}\~{a}o \ref{EQ1},
+onde $k$ \'{e} a constante de Boltzmann, $\rho$ a densidade e $B(T)$ o segundo coeficiente
+do virial. Mais informa\c{c}\~{o}es podem ser encontradas em \cite{MAITLAN8701}.
+
+\begin{equation}
+\frac{p}{kT}=\rho + B(T) \rho^{2} + O( \rho^{3})
+\label{EQ1}
+\end{equation}
+
+O coeficiente do virial se relaciona com o potencial intermolecular 
+(interat\^{o}mico, no presente caso) e considerando-se uma simetria 
+esf\'{e}rica, este coeficiente pode ser equacionado da seguinte maneira:
+
+\begin{equation}
+B(T)= 2 \pi \int_{0}^{\infty}R^{2}(1-e^{-\frac{U(R)}{kT}})dR
+\label{EQBOLTZ}
+\end{equation}
+
+A quantidade $U(R)$ \'{e} a energia potencial entre os \'{a}tomos e $R$ \'{e}
+a dist\^{a}nica entre estes \'{a}tomos.O ponto importante aqui \'{e} que 
+o conhecimento da energia potencial entre as part\'{\i}culas de um sistema
+permite estabelecer  a equa\c{c}\~{a}o de estado deste sistema e outras propriedades 
+termodin\^{a}micas de interesse.
+Isto significa que de uma quantidade microsc\'{o}pica,
+$U(R)$ podemos ir \`{a} quantidade macrosc\'{o}pica, rela\c{c}\~{a}o entre
+$p$, $V$ e $T$.
+
+O potencial pode ser representado por:
+
+\begin{equation}
+U(R)=A(1+a_{1}R+a_{2}R^{2}+a_{3}R^{3})e^{-a_{4}R}+
+\]
+\[
+tanh(R-\frac{R_{m}}{2})
+(\frac{C_{6}}{R^{6}}+\frac{C_{8}}{R^{8}}
++\frac{C_{10}}{R^{10}})
+\end{equation}
+
+onde as constantes (9 ao todo) s\~{a}o espec\'{\i}ficas de cada sistema.
+
+Substituindo este potencial na equa\c{c}\~{a}o~\ref{EQBOLTZ} e calculando
+a integral(numericamente) para v\'{a}rios valores de $T$ obtemos 
+uma tabela de valores de $B(T)$ que \'{e} caracter\'{\i}stica de cada sistema.
+Esta tabela de valores foi ent\~{a}o ajustada \`{a} fun\c{c}\~{a}o,
+
+\begin{equation}
+B(T)=\sum_{n} c_{n}(\frac{T_{0}}{T}-1)^{n}
+\end{equation} 
+
+
+De uma maneira simplificada, o problema a ser resolvido por redes 
+neurais pode ser representado da seguinte maneira:
+
+\begin{center}
+   $U(R)$ $\rightarrow$ 
+   \framebox{Integra\c{c}\~{a}o} 
+   $\rightarrow$
+   Propriedades termodin\^{a}micas   
+\end{center}
+
+Este tipo de equacionamento tem 
+tem sido usado frequentemente na literatura e, em geral, n\~{a}o apresenta dificuldades. 
+Entretanto, o problema inverso \'{e} muito mais complexo e interessante. 
+
+Como extrair, de um conjunto de dados termodin\^{a}micos, a energia potencial entre as
+part\'{\i}culas que comp\~{o}em este sistema ? Ao se responder esta pergunta, energias potenciais 
+de qualidade podem ent\~{a}o ser obtidas, pois refletem os dados experimentais.
+
+A proposta inicial aqui apresentada \'{e} que este problema inverso seja resolvido por
+redes neurais, como representado no diagrama abaixo:
+
+\begin{center}
+   Dados experimentais de $B(T)$ $\rightarrow$ 
+   \framebox{Redes neurais} 
+   $\rightarrow$
+   $U(R)$   
+\end{center}
+
+A invers\~{a}o proposta acima, como se pode constatar atrav\'{e}s de pesquisa
+bibliogr\'{a}fica, ainda n\~{a}o foi feita na literatura. \'{E} interessante mencionar que este
+problema inverso esta sendo tamb\'{e}m objeto de pesquisa \cite{JPBRAGA9701}
+usando-se a regulariza\c{c}\~{a}o de Tikhonov, permitindo-se que uma compara\c{c}\~{a}o 
+dos resultados obtidos por redes neurais seja feita com os obtidos atrav\'{e}s
+regulariza\c{c}\~{a}o. 
+
+\subsection{Representado cada sistema como uma matriz}

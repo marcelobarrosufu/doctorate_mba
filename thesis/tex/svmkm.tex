@@ -1,0 +1,1905 @@
+%----------------------------------------------------------------------
+\chapter{The SVM-KM training strategy}
+%----------------------------------------------------------------------
+\label{CAP-SVM-KM}
+%----------------------------------------------------------------------
+\section{Introduction}
+%----------------------------------------------------------------------
+
+As described in Chapter \ref{CAP-SVM-TRAINING}, the training of
+SVMs involves solving a QP problem that grows quadratically with
+the number of training vectors. Therefore, for large data sets, the employment
+of traditional methods for solving the QP problem may be
+prohibitive. This reasoning addresses the first question of this chapter:
+%
+\begin{itemize}
+	\item \it How might I speed up the SVMs training ?
+\end{itemize}
+%
+An possible solution would be the reduction of the training
+set size by performing a sample selection over the data set.
+For instance, the random selection would be used, generating
+the second question of this chapter:
+%
+\begin{itemize}
+	\item \it Is random selection a good sample selection	strategy \\ for SVMs ?
+\end{itemize}
+%
+With random selection, vectors are selected equally over the sample space,
+not considering the specific topology of SVMs, based on the choice 
+of support vectors. 
+Since it is reasonable to suppose that sample selection methods that take
+into consideration the nature of SVMs would generate better results,
+the third question is quite immediate:
+%
+\begin{itemize}
+	\item \it How to take into account the SVMs topology when choosing a subset ?
+\end{itemize}
+%
+However, it is not possible to dissociate the determination of the SVMs topology
+without the knowledge of which vectors are more likely to become support vectors.
+So, a last question seems to be very appropriated:
+%
+\begin{itemize}
+	\item \it How to decide, a priori, if a vector will become support vector or not ?
+\end{itemize}
+%
+
+The aim of this chapter is to present a training strategy for SVMs 
+denoted as SVM-KM that consider the questions above.
+Some strategies to reduce SVM training complexity using $k$-means as a 
+pre-selection method are presented. These strategies
+can be applied since $k$-means may detect class boundaries,
+selecting the vectors that are more likely to become support vectors,
+without significant loss of information. This is carried out by
+applying $k$-means to organize the training vectors into several small
+clusters, from which input vectors are selected to form the new
+training set. The strategies differ on how the pre-selection of input
+patterns is performed, after clustering by $k$-means.
+Besides, $k$-means computational cost is reduced with the application
+of methods for dimensionality reduction.
+As expected, the use of reduced training sets resulted in small loss
+of generalization capacity, but in a training algorithm with better
+overall performance.
+
+%----------------------------------------------------------------------
+\section{$k$-means}
+%----------------------------------------------------------------------
+\label{SEC-K-MEANS-INTRO}
+
+Clustering problems are found in many fields of science, mainly when a
+large amount of data needs to be treated, like pattern classification
+and statistics \cite{ANDERBERG73}. The basic problem consists of
+discovering possible groups (\emph{clusters}) in the data, separating the
+vectors that belong to each group.  Jain and Dubes \cite{JAIN88}
+divide the clustering task in five steps:
+% ---
+\begin{enumerate}
+\item pattern representation,
+\item definition  of a pattern proximity measure,
+\item clustering,
+\item data abstraction (if needed) and
+\item assessment of output (if needed),
+\end{enumerate}
+% ---
+where each step itself represents a research  branch in
+data clustering.
+
+Many clustering methods have been developed in last 30 years and they
+can be divided in two main groups: hierarchical methods and
+partitional methods \cite{JAIN9901,Fasulo99}.  The main difference
+between them is that a series of nested partitions is obtained when
+hierarchical methods are used while partitional methods do not have
+nested partitions.  Single Link and Complete Link are examples of
+hierarchical clustering methods and $k$-means and fuzzy clustering are
+partial clustering methods \cite{JAIN9901}.
+%In special, $k$-means  clustering algorithms in described in next section.
+%\subsection{$K$-means}
+%\subsection{$K$-means algorithm}
+
+The $k$-means algorithm (KM) \cite{MCQUENN67,ANDERBERG73,Lloyd82} is a
+classical and well-known partitional clustering method that has been
+used in a wide variety of applications. Implementation of KM is simple
+and the algorithm is deterministic, that is, the same solution is
+obtained when the initial conditions are kept unchanged.  In spite of
+this, there are two major problems frequently assigned to KM:
+%(and to other partitional clustering methods): 
+the number of clusters must be known \emph{a priori} and the algorithm
+may stop in local minimum since KM depends on the initial cluster
+choice.  Although there is no guarantee that the global minimum is
+reached by KM, the algorithm convergence  is ensured
+\cite{SELIM8401}.
+
+The $k$-means algorithm can be described as follows.  Consider a
+finite vector space $\mathcal X = \{\mathbf x_1,\;\mathbf
+x_2,\;\ldots,\;\mathbf x_p \}$, with $\mathbf x_i \in \Re^m$. Suppose
+this vector space may be divided in $k$ disjoint subsets
+(\emph{clusters}), generating a partition of $\mathcal X$, represented
+as $\mathcal S = \{ S_1,\; S_2,\;\ldots,\; S_k\}$. Each subset is
+related to a vector called \emph{center}, giving a center set
+$\mathcal C = \{\mathbf c_1,\;\mathbf c_2,\;\ldots,\;\mathbf c_K \}$.
+%
+A distance measure between two vectors $\mathbf x_j$ and $\mathbf x_k$
+in $\mathcal X$ is required and it is represented as
+$f_d(\mathbf x_j,\mathbf x_k)$.
+
+The KM can be described as follows \cite{KOVESI0101}, where the current
+iteration is indicated by the upper index.
+%
+\begin{enumerate}
+\item Choose an initial center set
+	$\mathcal C^{(0)} = \{\mathbf c_1^{(0)},\;\mathbf c_2^{(0)},\;\ldots,
+	\;\mathbf c_k^{(0)} \}$. 
+	Peña \emph{et al} \cite{PENA9901} describe 
+	\label{ITEM-KMSTEP1}
+	some useful strategies to perform this initial choice.
+\item Associate each vector $\mathbf x_j$ with its nearest center, using
+	the distance measure $f_d(\cdot,\cdot)$ as a criterion.
+	A new partition is obtained: 
+	$\mathcal S^{(i)} = \{ S_1^{(i)},\; S_2^{(i)},\;\ldots,\; S_k^{(i)}\}$.
+	\label{ITEM-KMSTEP2}
+\item Calculate the sum of the distances between each vector and its nearest
+	cluster center, called \emph{total distance} and given by:
+	$$
+	D^{(i)}= \frac{1}{p}\sum\limits_{j=1}^{p}\underset{l}{\mathrm{min}}
+	\left( f_d(\mathbf x_j,\mathbf c_l^{(i-1)}) \right),\;\;\ l=1,2,\ldots,k
+	$$
+	\label{ITEM-KMSTEP3}
+\item The new cluster center $\mathbf c_j^{(i)}$ is found by minimizing the
+	following distance:
+	$$
+	D\left(\mathcal S^{(i)} \right) = \frac{1}{N_j}
+	\sum\limits_{\mathbf x_j \in S_l^{(i)}}
+	 f_d(\mathbf x_j,\mathbf c_l^{(i)}),\;\;\ l=1,2,\ldots,k 
+	$$
+	where $N_j$ is the number of vector in $S_l^{(i)}$.
+	\label{ITEM-KMSTEP4}
+\item Steps 2, 3 and 4 are repeated until the minimum of the total distance
+	is reached.
+\end{enumerate}
+%
+When the Euclidean distance is employed, the total distance and
+cluster centers can be calculated as
+$$
+D^{(i)}= \sum\limits_{k=1}^{k}\sum\limits_{j \in S_j}
+\left\|\mathbf x_j - \mathbf c_k^{(i-1)} \right\|
+$$
+and
+$$
+\mathbf c_j^{(i)} = \frac{1}{N_j}\sum\limits_{k \in S_j}
+\mathbf x_k,\;\;\; j=1,2,\ldots,k.
+$$
+A possible criterion for convergence is
+$$
+\left|
+\frac{D^{(i)}-D^{(i-1)}}{D^{(i)}}
+\right| < \varepsilon
+$$
+where $\varepsilon$ is a small positive constant. Other way is to watch the 
+cluster centers until no more changes in their values are detected.
+%------------------------------------------------------------------------------
+%------------------------------------------------------------------------------
+\section{Clustering and boundaries}
+
+One of the main issues addressed in SVMs research is the reduction of
+its high computational cost, which is affected by the mapping of all
+input vectors onto the feature space where the solution to
+the classification (or regression) problem is actually obtained. The
+kernel products $K(\mathbf{x}_i,\mathbf{x}_j)$ are carried out to all
+input data pairs $(\mathbf{x}_i,\mathbf{x}_j)$, what results in a
+quadratic computational cost, that may be prohibitive for very large
+data sets.
+
+A way to reduce training complexity is the application of clustering
+techniques for the two classes separately and the most relevant center
+could be used in the construction of RBF classifiers. Using the United
+States Postal Service zip code databases, Scholkopf
+\cite{Scholkopf97a} has demonstrated that this approach is less
+efficient than the direct application of SVMs. In addition to that,
+Scholkopf compares also the performance of SVMs with RBF classifiers
+having support vectors as their centers and shows that, even in this
+situation, SVMs performance is superior.
+
+A slightly different strategy, called by the authors as \emph{Support
+Vector Like Classifiers}, is proposed by Lyhyaoui \emph{et al}
+\cite{Lyhyaoui99}. After clustering data for each class separately,
+vectors near the borders are selected to construct RBF classifiers.
+
+Several strategies are presented in this thesis to reduce training
+complexity using $k$-means as a pre-selection method. 
+These strategies can be applied since $k$-means may detect class boundaries,
+selecting the vectors that are more likely to become support vectors,
+without significant loss of information. This is carried out by
+applying $k$-means to organize input vectors into several small
+clusters, from which input vectors are selected to form the new
+training set \cite{BARROS2000A}. 
+The strategies differ on how the pre-selection of input
+patterns is performed, after clustering by $k$-means.
+Since it is necessary a complete SVM training to find out support
+vectors, it is not a simple task to estimate, \emph{a priori}, which
+vectors are near class boundaries or not. 
+
+How $k$-means and boundary estimation are related is explained in
+the next sections. The Bayes Decision Theory is used to model 
+the process and an example is presented.
+%A discussion about the pre-selection
+%heuristics employed is presented as well.
+
+%\subsection{Boundary estimation by $k$-means}
+%
+%The proposed boundary estimation by $k$-means is based on the idea
+%that clusters with mixed composition (those that are associated to
+%more than one class label) are likely to happen near the
+%separation margins and they may contain some support vectors 
+%\cite{BARROS2000A}.%
+%
+%------------------------------------------------------------
+\subsection{Modeling the boundary estimation process}
+%------------------------------------------------------------
+\label{SEC-BOUNDARY-ESTIMATION-KM}
+
+In this section it will be
+demonstrated how to use the Bayes Decision Theory to model boundary
+estimation by $k$-means.  Notation is based on the classic book
+``Pattern classification and scene analysis'', by Duda and Hart
+\cite{dudahart73}.
+
+Consider $\gbf\omega$ as a state of nature, with two possibilities:
+%
+\begin{itemize}
+\item $\omega_1$: indicates that a vector is in the
+	boundary region, that is, it is likely a support vector.
+\item $\omega_2$: ordinary vector, placed outside the boundary region.
+\end{itemize}
+%
+Since the state of nature is determined only after 
+SVM training, thus it is unpredictable and $\gbf\omega$
+is considered a random variable.
+
+Assume some \emph{a priori} probabilities for these
+states, denoted by $P(\omega_1)$ and $P(\omega_2)$. Although these
+probabilities are very difficult to calculate, a rough estimation can be
+obtained, based on previous classification problems or using the
+fact that usually support vector represents a small fraction of the
+training set. It is obvious that,
+%%
+$$
+\sum\limits_{i=1}^{2}P(\omega_i) = 1.
+$$
+%%
+If a vector is taken from the data set before SVM training and
+the only information available is $P(\omega_i)$, the decision rule if this
+vector will become support vector or not would be:
+%
+\begin{equation}
+\mathrm{Decide} \; \omega_1 \;
+\mathrm{if}  \;
+ P(\omega_1)
+>
+P(\omega_2);\;
+\mathrm{otherwise \; decide} \;
+\omega_2.
+\label{EQ-BAYES-RULE-DECISION-WEAK}
+\end{equation}
+%
+
+Let's cluster the training vectors with $k$-means
+and define a feature $\lambda$ as the
+homogeneity of the cluster
+to help in this decision process. 
+% of considering a cluster as at the boundary region or not. 
+For this feature,
+mixed clusters have $\lambda$ values near zero whereas non-mixed
+clusters have $\lambda$ values approximating to one.   
+Additional features
+could be used in building a feature vector but, for sake of simplicity,
+only one feature is used.
+
+The state-conditional probability density for the feature $\lambda$ is
+denoted as $p(\lambda | \omega_i)$. This probability function describes
+\emph{the cluster arrangement for a given state of nature 
+(vector position in relation to the boundary region)}.  
+A drawback is that complete SVM training it is required to determine
+the state of nature and, consequently, the state-conditional probability 
+$p(\lambda | \omega_i)$. 
+
+Using Bayes' theorem, the following equation can be written:
+%
+\begin{equation}
+p(\lambda,\omega_i) = p(\lambda | \omega_i)P(\omega_i),
+\end{equation}
+%
+however
+\begin{equation}
+p(\lambda,\omega_i) = p(\omega_i,\lambda) = P(\omega_i | \lambda)p(\lambda).
+\end{equation}
+%
+If the states of nature are disjoint,
+%
+\begin{equation}
+p(\lambda) = \sum\limits_{i}^{2} p(\lambda | \omega_i)P(\omega_i).
+\label{EQ-BAYES-SCALE}
+\end{equation}
+%
+Combining these equations, the Bayes Rule \cite{dudahart73}
+is given by:
+%
+\begin{equation}
+P(\omega_i | \lambda) = 
+\frac{ p(\lambda | \omega_i)P(\omega_i)}{p(\lambda)}
+\label{EQ-BAYES-RULE}
+\end{equation}
+%
+With the Bayes Rule it is possible to observe how \emph{a posteriori}
+probability $P(\omega_i | \lambda)$ is changed based on the information
+provided by $\lambda$ and \emph{a priori} probability $P(\omega_i)$.
+In other words, with Equation \ref {EQ-BAYES-RULE}, \emph{the decision if a vector
+is in the boundary region or not is not only based on a priori
+probability $P(\omega_i)$, but now it takes into account the
+homogeneity of the cluster}.
+
+The proposed boundary estimation by $k$-means is based on the idea
+that clusters with mixed composition (those that are associated to
+more than one class label) are likely to happen near the
+separation margins and they may contain some support vectors.
+This additional information is included in the feature $\lambda$ and 
+it assists the decision process when the Bayes Rule
+is used.
+
+The error probability when a decision is made can be stated as:
+%
+\begin{equation}
+P(\mathrm{error}|\lambda) = 
+\left\{
+\begin{array}{lcl}
+P(\omega_1|\lambda) & & \mathrm{if\; we\; decide\; } \omega_2  \\
+P(\omega_2|\lambda) & & \mathrm{if\; we\; decide\; } \omega_1. \\
+\end{array}
+\right.
+\end{equation}
+%
+This error probability is minimized by deciding $\omega_1$ if
+$P(\omega_1|\lambda) > P(\omega_2|\lambda) $ or $\omega_2$ if
+$P(\omega_2|\lambda) > P(\omega_1|\lambda) $.  Although this 
+expression for the error probability can be considered simple, the 
+probability of error, on average, is
+minimized \cite{dudahart73}:
+%
+\begin{equation}
+P(\mathrm{error}) = \int%\limits_{-\inf}^{+\inf}
+P(\mathrm{error},\lambda)d\lambda
+\end{equation}
+\begin{equation}
+P(error) = \int%\limits_{-\inf}^{+\inf}
+P(error|\lambda)p(\lambda)
+d\lambda
+\end{equation}
+%
+This happens because the value $P(error|\lambda)$ is as small as possible
+for every $\lambda$, than the integral is minimized.  Therefore,
+the principal idea behind the \emph{Bayes decision rule} for making
+the error probability minimum is given by:
+%
+\begin{equation}
+\mathrm{Decide} \; \omega_1 \;
+\mathrm{if} \;  P(\omega_1|\lambda) 
+>P(\omega_2|\lambda); \;
+\mathrm{otherwise \; decide} \;
+\omega_2.
+\label{EQ-BAYES-RULE-DECISION-POST}
+\end{equation}
+%
+Using Equation \ref{EQ-BAYES-RULE} and 
+considering $P(\lambda)$ as a scale factor 
+(Equation  \ref{EQ-BAYES-SCALE}), other representation 
+to the previous decision rule is possible:
+%
+\begin{multline}
+\mathrm{Decide} \; \omega_1 \;
+\mathrm{if}  \;
+ p(\lambda|\omega_1) P(\omega_1)
+>
+ p(\lambda|\omega_2) P(\omega_2); \\
+\mathrm{otherwise \; decide} \;
+\omega_2.
+\label{EQ-BAYES-RULE-DECISION}
+\end{multline}
+%
+
+The first form of the decision rule (Equation \ref{EQ-BAYES-RULE-DECISION-POST})
+emphasizes the role of the \emph{a posteriori} probabilities, using the
+homogeneity of the cluster (gathered by $k$-means) in the decision process.
+%-----
+\begin{figure}[tbh]
+\centering
+\psfrag{PLW1}{$P(\lambda|\omega_1)$}
+\psfrag{PLW2}{$P(\lambda|\omega_2)$}
+\psfrag{LAMBDA}{$\lambda$}
+\psfrag{PROB}[bl][bl][1][90]{Probability}
+\includegraphics[scale=.5]{figs/bayesrule.eps}\\
+\caption{\label{FIG-BAYES-RULE-HYPO}Class-conditional probability
+     density functions.  Horizontal axis is represented by $\lambda$
+     and vertical axis is the probability.}
+\end{figure}
+%------------------------
+
+%--------------------------------------------------
+\subsubsection{A hypothetical example}
+%--------------------------------------------------
+Suppose $P(\lambda|\omega_1)$ and $P(\lambda|\omega_2)$ are 
+known, as depicted in Figure \ref{FIG-BAYES-RULE-HYPO}, and
+described by the following expressions:
+%
+\begin{equation}
+P(\lambda|\omega_1) = \frac{\lambda^2 - 2\lambda + 1.1}{1.2}
+\label{EQ-PLW1}
+\end{equation}
+%
+\begin{equation}
+P(\lambda|\omega_2) = \frac{\lambda^2 + 0.1}{1.2}.
+\label{EQ-PLW2}
+\end{equation}
+%
+Although these expressions are hypothetical, it is always
+possible to determine them after SVM training. Knowledge 
+extracted from other similar classification problems can
+help too. Furthermore, for the states of nature, when dealing with 
+classification problems, it is possible to have 20\% of
+the training vectors as support vectors, giving 
+$P(\omega_1) = 0.2$ and $P(\omega_2) = 0.8$.
+
+Using only
+the information that comes from state of nature probability,
+any training set generated by random sampling  
+ contain, on average,  20\% of the original support vectors.
+But, with the Bayes Rule, it is possible to add more information
+to the decision process. Substituting expressions \ref{EQ-PLW1} and
+\ref{EQ-PLW2} in Equation \ref{EQ-BAYES-RULE-DECISION} it is
+possible to determine for which $\lambda$ the state-conditional
+probabilities are equal:
+%
+$$
+ P(\lambda|\omega_1) P(\omega_1) =  P(\lambda|\omega_2) P(\omega_2)
+$$
+%$$
+%\frac{\lambda^2 - 2\lambda + 1.1}{1.2}0.2 = \frac{\lambda^2 + 0.1}{1.2}0.8
+%$$
+whose solution is $\lambda = 0.25$.
+
+Using the Bayes Rule, training vectors that come from 
+clusters with $\lambda < 0.25$ are considered as likely support vectors 
+and as ordinary vectors when $\lambda > 0.25$.
+The decision is only based on the state of nature probabilities 
+for $\lambda = 0.5$, where $P(\lambda|\omega_1) = P(\lambda|\omega_2)$.
+Thus, a modified re-sampling method may be developed to take
+advantage of  clusters with
+$\lambda < 0.25$, increasing the number of vectors with large probability
+of becoming support vector.
+%--------------------------------------------------
+\subsection{A measure for boundary estimation by $k$-means}
+%--------------------------------------------------
+Let us define an expression for the homogeneity of the cluster
+($\lambda$) and, using a two class example, to make
+features of the Bayes rule clear for boundary detection with
+$k$-means. The following expression will be used:
+%
+\begin{equation}
+\lambda_j = 
+\frac{|\mathbf{1}^T\mathbf{Y}_j|}
+{\mathbf{Y}_j^T\mathbf{Y}_j}
+\label{SVMKM-FEATURE-DEF}
+\end{equation}
+%
+where index $j$ indicates the cluster $c_j$, $\mathbf{Y}_j$ is a column
+vector with the targets of those vectors that belong to the cluster $c_j$
+($\mathbf{Y}_j = \{y_i \;|\; \mathbf{x}_i \in c_j\}$) and $\mathbf 1$
+is a column vector with only ones and with the same length of
+$\mathbf{Y}_j$ (valid class labels are only $\pm 1$).
+Equivalently, the following expression is valid:
+%
+\begin{equation}
+\lambda_j = 
+\frac{\left|\sum\limits_{i \in c_j}y_i\right|}
+{\sum\limits_{i \in c_j}|y_i|}.
+\label{SVMKM-FEATURE-DEF-2}
+\end{equation}
+%
+With this expression, mixed clusters have $\lambda$ values in the
+range $[0,1)$, where zero denotes a cluster with maximum mixed
+situation (fifty-fifty), and non-mixed clusters have $\lambda$
+values equal to one.
+
+With histograms for representing the probability densities 
+and a two class example it is possible to
+understand the relation $P(\omega_i|\lambda)$, that is, to 
+explain how mixed clusters can be used to give a estimation of likely
+support vectors (or vectors in the boundary region).  A training set
+with 250 vectors with dimension 2 in which 100 vectors belonging to
+class ($-1$) and 150 vectors to class ($+1$) will be used. The ($-1$)
+class has its vectors distributed around the centers (1,1) and (5,5),
+with standard deviation 0.8 and according to a Gaussian distribution.
+The class ($+1$) has its centers around (1,5), (5,1) and (3,3), with
+the same standard deviation and distribution used in class ($-1$). The
+data set and separation hyper-plane for this experiment are
+illustrated in Figure \ref{FIG-BAYESDEMODATA}.  Support vectors are
+marked with a circle around training vectors.
+
+In this experiment, $k$-means is used for clustering the data set.
+After clustering, clusters are evaluated using Equation
+\ref{SVMKM-FEATURE-DEF}, generating a value $\lambda_j$ for each
+cluster.  All vectors that belong to this cluster are labeled with
+this value.  Finally, real support vector (those obtained from SVM
+training) are confronted with the value of $\lambda$ assigned to them
+after clustering. This procedure will permit to determine from which
+kind of cluster the vectors are coming from.  Since clustering via
+$k$-means it is not deterministic, this process is repeated several
+times and a histogram, showing the relationship between $\lambda$ and
+the vectors are plotted.
+%
+%------------
+\begin{figure}
+\centering
+\includegraphics[scale=.6]{figs/dataexe1.ps}
+\caption{\label{FIG-BAYESDEMODATA}
+         Training set used. Support vectors are marked with a circle
+         around training vectors.}
+\end{figure}
+%----------------------
+\begin{figure}
+\centering
+\psfrag{PW1L}{$P(\omega_1|\lambda)$}
+\psfrag{PW2L}{$P(\omega_2|\lambda)$}
+\psfrag{PL}{$P(\lambda)$}
+\includegraphics[scale=.9]{figs/simul2full-nc30.ps}
+\caption[Bayes rule and $k$-means]
+{\label{FIG-BAYESDEMORESUL-30}
+Histograms for the probability densities
+and pie charts after 50 clusterings in which
+$k$-means was set to search 30 centers.  The $x$ axis of all
+histograms is $\lambda$ and $y$ axis is the frequency for $\lambda$,
+support vectors and non-support vectors for (a), (b) and (c) graphics,
+respectively. For the pie charts, the dark area represents the percentage
+of mixed cluster ($\lambda < 1$) and the light area the percentage of
+non-mixed cluster ($\lambda = 1$). }
+\end{figure}
+%--------------------------------------------
+
+Figure \ref{FIG-BAYESDEMORESUL-30} shows the result
+obtained after 50 clusterings in which $k$-means was set to
+search for 30 centers.  The figure is composed of three pairs of
+graphics, labeled from (a) to (c). Each pair has a histogram and a
+pie chart.  The $x$ axis of all histograms is $\lambda$ and 
+$y$ axis is the frequency for $\lambda$, support vectors and non-support
+vectors for (a), (b) and (c) graphics, respectively. For the pie charts,
+the dark area represents the percentage of mixed clusters ($\lambda <
+1$) and the light area the percentage of non-mixed cluster ($\lambda =
+1$), according to the measure in Equation \ref{SVMKM-FEATURE-DEF}.
+%------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/sv2.ps}
+\caption[Source of the support vectors]
+{Source of the support vectors. $x$ axis denotes the number
+ of clusters and $y$ axis the percentage of  support vectors that came
+ from mixed and non-mixed clusters.}
+\label{FIG-SV2}
+\end{figure}
+%----------------------
+%----------------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/nsv2.ps}
+\caption[Source of the non-support vectors]
+{Source of the non-support vectors. $x$ axis denotes the number
+         of clusters and $y$ axis the percentage of  non 
+         support vectors (dashed line) that came from mixed 
+         and non-mixed clusters.
+         }
+\label{FIG-NSV2}
+\end{figure}
+%--------------------------------------------
+The first pair (a) shows how the homogeneity of the cluster is inferred
+by the measure $\lambda$. In the most cases, clusters are considered as non-mixed,
+an expected result since there is a large area with only one class
+label and small areas with different class labels (Figure
+\ref{FIG-BAYESDEMODATA}). For classification problems, this is a
+frequent situation.
+
+The second pair (b) shows from which kind of clusters the support
+vectors are coming from. Vectors that belong to mixed clusters (with
+$\lambda < 1$) have a large change to become support vectors (87\%) and
+only a small percentage of vectors that belong to non-mixed clusters
+(13\%) became support vectors in this experiment. As will be shown,
+the size and number of clusters influence this number.
+
+The last pair (c) shows from which kind of clusters the non-support
+vectors are coming from. There is a evident predominance of non
+support vectors coming from non-mixed cluster (85\%) whereas only 15\%
+of non support vectors are related to mixed clusters.
+
+Figures \ref{FIG-SV2} and \ref{FIG-NSV2} present the
+proportion of vectors coming from mixed and non-mixed clusters that
+became support vectors (Figure \ref{FIG-SV2}) and that did not become
+support vectors (Figure \ref{FIG-NSV2}).  When the number of clusters
+increases and, consequently, the size and the number of vectors in the
+cluster decreases, the number of mixed clusters with support
+vectors decreases as well. Again, it is an expected result since
+clusters are becoming so small that many of them will hold only one or
+two vectors, probably with the same class label.  On the contrary,
+when there are only few clusters, many of them are mixed clusters
+and contribute to generate support vectors.
+
+As mentioned before, although Bayes rule can be used to model the boundary
+estimation using $k$-means, it is very difficult to define general
+parameters since there is a strong dependency of the spatial
+distribution of the data set.
+%Furthermore, a trade-off between 
+%
+
+% -----------------------------------------------------------------------
+% SIMULATION RESULTS
+% -----------------------------------------------------------------------
+\subsection{Generalization and performance analysis}
+\label{SEC-KM-SPEEDUP}
+
+In the previous section it was shown how $k$-means can be used as a
+boundary detection method. This result is very important for
+evidencing the necessity to consider the structure of SVMs when 
+creating pre-selection strategies.
+However, when taking into account
+the computational cost, the joint application of KM and SVM may
+not be feasible since KM algorithm scales poorly with the
+dimensionality, data set size and number of clusters.
+
+The first step (see item \ref{ITEM-KMSTEP1}, on page
+\pageref{ITEM-KMSTEP1}) in the $k$-means algorithm is the
+initialization of the clusters. Many methods can be used, with
+different computational costs. 
+Furthermore, $k$-means is dependent on
+cluster initialization and it is necessary to be careful when
+choosing the initialization method. Several methods can be found in the
+literature \cite{Meila98,Bradley98, Phanendra93} but the random
+initialization of the clusters is a simple alternative, producing good
+results \cite{PENA9901} and with low computational cost ($O(k)$, 
+where $k$ is the number of clusters).
+
+The computational cost to associate each vector (item
+\ref{ITEM-KMSTEP2}), with their nearest cluster center is $O(pkm)$,
+where $p$ is the number of vectors, $k$ is the number of clusters and
+$m$ is the dimensionality.  Each cluster center is updated
+with a cost of $O(pm)$, the same computational cost to evaluate the
+energy function (items \ref{ITEM-KMSTEP3} and \ref{ITEM-KMSTEP4}) .
+%
+Therefore, the total computational cost for $k$-means can be
+approximated by $\left(O(k) + O(pmk) + O(pm) + O(pm)\right)t=
+O(pmkt)$, where $t$ is the number of $k$-means iterations.
+
+For SVMs, the complexity can vary considerably, depending on which method is
+used. General decomposition methods like SMO have
+$O(qpm)$ as iteration cost to calculate $q$ columns of the kernel matrix, 
+where $q$ is the size of the working set.
+The subproblem takes $O(q^3)$ and it is necessary  $O(pq)$ for
+finding the next working set and update the gradient.
+If the working set is much smaller than $p$, the complexity can be given
+by $O(qpm)$. This cost can be decreased to $O(qp)$ when cache strategies
+are employed to store the kernel matrix.
+%This is for nonlinear SVM. For linear SVM there are
+%special ways to reduce the computational time so $O(lnm)$ is reduced
+%to $O(lm)$.
+
+\label{SEC-SVMKM-ADULTDATABASE}
+Before giving the details of $k$-means drawbacks and possible
+optimizations, it is interesting to carry out a simulation and make
+evident the computational costs involved. For this experiment is used
+the adult database \cite{UCI1998} with 1605 training vectors. The task
+in adult database is to predict whether a household has at least
+$50000$ of income based on 14 other fields in a census form. Eight of
+those fields are categorical, while six are continuous. The six fields
+are quantized into group of five, which yield a total of 123 sparse binary
+features. Adult database is divided into 9 training files, with
+different sizes, ranging from 1605 to 326562 examples. Simulations
+were carried on a Pentium III 750MHz with 128MB of memory, 1982 MIPS
+%of ALU 
+(Dhrystone), 1007 MFLOPS 
+%of FPU 
+(Whetstone)
+% FPU 
+and running on Windows 2000.
+
+The simulation goal is to evaluate how $k$-means and SVM training
+performances are affected by the number of cluster and to check if
+there is a significant performance loss when using the pair $k$-means
+plus SVM. The number of clusters (NC) is varied from 160 to 1444, in
+increments of 80 (10\% to 90\%, with increments of 5\%). For each NC,
+$k$-means is performed over the complete training size and the
+resulting cluster centers are used for training the SVM. To increase
+the reliability, this procedure is repeated 10 times with average and
+variance calculation for all parameters.
+
+Simulation times are depicted in Figure \ref{FIG-ALLTIMES}. Horizontal
+axis represents the number of clusters and vertical axis the time
+consumed, in seconds. The small vertical bars, along the curves,
+indicate standard deviations. The time spent by SVM training without
+previous $k$-means clustering is indicated by the horizontal dashed line.
+The training set size and number of support vectors are indicated in
+Figure \ref{FIG-SETSIZESV}. The support vector growth is linear since
+the number of support vectors for the complete problem is about 675
+ vectors and training set is
+increased linearly. The small vertical bars along the curves indicate
+standard deviations.  Figure \ref{FIG-GENRATE} shows the
+generalization for adult database, in percentage (see Table
+\ref{TAB-ALLTIMES} for details). The small vertical bars along the
+curves indicate standard deviations and SVM's generalization 
+without previous $k$-means clustering is indicated by the horizontal
+dashed line. From Table \ref{TAB-ALLTIMES} it is clear that the joint
+application of KM and SVM is feasible until about 900 clusters, with
+generalization loss smaller than one percent.
+
+The exhaustive characteristic of $k$-means becomes noticeable and its
+high computational cost is evident from Figure \ref{FIG-ALLTIMES}. The
+excessive number of distance calculation (Figure \ref{FIG-DISTCALC}
+and Table \ref{TAB-SWAPS}) is the main reason of its low
+performance, as seen in \cite{Judd96a,Judd96b}. Some strategies using
+inter cluster measurements and partial sums are discussed in
+\cite{Judd96a} to avoid unnecessary distance calculations.
+
+Other interesting characteristic is related to the number of
+swaps. Every time a training pattern changes the cluster that it
+belongs to, during the current iteration, a swap is counted. The
+number of swaps is very high at the first iteration but decreases
+quickly for the subsequent iterations. This behavior is found in other
+work \cite{Fredrik00} and can be used as a convergence criterion
+since it has a narrow relationship with the energy function, becoming
+zero when the (local) minimum is reached. Specifically for the joint
+application of KM and SVM, the generalization is only slightly
+degraded when this kind of early stop for KM is executed with some
+pre-selection strategies explained in the next section. Moreover, in
+high dimensions, data sets tend to be sparse, decreasing the number of
+swaps per iteration and indicating that only the one iteration may
+be used. In these cases, all possible strategies to avoid distance
+calculations do not make sense since they can be employed
+only after saving distance information at
+the first iteration.
+
+%--------------------------------------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/alltimes1d.ps}
+\caption[Performance analysis for KM and SVM: simulation times]
+{Simulation times. Horizontal axis represents the number of
+clusters and vertical axis the time required, in seconds. The small
+vertical bars along the curves indicate standard deviations. The time
+spent by SVM training without previous $k$-means clustering is
+indicated by the horizontal dashed line.}
+\label{FIG-ALLTIMES}
+\end{figure}
+%--------------------------------------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/numvecs1d.ps}
+\caption[Performance analysis for KM and SVM: 
+training set size and number of support vectors]
+{Training set size and number of support vectors. The support
+vector growth is linear since the number of support vectors for the
+complete problem is about 675
+vectors and training set is increased linearly. The small vertical
+bars along the curves indicate standard deviations.}
+\label{FIG-SETSIZESV}
+\end{figure}
+%--------------------------------------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/gene1d.ps}
+\caption[Performance analysis for KM and SVM: generalization]
+{Generalization for adult database, in percentage. The
+small vertical bars along the curves indicate standard deviations and
+SVM's generalization without previous $k$-means clustering is
+indicated by the horizontal dashed line.}
+\label{FIG-GENRATE}
+\end{figure}
+%--------------------------------------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/swaps1d.ps}
+\caption[Performance analysis for KM and SVM: number of swaps]
+{Number of swaps (vertical axis) per iteration (horizontal
+axis). Every time a training pattern changes the cluster that it
+belongs to during the current iteration, a swap is counted.}
+\label{FIG-NUMSWAPS}
+\end{figure}
+%--------------------------------------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/calcdist1d.ps}
+\caption[Performance analysis for KM and SVM: 
+number of distance calculations]
+{Number of distance calculations (vertical axis) per iteration
+(horizontal axis).}
+\label{FIG-DISTCALC}
+\end{figure}
+%--------------------------------------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/itertime1d.ps}
+\caption[Performance analysis for KM and SVM: time consumed]
+{Time consumed (vertical axis) per iteration
+(horizontal axis).}
+\label{FIG-TIMERPERITER}
+\end{figure}
+%--------------------------------------------
+\begin{table}
+\centering
+\caption
+{\label{TAB-ALLTIMES} Simulation summary for adult database for several NCs}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{cccccccc}\hline
+\small NC & \small KM Init & \small KM time & \small SMO time & 
+\small Total time & \small Set size & \small Num SV & Gener \\ 
+\hline
+\scriptsize 160 & \scriptsize $0.06\pm0.01$ & \scriptsize $10.38\pm0.60$ & \scriptsize $1.30\pm0.10$ & \scriptsize $11.68\pm0.66$ & \scriptsize $160.00\pm0.00$ & \scriptsize $66.20\pm6.43$ & \scriptsize $82.70\pm0.41$ \\
+\scriptsize 240 & \scriptsize $0.07\pm0.00$ & \scriptsize $11.75\pm0.45$ & \scriptsize $1.59\pm0.32$ & \scriptsize $13.34\pm0.55$ & \scriptsize $240.00\pm0.00$ & \scriptsize $89.80\pm7.50$ & \scriptsize $83.02\pm0.51$ \\
+\scriptsize 321 & \scriptsize $0.13\pm0.01$ & \scriptsize $13.03\pm0.32$ & \scriptsize $1.93\pm0.34$ & \scriptsize $14.96\pm0.52$ & \scriptsize $320.90\pm0.32$ & \scriptsize $119.70\pm5.89$ & \scriptsize $83.25\pm0.42$ \\
+\scriptsize 401 & \scriptsize $0.14\pm0.01$ & \scriptsize $13.52\pm0.24$ & \scriptsize $2.22\pm0.30$ & \scriptsize $15.74\pm0.33$ & \scriptsize $401.00\pm0.00$ & \scriptsize $152.10\pm9.72$ & \scriptsize $83.39\pm0.38$ \\
+\scriptsize 481 & \scriptsize $0.15\pm0.01$ & \scriptsize $14.67\pm0.31$ & \scriptsize $2.63\pm0.54$ & \scriptsize $17.29\pm0.70$ & \scriptsize $480.50\pm0.71$ & \scriptsize $193.10\pm4.56$ & \scriptsize $83.77\pm0.37$ \\
+\scriptsize 561 & \scriptsize $0.25\pm0.01$ & \scriptsize $16.30\pm0.37$ & \scriptsize $3.19\pm0.46$ & \scriptsize $19.50\pm0.53$ & \scriptsize $560.40\pm0.52$ & \scriptsize $214.60\pm11.52$ & \scriptsize $83.64\pm0.42$ \\
+\scriptsize 642 & \scriptsize $0.26\pm0.01$ & \scriptsize $17.66\pm0.25$ & \scriptsize $4.17\pm0.68$ & \scriptsize $21.83\pm0.79$ & \scriptsize $640.00\pm1.49$ & \scriptsize $247.30\pm9.82$ & \scriptsize $83.98\pm0.34$ \\
+\scriptsize 722 & \scriptsize $0.27\pm0.02$ & \scriptsize $17.85\pm0.19$ & \scriptsize $5.14\pm0.53$ & \scriptsize $22.99\pm0.54$ & \scriptsize $719.80\pm1.14$ & \scriptsize $281.30\pm10.53$ & \scriptsize $83.96\pm0.35$ \\
+\scriptsize 802 & \scriptsize $0.28\pm0.01$ & \scriptsize $18.89\pm0.23$ & \scriptsize $6.75\pm0.80$ & \scriptsize $25.65\pm0.90$ & \scriptsize $798.80\pm1.14$ & \scriptsize $309.80\pm12.92$ & \scriptsize $84.02\pm0.26$ \\
+\scriptsize 882 & \scriptsize $0.28\pm0.01$ & \scriptsize $19.58\pm0.22$ & \scriptsize $8.34\pm3.35$ & \scriptsize $27.92\pm3.37$ & \scriptsize $877.60\pm1.71$ & \scriptsize $341.20\pm11.06$ & \scriptsize $84.14\pm0.32$ \\
+\scriptsize 963 & \scriptsize $0.29\pm0.01$ & \scriptsize $19.67\pm0.18$ & \scriptsize $9.45\pm0.95$ & \scriptsize $29.12\pm0.93$ & \scriptsize $955.20\pm3.88$ & \scriptsize $373.40\pm11.49$ & \scriptsize $84.24\pm0.17$ \\
+\scriptsize 1043 & \scriptsize $0.50\pm0.02$ & \scriptsize $22.36\pm0.23$ & \scriptsize $10.33\pm1.08$ & \scriptsize $32.69\pm1.23$ & \scriptsize $1035.10\pm2.81$ & \scriptsize $405.00\pm9.89$ & \scriptsize $84.07\pm0.23$ \\
+\scriptsize 1123 & \scriptsize $0.50\pm0.02$ & \scriptsize $23.17\pm0.29$ & \scriptsize $12.50\pm1.73$ & \scriptsize $35.68\pm1.87$ & \scriptsize $1111.40\pm2.99$ & \scriptsize $427.40\pm10.76$ & \scriptsize $84.19\pm0.18$ \\
+\scriptsize 1203 & \scriptsize $0.52\pm0.02$ & \scriptsize $23.72\pm0.21$ & \scriptsize $13.67\pm1.17$ & \scriptsize $37.39\pm1.15$ & \scriptsize $1188.10\pm2.47$ & \scriptsize $461.00\pm9.79$ & \scriptsize $84.22\pm0.13$ \\
+\scriptsize 1284 & \scriptsize $0.53\pm0.02$ & \scriptsize $24.37\pm0.21$ & \scriptsize $16.63\pm1.81$ & \scriptsize $41.00\pm1.81$ & \scriptsize $1263.60\pm3.60$ & \scriptsize $484.40\pm10.09$ & \scriptsize $84.31\pm0.31$ \\
+\scriptsize 1364 & \scriptsize $0.53\pm0.01$ & \scriptsize $24.53\pm0.13$ & \scriptsize $17.34\pm2.43$ & \scriptsize $41.87\pm2.36$ & \scriptsize $1336.80\pm3.39$ & \scriptsize $518.20\pm8.53$ & \scriptsize $84.32\pm0.07$ \\
+\scriptsize 1444 & \scriptsize $0.56\pm0.02$ & \scriptsize $24.95\pm0.19$ & \scriptsize $19.63\pm2.07$ & \scriptsize $44.57\pm2.16$ & \scriptsize $1412.90\pm3.93$ & \scriptsize $546.40\pm9.03$ & \scriptsize $84.40\pm0.16$ \\
+\hline
+\end{tabular}
+\end{table}
+%\------------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Number of swaps, distance calculations and
+time consumed per iteration for four different number of clusters]
+{\label{TAB-SWAPS} Number of swaps, distance calculations and
+time consumed per iteration for four different number of clusters. All
+values were rounded to the nearest integers and standard deviation it
+is not represented here}  \renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|c|c|}\hline
+\footnotesize Iter & \multicolumn{3}{|c|}{\footnotesize NC=1444} &  \multicolumn{3}{|c|}{\footnotesize NC=722} & 
+ \multicolumn{3}{|c|}{\footnotesize NC=321} &  \multicolumn{3}{|c|}{\footnotesize NC=160} \\
+\hline
+ & \footnotesize Swaps & \footnotesize Dist & \footnotesize Time & \footnotesize Swaps & \footnotesize Dist & \footnotesize Time  & 
+\footnotesize Swaps & \footnotesize Dist & \footnotesize Time & \footnotesize Swaps & \footnotesize Dist & \footnotesize Time \\
+\hline
+\scriptsize $1$ & \scriptsize $1605$ & \scriptsize $2317620$ & \scriptsize $22$ & \scriptsize $1605$ & \scriptsize $1158810$ & \scriptsize $10$ & \scriptsize $1605$ & \scriptsize $515205$ & \scriptsize $5$ & \scriptsize $1605$ & \scriptsize $256800$ & \scriptsize $2$ \\
+\scriptsize $2$ & \scriptsize $16$ & \scriptsize $220206$ & \scriptsize $2$ & \scriptsize $57$ & \scriptsize $632691$ & \scriptsize $6$ & \scriptsize $148$ & \scriptsize $433992$ & \scriptsize $4$ & \scriptsize $258$ & \scriptsize $243479$ & \scriptsize $2$ \\
+\scriptsize $3$ & \scriptsize $0$ & \scriptsize $13161$ & \scriptsize $0$ & \scriptsize $7$ & \scriptsize $101757$ & \scriptsize $1$ & \scriptsize $43$ & \scriptsize $216836$ & \scriptsize $2$ & \scriptsize $99$ & \scriptsize $194366$ & \scriptsize $2$ \\
+\scriptsize $4$ & \scriptsize $0$ & \scriptsize $321$ & \scriptsize $0$ & \scriptsize $1$ & \scriptsize $19421$ & \scriptsize $0$ & \scriptsize $16$ & \scriptsize $102881$ & \scriptsize $1$ & \scriptsize $48$ & \scriptsize $144129$ & \scriptsize $1$ \\
+\scriptsize $5$ & \scriptsize $0$ & \scriptsize $161$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $3050$ & \scriptsize $0$ & \scriptsize $7$ & \scriptsize $42372$ & \scriptsize $0$ & \scriptsize $26$ & \scriptsize $93572$ & \scriptsize $1$ \\
+\scriptsize $6$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $321$ & \scriptsize $0$ & \scriptsize $3$ & \scriptsize $16371$ & \scriptsize $0$ & \scriptsize $19$ & \scriptsize $59706$ & \scriptsize $1$ \\
+\scriptsize $7$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $1$ & \scriptsize $7062$ & \scriptsize $0$ & \scriptsize $12$ & \scriptsize $42533$ & \scriptsize $0$ \\
+\scriptsize $8$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $2889$ & \scriptsize $0$ & \scriptsize $7$ & \scriptsize $28730$ & \scriptsize $0$ \\
+\scriptsize $9$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $1284$ & \scriptsize $0$ & \scriptsize $4$ & \scriptsize $15890$ & \scriptsize $0$ \\
+\scriptsize $10$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $642$ & \scriptsize $0$ & \scriptsize $3$ & \scriptsize $10914$ & \scriptsize $0$ \\
+\scriptsize $11$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $2$ & \scriptsize $7704$ & \scriptsize $0$ \\
+\scriptsize $12$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $2$ & \scriptsize $4013$ & \scriptsize $0$ \\
+\scriptsize $13$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $1$ & \scriptsize $3050$ & \scriptsize $0$ \\
+\scriptsize $14$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $1445$ & \scriptsize $0$ \\
+\scriptsize $15$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $0$ & \scriptsize $642$ & \scriptsize $0$ \\
+\hline
+\end{tabular}
+\end{table}
+% ---------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Time consumed for different number of
+iterations in the KM training]
+{\label{TAB-ROUNDS-TIME} Time consumed for different number of
+iterations in the KM training. For iteration 0, the time is only the
+KM initialization time}  \renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|}\hline
+\footnotesize NC & 
+\footnotesize Iteration 0 &  
+\footnotesize Iteration 1 & 
+\footnotesize Iteration 2 &  
+\footnotesize Iteration 3 \\
+\hline
+\scriptsize $160$ & \scriptsize $0.08\pm0.01$ & \scriptsize $2.46\pm0.06$ & \scriptsize $4.65\pm0.05$ & \scriptsize $6.48\pm0.11$ \\
+\scriptsize $240$ & \scriptsize $0.09\pm0.00$ & \scriptsize $3.72\pm0.05$ & \scriptsize $6.92\pm0.08$ & \scriptsize $9.02\pm0.21$ \\
+\scriptsize $321$ & \scriptsize $0.15\pm0.01$ & \scriptsize $4.99\pm0.01$ & \scriptsize $9.09\pm0.10$ & \scriptsize $11.14\pm0.17$ \\
+\scriptsize $401$ & \scriptsize $0.16\pm0.01$ & \scriptsize $5.97\pm0.01$ & \scriptsize $10.53\pm0.18$ & \scriptsize $12.29\pm0.11$ \\
+\scriptsize $481$ & \scriptsize $0.17\pm0.01$ & \scriptsize $7.11\pm0.01$ & \scriptsize $12.09\pm0.11$ & \scriptsize $13.74\pm0.16$ \\
+\scriptsize $561$ & \scriptsize $0.27\pm0.01$ & \scriptsize $8.86\pm0.29$ & \scriptsize $14.66\pm0.96$ & \scriptsize $15.78\pm0.19$ \\
+\scriptsize $642$ & \scriptsize $0.37\pm0.27$ & \scriptsize $9.95\pm0.05$ & \scriptsize $15.95\pm0.44$ & \scriptsize $17.01\pm0.20$ \\
+\scriptsize $722$ & \scriptsize $0.42\pm0.29$ & \scriptsize $10.81\pm0.39$ & \scriptsize $16.57\pm0.08$ & \scriptsize $17.43\pm0.21$ \\
+\scriptsize $802$ & \scriptsize $0.37\pm0.16$ & \scriptsize $11.89\pm0.09$ & \scriptsize $17.66\pm0.14$ & \scriptsize $18.94\pm1.69$ \\
+\scriptsize $882$ & \scriptsize $0.31\pm0.01$ & \scriptsize $13.07\pm0.25$ & \scriptsize $18.73\pm0.09$ & \scriptsize $19.37\pm0.19$ \\
+\scriptsize $963$ & \scriptsize $0.32\pm0.01$ & \scriptsize $13.65\pm0.02$ & \scriptsize $19.15\pm0.56$ & \scriptsize $19.47\pm0.12$ \\
+\scriptsize $1043$ & \scriptsize $0.57\pm0.20$ & \scriptsize $16.30\pm0.23$ & \scriptsize $21.81\pm0.45$ & \scriptsize $22.31\pm0.33$ \\
+\scriptsize $1123$ & \scriptsize $0.58\pm0.21$ & \scriptsize $17.55\pm0.07$ & \scriptsize $22.66\pm0.22$ & \scriptsize $23.04\pm0.18$ \\
+\scriptsize $1203$ & \scriptsize $0.54\pm0.02$ & \scriptsize $18.73\pm0.02$ & \scriptsize $23.31\pm0.17$ & \scriptsize $23.69\pm0.12$ \\
+\scriptsize $1284$ & \scriptsize $0.55\pm0.02$ & \scriptsize $20.06\pm0.04$ & \scriptsize $23.92\pm0.10$ & \scriptsize $24.39\pm0.15$ \\
+\scriptsize $1364$ & \scriptsize $0.54\pm0.01$ & \scriptsize $21.19\pm0.04$ & \scriptsize $24.35\pm0.14$ & \scriptsize $24.65\pm0.12$ \\
+\scriptsize $1444$ & \scriptsize $0.57\pm0.01$ & \scriptsize $22.32\pm0.02$ & \scriptsize $24.56\pm0.10$ & \scriptsize $24.94\pm0.05$ \\
+\hline
+\end{tabular}
+\end{table}
+%---------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Generalization for different number of iterations
+in the KM training]
+{\label{TAB-ROUNDS-GEN} Generalization for different number of iterations
+in the KM training. Iteration 0 is understood as random sampling over the training set}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|}\hline
+\footnotesize NC & 
+\footnotesize Iteration 0 &  
+\footnotesize Iteration 1 & 
+\footnotesize Iteration 2 &  
+\footnotesize Iteration 3 \\
+\hline
+\scriptsize $160$ & \scriptsize $63.05\pm21.62$ & \scriptsize $82.80\pm0.46$ & \scriptsize $82.70\pm0.61$ & \scriptsize $82.68\pm0.46$ \\
+\scriptsize $240$ & \scriptsize $50.23\pm27.99$ & \scriptsize $82.97\pm0.40$ & \scriptsize $83.05\pm0.51$ & \scriptsize $83.05\pm0.25$ \\
+\scriptsize $321$ & \scriptsize $64.33\pm19.98$ & \scriptsize $83.20\pm0.54$ & \scriptsize $83.25\pm0.70$ & \scriptsize $83.56\pm0.40$ \\
+\scriptsize $401$ & \scriptsize $44.14\pm22.38$ & \scriptsize $83.45\pm0.32$ & \scriptsize $83.37\pm0.46$ & \scriptsize $83.33\pm0.44$ \\
+\scriptsize $481$ & \scriptsize $77.23\pm1.31$ & \scriptsize $83.63\pm0.31$ & \scriptsize $83.62\pm0.42$ & \scriptsize $83.63\pm0.32$ \\
+\scriptsize $561$ & \scriptsize $60.29\pm19.86$ & \scriptsize $83.79\pm0.42$ & \scriptsize $83.60\pm0.35$ & \scriptsize $83.62\pm0.58$ \\
+\scriptsize $642$ & \scriptsize $68.92\pm10.69$ & \scriptsize $83.97\pm0.39$ & \scriptsize $83.75\pm0.24$ & \scriptsize $83.83\pm0.35$ \\
+\scriptsize $722$ & \scriptsize $71.09\pm16.46$ & \scriptsize $83.99\pm0.27$ & \scriptsize $84.02\pm0.34$ & \scriptsize $83.92\pm0.35$ \\
+\scriptsize $802$ & \scriptsize $53.76\pm25.95$ & \scriptsize $84.04\pm0.31$ & \scriptsize $83.87\pm0.53$ & \scriptsize $84.08\pm0.32$ \\
+\scriptsize $882$ & \scriptsize $79.47\pm2.00$ & \scriptsize $84.20\pm0.26$ & \scriptsize $84.11\pm0.31$ & \scriptsize $84.08\pm0.22$ \\
+\scriptsize $963$ & \scriptsize $79.83\pm1.85$ & \scriptsize $84.14\pm0.30$ & \scriptsize $84.14\pm0.30$ & \scriptsize $84.20\pm0.23$ \\
+\scriptsize $1043$ & \scriptsize $81.47\pm1.66$ & \scriptsize $84.17\pm0.37$ & \scriptsize $84.07\pm0.40$ & \scriptsize $84.25\pm0.22$ \\
+\scriptsize $1123$ & \scriptsize $81.02\pm1.53$ & \scriptsize $84.26\pm0.24$ & \scriptsize $84.31\pm0.22$ & \scriptsize $84.44\pm0.27$ \\
+\scriptsize $1203$ & \scriptsize $80.88\pm1.10$ & \scriptsize $84.37\pm0.18$ & \scriptsize $84.34\pm0.19$ & \scriptsize $84.35\pm0.24$ \\
+\scriptsize $1284$ & \scriptsize $82.07\pm1.64$ & \scriptsize $84.31\pm0.16$ & \scriptsize $84.32\pm0.22$ & \scriptsize $84.35\pm0.23$ \\
+\scriptsize $1364$ & \scriptsize $80.82\pm2.25$ & \scriptsize $84.35\pm0.16$ & \scriptsize $84.34\pm0.15$ & \scriptsize $84.39\pm0.14$ \\
+\scriptsize $1444$ & \scriptsize $81.65\pm1.88$ & \scriptsize $84.35\pm0.15$ & \scriptsize $84.37\pm0.17$ & \scriptsize $84.34\pm0.16$ \\
+\hline
+\end{tabular}
+\end{table}
+%--------------------------------------------
+
+\clearpage
+
+Using the number of KM iterations as a stop criterion, the
+previous experiment was repeated but with different number of iterations
+for KM. Stopping criterion equals to zero means 
+just the random sampling over the dataset, choosing exactly the
+number of cluster centers proposed. This is helpful to analyze the
+relevance of the joint application of KM and SVM
+since zero as number of iterations for KM is,
+theoretically, the worst pre-selection process.
+
+In Figures \ref{FIG-ROUNDS-TIME} and \ref{FIG-ROUNDS-GEN} are shown
+the results for this simulation. As expected, KM with zero iteration (random
+sampling) has the smallest clustering time (only initialization time)
+and the worst generalization, even when 1444 centers are
+considered. 
+After three rounds (Tables \ref{TAB-ROUNDS-TIME} and \ref{TAB-ROUNDS-GEN}),
+one can conclude that, without loss in the generalization capability, one
+iteration is enough to have good performance. As a consequence, the
+computational costs is reduced from $O(pmkt)$ to $O(pmk)$ ($t=1$).
+Since $p$ (number of vectors) and $k$ (number of
+clusters) are fixed, the next point to attack is the dimensionality
+reduction ($m$) or, in other words, the distance calculation cost.
+
+There are several methods for dimensionality reduction, divided into
+two main categories \cite{Pudil94,Fukunaga72}: feature selection and
+feature extraction. The first one reduces the dimensionality by selecting
+a subset of the original features and discarding the remaining ones. The
+second category uses all data features to compute the dimensionality
+reduction by transforming the original vector space into a reduced new
+one. The most frequently used techniques according to \cite{WebbA99} are
+Principal Component Analysis (PCA), 
+Factor Analysis (FA), of which PCA is a particular case; Statistical
+techniques and Kohonen´s Self Organizing Maps (SOM) \cite{HAYKIN9901}.
+
+% Notacao original -> notacao neste artigo
+%
+% n (dimensao original) -> m
+% m (numero de vetores) -> n
+% d (dimensao reduzida) -> d
+%
+%
+% Since the time complexity is the main topic of the present proposal, 
+Time complexity for PCA using Householder-QR technique or SVD
+(Singular Value Decomposition) \cite{NumRecipes88} is $O(pm^2+m^3)$
+and $O(pm^2+dm^2)$ when using Hotelling´s power method
+\cite{Partridge97}. Using neural networks with Hebbian learning rules
+\cite{Diamantaras96} can decrease this complexity to $O(pmd)$ for
+determining $d$ principal components of $m$ dimensional
+data. Unfortunately, all these methods have considerable computational
+cost and are inappropriate for the present situation.
+Using ideas extracted from \cite{Fuka0101}, two efficient techniques
+were developed:
+%----
+\begin{description}
+\item[Feature selection:] It is based on removal of features whose
+frequencies are less than a defined threshold value. Starting from the
+first feature, each feature is scanned, for all training vectors. The
+number of non zero values present in the training set for each feature
+is saved.  Only those features with at least $t_h$ non zero values are
+considered in the distance calculation. 
+%This value do not represent a
+%significant amount in the distance calculation if the training set has
+%several vectors with values near zero for the same feature, even more
+%when dealing with large feature vectors. 
+The initialization cost for
+this method is $O(pm)$ and $k$-means cost is decreased to $O(kpd)$,
+with $d < m$.
+\item[Feature extraction:] In this method, several features are
+grouped (as clusters) into a new one. The new feature vector is
+created by computing average values for each cluster formed.  This
+procedure is straightforward, only grouping neighbor features and with
+computational cost given by $O(pd(m/d)) = O(pm)$. Computational cost
+of $k$-means is decreased to $O(kpd)$, with $d < m$. If the new vector
+size ($d$) is not a divisor of $m$, the remaining of division is
+distributed for the $r$ first clusters ($r = m (\mod d)$).
+\end{description}
+%----
+The proposed methods above are faster when performing the dimensionality
+reduction, with a small increase in the initialization time. Table
+\ref{TAB-FEATSEL} shows the training time decrease when using
+feature selection method. The number of clusters were fixed in $321$
+($20$\% of original tranining set size), $1043$ (last feasible value
+for the joint application of KM and SVM) and $1364$ ($85$\% of
+original training set size). In Table \ref{TAB-FEATEXT} it is presented the
+results for feature extraction method. Both methods provide very
+similar generalization rates, with a slight tendency to choose feature
+selection methods. As expected, simulation time is much smaller (see
+Table \ref{TAB-ALLTIMES} for a comparison).
+
+To choose between feature selection and feature extraction it is
+necessary to know how training vectors are organized and their
+source.
+When training vectors have many features near zero (or other value,
+since a linear operation to transform this repeated
+value into zero can be performed) feature selection is recommended.
+Feature extraction is
+appropriate for vectors related to physical process, with small
+first order derivative. Time series and images are good examples.
+
+It is important to remember that a satisfatory generalization may not be
+reached in some cases. This will depend on how much the decision
+surface is changed when the new training set is defined. In this
+situation, it is necessary to tune the SVM's parameters again.
+Although each training set could have a specific behavior when KM and
+SVM are applied together, some general rules can be generated:
+%---
+\begin{itemize}
+\item It is not necessary to reach the minimum with $k$-means neither
+use complex methods to reduce the dimensionality: SVM can overcome
+these simplifications. 
+\item The number of cluster can not be very small, since the
+generalization is degraded and not so large, due to the
+computational cost.
+\item The use of the feature extraction or selection 
+  is dependent on the data
+  set characteristics. For adult database, feature selection is
+  better since training vector have a lot of features with 
+  values equal to zero.
+\end{itemize}
+% --
+The knowledge extracted from this section will be employed with
+several pre-selection methods based on $k$-means for SVM training.
+
+%--------------------------------------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/alltimes1e.ps}
+\caption[Simulation times for only one $k$-means iteration]
+{Simulation times for only one $k$-means iteration. Horizontal
+axis represents the number of clusters and vertical axis the time
+spent, in seconds. The small vertical bars along the curves
+indicate standard deviations and time spent by SVM training without
+previous $k$-means clustering is indicated by the horizontal dashed line.}
+\label{FIG-ALLTIMES1KM}
+\end{figure}
+%--------------------------------------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/gene1e.ps}
+\caption[Generalization for adult database]
+{Generalization for adult database, in percentage. 
+Horizontal axis represents the number of clusters and 
+vertical axis the generalization.
+The small vertical bars along the curves indicate standard deviations and
+SVM's generalization without previous $k$-means clustering is
+indicated by the horizontal dashed line. Only one $k$-means iteration was
+executed.}
+\label{FIG-GENRATE1KM}
+\end{figure}
+%--------------------------------------------
+%--------------------------------------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/timestopn.ps}
+\caption[Time spent for different number of iterations in the KM
+training]
+{Time consumed for different number of iterations in the KM
+training. 
+Horizontal axis represents the number of clusters and 
+vertical axis the time consumed, in seconds.
+For round 0, the time is only the initialization time.}
+\label{FIG-ROUNDS-TIME}
+\end{figure}
+%--------------------------------------------
+\begin{figure}
+\centering
+\includegraphics[scale=.5]{figs/genstopn.ps}
+\caption[Generalization for different number of iterations in the KM
+training]
+{Generalization for different number of iterations in the KM
+training. 
+Horizontal axis represents the number of clusters and 
+vertical axis the generalization.
+Round 0 is the same as performing random sampling over the training
+set.}
+\label{FIG-ROUNDS-GEN}
+\end{figure}
+%--------------------------------------------
+
+
+% ----------------------------------------------------------
+\begin{table}
+\centering
+\caption{\label{TAB-FEATSEL} Generalization and training times,
+in seconds, for feature selection method using 321, 1043 and 1364 clusters}  
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}\hline
+\multicolumn{9}{|c|}{\small NC = 321} \\ \hline
+\footnotesize $t_h$ & 
+\footnotesize Num &  
+\footnotesize Init & 
+\footnotesize KM &  
+\footnotesize SMO &
+\footnotesize Total &  
+\footnotesize Set &  
+\footnotesize Num &  
+\footnotesize Gener \\
+\footnotesize & 
+\footnotesize features &  
+\footnotesize time & 
+\footnotesize time &  
+\footnotesize time &
+\footnotesize time &  
+\footnotesize size &  
+\footnotesize SV &  
+\footnotesize  \\ \hline
+\scriptsize 1 & \scriptsize 113 & \scriptsize $0.20\pm0.01$ & \scriptsize $3.37\pm0.02$ & \scriptsize $1.60\pm0.29$ & \scriptsize $4.96\pm0.30$ & \scriptsize $319.20\pm0.63$ & \scriptsize $146.20\pm7.41$ & \scriptsize $82.61\pm0.88$ \\
+\scriptsize 2 & \scriptsize 104 & \scriptsize $0.20\pm0.01$ & \scriptsize $3.12\pm0.01$ & \scriptsize $1.46\pm0.20$ & \scriptsize $4.58\pm0.20$ & \scriptsize $318.50\pm1.65$ & \scriptsize $142.00\pm12.99$ & \scriptsize $82.49\pm1.11$ \\
+\scriptsize 5 & \scriptsize 90 & \scriptsize $0.19\pm0.01$ & \scriptsize $2.74\pm0.01$ & \scriptsize $1.59\pm0.23$ & \scriptsize $4.33\pm0.24$ & \scriptsize $318.60\pm1.17$ & \scriptsize $146.80\pm9.62$ & \scriptsize $82.74\pm0.87$ \\
+\scriptsize 8 & \scriptsize 79 & \scriptsize $0.18\pm0.01$ & \scriptsize $2.46\pm0.01$ & \scriptsize $1.48\pm0.34$ & \scriptsize $3.94\pm0.34$ & \scriptsize $319.10\pm0.74$ & \scriptsize $142.30\pm9.31$ & \scriptsize $82.81\pm0.92$ \\
+\scriptsize 25 & \scriptsize 71 & \scriptsize $0.18\pm0.01$ & \scriptsize $2.24\pm0.01$ & \scriptsize $1.66\pm0.24$ & \scriptsize $3.91\pm0.24$ & \scriptsize $318.60\pm1.78$ & \scriptsize $147.40\pm5.93$ & \scriptsize $83.06\pm0.47$ \\
+\scriptsize 50 & \scriptsize 61 & \scriptsize $0.17\pm0.01$ & \scriptsize $1.97\pm0.02$ & \scriptsize $1.69\pm0.32$ & \scriptsize $3.66\pm0.32$ & \scriptsize $319.00\pm1.49$ & \scriptsize $140.20\pm7.77$ & \scriptsize $82.59\pm0.75$ \\
+\scriptsize 75 & \scriptsize 53 & \scriptsize $0.17\pm0.01$ & \scriptsize $1.75\pm0.01$ & \scriptsize $1.57\pm0.29$ & \scriptsize $3.31\pm0.28$ & \scriptsize $319.10\pm1.45$ & \scriptsize $140.60\pm9.89$ & \scriptsize $82.51\pm0.72$ \\
+\scriptsize 150 & \scriptsize 40 & \scriptsize $0.16\pm0.01$ & \scriptsize $1.35\pm0.01$ & \scriptsize $1.59\pm0.24$ & \scriptsize $2.94\pm0.24$ & \scriptsize $317.80\pm1.32$ & \scriptsize $139.80\pm11.62$ & \scriptsize $82.68\pm0.56$ \\
+\scriptsize 200 & \scriptsize 33 & \scriptsize $0.16\pm0.01$ & \scriptsize $1.21\pm0.01$ & \scriptsize $1.51\pm0.30$ & \scriptsize $2.72\pm0.30$ & \scriptsize $309.90\pm2.92$ & \scriptsize $141.20\pm9.40$ & \scriptsize $82.76\pm0.66$ \\
+\hline
+%\end{tabular}
+%\end{table}
+% ----------------------------------------------------------
+% ----------------------------------------------------------
+%\begin{table}
+%\centering
+%\caption{\label{TAB-FEATSEL-1043} Generalization and traning times for
+%feature selection method using 1043 clusters.}  
+%\renewcommand{\tabcolsep}{3pt}
+%\begin{tabular}{|c|c|c|c|c|c|c|c|c|}\hline
+\multicolumn{9}{|c|}{\small NC = 1043} \\ \hline
+\footnotesize $t_h$ & 
+\footnotesize Num &  
+\footnotesize Init & 
+\footnotesize KM &  
+\footnotesize SMO &
+\footnotesize Total &  
+\footnotesize Set &  
+\footnotesize Num &  
+\footnotesize Gener \\
+\footnotesize & 
+\footnotesize features &  
+\footnotesize time & 
+\footnotesize time &  
+\footnotesize time &
+\footnotesize time &  
+\footnotesize size &  
+\footnotesize SV &  
+\footnotesize  \\ \hline
+\scriptsize 1 & \scriptsize 113 & \scriptsize $0.73\pm0.42$ & \scriptsize $11.00\pm0.55$ & \scriptsize $5.33\pm0.91$ & \scriptsize $16.33\pm0.80$ & \scriptsize $1021.20\pm4.64$ & \scriptsize $444.90\pm9.64$ & \scriptsize $84.29\pm0.25$ \\
+\scriptsize 2 & \scriptsize 104 & \scriptsize $0.59\pm0.03$ & \scriptsize $9.98\pm0.03$ & \scriptsize $5.79\pm0.84$ & \scriptsize $15.77\pm0.84$ & \scriptsize $1020.60\pm2.91$ & \scriptsize $440.80\pm11.79$ & \scriptsize $84.30\pm0.11$ \\
+\scriptsize 5 & \scriptsize 90 & \scriptsize $0.57\pm0.01$ & \scriptsize $8.76\pm0.02$ & \scriptsize $5.39\pm0.43$ & \scriptsize $14.15\pm0.43$ & \scriptsize $1021.20\pm3.49$ & \scriptsize $445.20\pm11.66$ & \scriptsize $84.31\pm0.20$ \\
+\scriptsize 8 & \scriptsize 79 & \scriptsize $0.57\pm0.02$ & \scriptsize $7.87\pm0.03$ & \scriptsize $5.56\pm0.64$ & \scriptsize $13.43\pm0.65$ & \scriptsize $1022.00\pm2.71$ & \scriptsize $437.00\pm10.60$ & \scriptsize $84.34\pm0.20$ \\
+\scriptsize 25 & \scriptsize 71 & \scriptsize $0.57\pm0.02$ & \scriptsize $7.19\pm0.06$ & \scriptsize $6.04\pm1.08$ & \scriptsize $13.23\pm1.07$ & \scriptsize $1021.90\pm3.18$ & \scriptsize $437.60\pm11.29$ & \scriptsize $84.42\pm0.31$ \\
+\scriptsize 50 & \scriptsize 61 & \scriptsize $0.56\pm0.02$ & \scriptsize $6.31\pm0.03$ & \scriptsize $5.70\pm0.83$ & \scriptsize $12.01\pm0.82$ & \scriptsize $1021.10\pm3.70$ & \scriptsize $440.60\pm15.66$ & \scriptsize $84.40\pm0.18$ \\
+\scriptsize 75 & \scriptsize 53 & \scriptsize $0.55\pm0.02$ & \scriptsize $5.58\pm0.03$ & \scriptsize $5.68\pm0.61$ & \scriptsize $11.26\pm0.62$ & \scriptsize $1020.80\pm3.82$ & \scriptsize $439.50\pm9.58$ & \scriptsize $84.38\pm0.28$ \\
+\scriptsize 150 & \scriptsize 40 & \scriptsize $0.68\pm0.42$ & \scriptsize $4.50\pm0.67$ & \scriptsize $5.20\pm0.57$ & \scriptsize $9.70\pm0.90$ & \scriptsize $1009.00\pm4.14$ & \scriptsize $432.00\pm8.83$ & \scriptsize $84.11\pm0.20$ \\
+\scriptsize 200 & \scriptsize 33 & \scriptsize $0.52\pm0.01$ & \scriptsize $3.88\pm0.03$ & \scriptsize $5.18\pm0.79$ & \scriptsize $9.05\pm0.80$ & \scriptsize $943.80\pm4.24$ & \scriptsize $401.80\pm9.69$ & \scriptsize $83.97\pm0.25$ \\
+\hline
+%\end{tabular}
+%\end{table}
+% ----------------------------------------------------------
+%\begin{table}
+%\centering
+%\caption{\label{TAB-FEATSEL-1364} Generalization and traning times for
+%feature selection method using 1364 clusters.}  
+%\renewcommand{\tabcolsep}{3pt}
+%\begin{tabular}{|c|c|c|c|c|c|c|c|c|}\hline
+\multicolumn{9}{|c|}{\small NC = 1364} \\ \hline
+\footnotesize $t_h$ & 
+\footnotesize Num &  
+\footnotesize Init & 
+\footnotesize KM &  
+\footnotesize SMO &
+\footnotesize Total &  
+\footnotesize Set &  
+\footnotesize Num &  
+\footnotesize Gener \\
+\footnotesize & 
+\footnotesize features &  
+\footnotesize time & 
+\footnotesize time &  
+\footnotesize time &
+\footnotesize time &  
+\footnotesize size &  
+\footnotesize SV &  
+\footnotesize  \\ \hline
+\scriptsize 1 & \scriptsize 113 & \scriptsize $0.63\pm0.01$ & \scriptsize $13.98\pm0.02$ & \scriptsize $7.91\pm0.66$ & \scriptsize $21.89\pm0.65$ & \scriptsize $1328.70\pm2.06$ & \scriptsize $563.10\pm8.52$ & \scriptsize $84.51\pm0.12$ \\
+\scriptsize 2 & \scriptsize 104 & \scriptsize $0.64\pm0.01$ & \scriptsize $12.91\pm0.02$ & \scriptsize $8.96\pm1.92$ & \scriptsize $21.87\pm1.91$ & \scriptsize $1328.30\pm2.98$ & \scriptsize $562.10\pm4.86$ & \scriptsize $84.59\pm0.20$ \\
+\scriptsize 5 & \scriptsize 90 & \scriptsize $0.63\pm0.01$ & \scriptsize $11.32\pm0.03$ & \scriptsize $8.87\pm1.24$ & \scriptsize $20.19\pm1.24$ & \scriptsize $1329.70\pm2.21$ & \scriptsize $561.80\pm6.78$ & \scriptsize $84.57\pm0.16$ \\
+\scriptsize 8 & \scriptsize 79 & \scriptsize $0.61\pm0.01$ & \scriptsize $10.14\pm0.02$ & \scriptsize $8.29\pm0.82$ & \scriptsize $18.42\pm0.81$ & \scriptsize $1327.80\pm2.97$ & \scriptsize $566.20\pm13.31$ & \scriptsize $84.57\pm0.13$ \\
+\scriptsize 25 & \scriptsize 71 & \scriptsize $0.61\pm0.01$ & \scriptsize $9.24\pm0.02$ & \scriptsize $9.08\pm1.08$ & \scriptsize $18.31\pm1.09$ & \scriptsize $1329.50\pm3.31$ & \scriptsize $567.30\pm10.50$ & \scriptsize $84.61\pm0.18$ \\
+\scriptsize 50 & \scriptsize 61 & \scriptsize $0.60\pm0.01$ & \scriptsize $8.11\pm0.02$ & \scriptsize $8.44\pm0.81$ & \scriptsize $16.55\pm0.81$ & \scriptsize $1326.50\pm3.98$ & \scriptsize $560.50\pm7.60$ & \scriptsize $84.52\pm0.14$ \\
+\scriptsize 75 & \scriptsize 53 & \scriptsize $0.59\pm0.01$ & \scriptsize $7.15\pm0.02$ & \scriptsize $8.82\pm0.72$ & \scriptsize $15.97\pm0.72$ & \scriptsize $1325.10\pm2.77$ & \scriptsize $562.90\pm7.43$ & \scriptsize $84.52\pm0.11$ \\
+\scriptsize 150 & \scriptsize 40 & \scriptsize $0.58\pm0.01$ & \scriptsize $5.48\pm0.02$ & \scriptsize $7.98\pm0.94$ & \scriptsize $13.46\pm0.94$ & \scriptsize $1303.80\pm3.71$ & \scriptsize $552.60\pm8.13$ & \scriptsize $84.58\pm0.13$ \\
+\scriptsize 200 & \scriptsize 33 & \scriptsize $0.58\pm0.01$ & \scriptsize $5.05\pm0.03$ & \scriptsize $7.41\pm1.09$ & \scriptsize $12.46\pm1.09$ & \scriptsize $1203.20\pm6.63$ & \scriptsize $500.60\pm6.83$ & \scriptsize $84.38\pm0.15$ \\
+\hline
+\end{tabular}
+\end{table}
+% ----------------------------------------------------------
+%
+%
+%
+% ----------------------------------------------------------
+\begin{table}
+\centering
+\caption{\label{TAB-FEATEXT} Generalization and training times,
+in seconds, for feature extraction method using 321, 1043 and 1364 clusters}  
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|c|c|}\hline
+\multicolumn{8}{|c|}{\small NC = 321} \\ \hline
+\footnotesize Num &  
+\footnotesize Init & 
+\footnotesize KM &  
+\footnotesize SMO &
+\footnotesize Total &  
+\footnotesize Set &  
+\footnotesize Num &  
+\footnotesize Gener \\
+\footnotesize features &  
+\footnotesize time & 
+\footnotesize time &  
+\footnotesize time &
+\footnotesize time &  
+\footnotesize size &  
+\footnotesize SV &  
+\footnotesize  \\ \hline
+\scriptsize 113 & \scriptsize $0.18\pm0.00$ & \scriptsize $3.36\pm0.04$ & \scriptsize $1.63\pm0.31$ & \scriptsize $4.99\pm0.31$ & \scriptsize $316.90\pm1.45$ & \scriptsize $141.40\pm7.55$ & \scriptsize $82.73\pm1.16$ \\
+\scriptsize 104 & \scriptsize $0.18\pm0.01$ & \scriptsize $3.10\pm0.01$ & \scriptsize $1.54\pm0.20$ & \scriptsize $4.64\pm0.21$ & \scriptsize $316.50\pm2.01$ & \scriptsize $143.00\pm6.46$ & \scriptsize $82.96\pm0.28$ \\
+\scriptsize 90 & \scriptsize $0.17\pm0.00$ & \scriptsize $2.71\pm0.02$ & \scriptsize $1.42\pm0.28$ & \scriptsize $4.13\pm0.28$ & \scriptsize $314.20\pm3.19$ & \scriptsize $134.70\pm5.81$ & \scriptsize $81.64\pm1.13$ \\
+\scriptsize 79 & \scriptsize $0.17\pm0.00$ & \scriptsize $2.44\pm0.01$ & \scriptsize $1.55\pm0.37$ & \scriptsize $3.98\pm0.36$ & \scriptsize $312.20\pm2.74$ & \scriptsize $138.60\pm5.46$ & \scriptsize $82.56\pm0.67$ \\
+\scriptsize 71 & \scriptsize $0.16\pm0.00$ & \scriptsize $2.22\pm0.01$ & \scriptsize $1.51\pm0.18$ & \scriptsize $3.73\pm0.18$ & \scriptsize $312.10\pm2.69$ & \scriptsize $135.80\pm9.34$ & \scriptsize $82.08\pm0.83$ \\
+\scriptsize 61 & \scriptsize $0.16\pm0.01$ & \scriptsize $1.95\pm0.01$ & \scriptsize $1.60\pm0.24$ & \scriptsize $3.55\pm0.25$ & \scriptsize $299.00\pm4.06$ & \scriptsize $123.70\pm12.87$ & \scriptsize $81.33\pm2.15$ \\
+\scriptsize 53 & \scriptsize $0.16\pm0.01$ & \scriptsize $1.73\pm0.01$ & \scriptsize $1.47\pm0.34$ & \scriptsize $3.19\pm0.34$ & \scriptsize $274.40\pm5.62$ & \scriptsize $120.20\pm6.60$ & \scriptsize $81.06\pm1.67$ \\
+\scriptsize 40 & \scriptsize $0.14\pm0.00$ & \scriptsize $1.34\pm0.03$ & \scriptsize $1.33\pm0.13$ & \scriptsize $2.66\pm0.13$ & \scriptsize $256.10\pm8.86$ & \scriptsize $109.50\pm8.85$ & \scriptsize $81.26\pm1.50$ \\
+\scriptsize 33 & \scriptsize $0.15\pm0.00$ & \scriptsize $1.20\pm0.02$ & \scriptsize $1.43\pm0.17$ & \scriptsize $2.62\pm0.19$ & \scriptsize $245.10\pm6.35$ & \scriptsize $112.10\pm8.99$ & \scriptsize $80.64\pm2.17$ \\
+\hline
+%\end{tabular}
+%\end{table}
+% ----------------------------------------------------------
+% ----------------------------------------------------------
+%\begin{table}
+%\centering
+%\caption{\label{TAB-FEATSEL-1043} Generalization and traning times for
+%feature selection method using 1043 clusters.}  
+%\renewcommand{\tabcolsep}{3pt}
+%\begin{tabular}{|c|c|c|c|c|c|c|c|c|}\hline
+\multicolumn{8}{|c|}{\small NC = 1043} \\ \hline
+\footnotesize Num &  
+\footnotesize Init & 
+\footnotesize KM &  
+\footnotesize SMO &
+\footnotesize Total &  
+\footnotesize Set &  
+\footnotesize Num &  
+\footnotesize Gener \\
+\footnotesize features &  
+\footnotesize time & 
+\footnotesize time &  
+\footnotesize time &
+\footnotesize time &  
+\footnotesize size &  
+\footnotesize SV &  
+\footnotesize  \\ \hline
+\scriptsize 113 & \scriptsize $0.68\pm0.27$ & \scriptsize $10.88\pm0.29$ & \scriptsize $5.22\pm0.70$ & \scriptsize $16.10\pm0.70$ & \scriptsize $997.30\pm4.92$ & \scriptsize $433.70\pm9.24$ & \scriptsize $84.26\pm0.24$ \\
+\scriptsize 104 & \scriptsize $0.58\pm0.02$ & \scriptsize $9.97\pm0.03$ & \scriptsize $5.69\pm0.70$ & \scriptsize $15.66\pm0.72$ & \scriptsize $992.10\pm5.22$ & \scriptsize $425.60\pm12.34$ & \scriptsize $84.12\pm0.20$ \\
+\scriptsize 90 & \scriptsize $0.58\pm0.02$ & \scriptsize $8.77\pm0.03$ & \scriptsize $4.86\pm0.88$ & \scriptsize $13.63\pm0.88$ & \scriptsize $971.70\pm3.40$ & \scriptsize $420.90\pm9.27$ & \scriptsize $84.16\pm0.21$ \\
+\scriptsize 79 & \scriptsize $0.57\pm0.03$ & \scriptsize $7.89\pm0.01$ & \scriptsize $4.93\pm1.19$ & \scriptsize $12.82\pm1.19$ & \scriptsize $951.70\pm6.77$ & \scriptsize $414.90\pm12.38$ & \scriptsize $84.16\pm0.36$ \\
+\scriptsize 71 & \scriptsize $0.54\pm0.01$ & \scriptsize $7.18\pm0.01$ & \scriptsize $4.64\pm0.54$ & \scriptsize $11.83\pm0.54$ & \scriptsize $950.70\pm5.50$ & \scriptsize $403.20\pm8.08$ & \scriptsize $84.04\pm0.38$ \\
+\scriptsize 61 & \scriptsize $0.53\pm0.01$ & \scriptsize $6.41\pm0.04$ & \scriptsize $3.95\pm0.60$ & \scriptsize $10.36\pm0.61$ & \scriptsize $859.90\pm7.81$ & \scriptsize $369.30\pm10.00$ & \scriptsize $84.05\pm0.37$ \\
+\scriptsize 53 & \scriptsize $0.54\pm0.02$ & \scriptsize $5.80\pm0.04$ & \scriptsize $3.26\pm0.35$ & \scriptsize $9.06\pm0.33$ & \scriptsize $748.30\pm8.72$ & \scriptsize $332.80\pm6.30$ & \scriptsize $84.12\pm0.23$ \\
+\scriptsize 40 & \scriptsize $0.64\pm0.35$ & \scriptsize $4.89\pm0.54$ & \scriptsize $2.73\pm0.52$ & \scriptsize $7.62\pm0.81$ & \scriptsize $657.10\pm5.59$ & \scriptsize $279.00\pm7.47$ & \scriptsize $83.81\pm0.40$ \\
+\scriptsize 33 & \scriptsize $0.51\pm0.01$ & \scriptsize $4.28\pm0.04$ & \scriptsize $2.19\pm0.39$ & \scriptsize $6.47\pm0.39$ & \scriptsize $611.70\pm11.83$ & \scriptsize $276.60\pm11.71$ & \scriptsize $83.64\pm0.41$ \\
+\hline
+%\end{tabular}
+%\end{table}
+% ----------------------------------------------------------
+%\begin{table}
+%\centering
+%\caption{\label{TAB-FEATSEL-1364} Generalization and traning times for
+%feature selection method using 1364 clusters.}  
+%\renewcommand{\tabcolsep}{3pt}
+%\begin{tabular}{|c|c|c|c|c|c|c|c|c|}\hline
+\multicolumn{8}{|c|}{\small NC = 1364} \\ \hline
+\footnotesize Num &  
+\footnotesize Init & 
+\footnotesize KM &  
+\footnotesize SMO &
+\footnotesize Total &  
+\footnotesize Set &  
+\footnotesize Num &  
+\footnotesize Gener \\
+\footnotesize features &  
+\footnotesize time & 
+\footnotesize time &  
+\footnotesize time &
+\footnotesize time &  
+\footnotesize size &  
+\footnotesize SV &  
+\footnotesize  \\ \hline
+\scriptsize 113 & \scriptsize $0.62\pm0.03$ & \scriptsize $13.96\pm0.04$ & \scriptsize $8.13\pm1.28$ & \scriptsize $22.09\pm1.28$ & \scriptsize $1290.10\pm6.30$ & \scriptsize $542.90\pm7.36$ & \scriptsize $84.53\pm0.15$ \\
+\scriptsize 104 & \scriptsize $0.62\pm0.01$ & \scriptsize $12.91\pm0.04$ & \scriptsize $8.11\pm1.04$ & \scriptsize $21.02\pm1.07$ & \scriptsize $1286.60\pm5.30$ & \scriptsize $540.00\pm10.39$ & \scriptsize $84.54\pm0.08$ \\
+\scriptsize 90 & \scriptsize $0.62\pm0.02$ & \scriptsize $11.35\pm0.03$ & \scriptsize $7.69\pm1.05$ & \scriptsize $19.04\pm1.04$ & \scriptsize $1244.20\pm5.90$ & \scriptsize $522.30\pm5.38$ & \scriptsize $84.45\pm0.13$ \\
+\scriptsize 79 & \scriptsize $0.61\pm0.02$ & \scriptsize $10.20\pm0.04$ & \scriptsize $8.18\pm1.01$ & \scriptsize $18.38\pm1.02$ & \scriptsize $1221.00\pm6.58$ & \scriptsize $520.30\pm7.10$ & \scriptsize $84.48\pm0.12$ \\
+\scriptsize 71 & \scriptsize $0.60\pm0.02$ & \scriptsize $9.29\pm0.06$ & \scriptsize $7.82\pm1.29$ & \scriptsize $17.11\pm1.29$ & \scriptsize $1222.20\pm5.22$ & \scriptsize $521.20\pm9.41$ & \scriptsize $84.45\pm0.08$ \\
+\scriptsize 61 & \scriptsize $0.59\pm0.02$ & \scriptsize $8.35\pm0.04$ & \scriptsize $6.31\pm0.80$ & \scriptsize $14.65\pm0.79$ & \scriptsize $1081.00\pm5.96$ & \scriptsize $460.20\pm6.96$ & \scriptsize $84.37\pm0.22$ \\
+\scriptsize 53 & \scriptsize $0.59\pm0.02$ & \scriptsize $7.62\pm0.03$ & \scriptsize $4.50\pm0.50$ & \scriptsize $12.11\pm0.51$ & \scriptsize $924.70\pm6.46$ & \scriptsize $402.40\pm8.02$ & \scriptsize $84.33\pm0.18$ \\
+\scriptsize 40 & \scriptsize $0.58\pm0.02$ & \scriptsize $6.10\pm0.03$ & \scriptsize $3.60\pm0.71$ & \scriptsize $9.70\pm0.71$ & \scriptsize $811.50\pm4.67$ & \scriptsize $337.60\pm4.65$ & \scriptsize $84.05\pm0.21$ \\
+\scriptsize 33 & \scriptsize $0.58\pm0.02$ & \scriptsize $5.66\pm0.05$ & \scriptsize $3.33\pm0.39$ & \scriptsize $9.00\pm0.40$ & \scriptsize $741.30\pm5.83$ & \scriptsize $336.70\pm8.62$ & \scriptsize $84.01\pm0.27$ \\
+\hline
+\end{tabular}
+\end{table}
+% ----------------------------------------------------------
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+\subsection{Proposed strategies}
+\label{SEC-PROPOSED-STRATEGIES}
+% ------------------------------------------------------------------------------
+
+As described in the previous sections, the proposed algorithm  works
+with a reduced training data, which is selected from the complete
+training set.  The strategies differ on how the pre-selection of input
+patterns is done, after clustering by $k$-means.  All pre-selection
+heuristics have a common procedure, described below:
+%
+\begin{enumerate}
+\item Define the number $k$ of clusters to be grouped by $k$-means.
+This is a user-defined parameter that will depend on the sparseness of
+the data and on the size of the training set.
+\item Run $k$-means on the entire data set and calculate the centers
+of the $k$ clusters obtained. Techniques described in Section
+\ref{SEC-KM-SPEEDUP} can be applied in this item to speed up
+$k$-means clustering.
+\item Obtain the reduced training set by analyzing each cluster
+individually and by applying a specific pre-selection heuristic.
+\item Train the SVM with the reduced training set.
+\end{enumerate}
+%
+Five pre-selection heuristics are proposed. Their
+names are composed using the base name KM and two letters that
+indicate with kind of action is performed with mixed and non-mixed
+clusters, respectively: [D]iscard all vectors, use only the 
+[C]enter of the cluster or use [A]ll vectors.
+%
+\begin{description}
+%---------------------------------------
+\item[KMDC:] %KM  Hard:\\
+%---------------------------------------
+If the vectors in the cluster have the same class label, only the
+cluster center is used, with the same class label of the vectors.
+If the vectors in the cluster have different class labels,
+including the case of more than two classes, the center and the
+vectors of this cluster are not used to compose the new data set.
+
+This approach is based on the idea that clusters with different
+class labels are near from the hyperplane of separation, so ignoring
+these clusters the generalization may be increased because the margin
+of separation is increased. Training time is expected to be smaller
+since a significant number of vectors are eliminated.
+%---------------------------------------
+\item[KMCC:] %KM  Soft]:\\
+%---------------------------------------
+If the vectors present in the cluster have the same class label,
+including the case of more than two classes, only the center is used,
+with same class label of the vectors.  If the cluster is mixed, only
+the center of the cluster will be used. Its class will be determined
+by the majority class label in the cluster. In case of
+two or more majority classes, the class of the center will be randomly
+chosen between them.
+
+This is the standard application of $k$-means, a fair way to represent
+the clusters only by their centers, lowering the loss of
+information.
+%---------------------------------------
+\item[KMAC:] %KM  Complete]:\\
+%---------------------------------------
+If the vectors in the cluster have the same class label, only the
+cluster's center is used, with the same class label of the vectors.
+If the vectors in the cluster have different class labels, all vectors
+in the cluster will be used to compose the new data set.
+
+This approach is based on the idea that clusters with different
+classes are near from the hyperplane of separation. These are the most
+critical vectors since they are potential support vectors.
+Clusters with same class labels for all vectors are expected to be far
+from the hyperplane and their substitution for cluster's center may not
+cause generalization problems.
+%---------------------------------------
+\item[KMCD:] %KM Hard Margin]:\\
+%---------------------------------------
+If the clusters have all their vectors associated to the same class
+label, the center of cluster and their vectors are discarded.
+It is supposed that these clusters are far from the hyperplane of
+separation and do not carry enough information about class boundaries.
+For cluster with mixed composition (more than one class label) only
+the center of the cluster is used. Its class label is determined by
+the predominant class label.  In case of two or more majority class
+labels, the class label of the center will be randomly chosen between
+them.
+
+This approach is justified since clusters with different
+class labels are most likely to appear near the hyperplane of separation, so it
+is critical to loose information carried by these vectors. Even this
+happens with the others vectors discarded in the mixed cluster 
+(only the center is used), a good performance is
+expected for training time because smaller data set are generated.
+%---------------------------------------
+\item[KMAD:] %KM Soft Margin]:\\
+%---------------------------------------
+If the cluster have all theirs vectors associated to the same class
+label, including the case of more than two classes, the center and the
+vectors of this cluster are discarded.
+For cluster with mixed composition, all vectors inside it are used
+in the new data set.
+
+This approach is justified since clusters with different
+class labels are near from the hyperplane of separation, so these are
+the most critical vectors to have their information lost.  As the
+clusters built of vectors with same classes are expected to be far
+from the hyperplane, their elimination, giving an extreme
+interpretation of KMAC, may cause no generalization problems.
+%---------------------------------------
+\end{description}
+%
+%\begin{tabular}{ccc}
+%\hline
+%Strategy & Mixed centers & Non-mixed centers \\ \hline \hline
+%KMCC & Use center  & Use center   \\
+%KMDC & Discard all & Use Center   \\
+%KMAC & Use all     & Use center   \\
+%KMCD & Use center  & Discard all  \\
+%KMAD & Use all     & Discard all  \\ \hline
+%\end{tabular}
+%
+% -----------------------------------
+% Notacao Bernardo -> Notacao Marcelo
+%
+% KM HARD        -> KMDC
+% KM Soft        -> KMCC
+% KM Complete    -> KMAC
+% KM Hard Margin -> KMCD
+% KM Soft Margin -> KMAD
+% -----------------------------------
+% -------------------------------------------------------------
+\section{Simulations}
+% -------------------------------------------------------------
+
+In this experiment the adult database \cite{UCI1998} with $1605$ 
+vectors was used to compare all pre-selection strategies proposed in section \ref{SEC-PROPOSED-STRATEGIES}. 
+As mentioned before, the task is to predict whether a household has at least
+$50000$ of income based on $14$ other fields in a census form. Eight of
+those fields are categorical, while six are continuous. The six fields
+are quantized into groups of five, which yield a total of $123$ sparse binary
+features. 
+
+Only one iteration was used for $k$-means and
+the number of clusters (NC) were fixed in 20\%, 40\%, 60\% and 80\%
+of the whole dataset, generating 321, 642, 963 and 1284 centers,
+respectively. Three groups of results were generated: in the first
+was not used any dimensionality reduction
+technique, in the second group feature selection is employed with
+$t_h = 200$ and for the third group is used feature extraction with
+a reduced dimension of $d = 71$. For these three groups, the five  
+pre-selection strategies are tested.
+To increase the reliability, each result was repeated 10 times 
+with average and variance calculation for all parameters.
+%--
+Simulations were carried on a Pentium III 750MHz with 128MB of memory, 1982 MIPS
+(Dhrystone), 1007 MFLOPS (Whetstone) and running on Windows 2000.
+In the generalization test were used 9865 vectors.
+
+
+Figure \ref{FIG-RESUL-FINAL-NO-DIMRED} shows the results for 
+the first group of simulations, as a set of eight graphics organized
+from left to right and top to bottom, numbered from 1 to 8, 
+as described in Table \ref{TAB-LEGEND-1}.
+Standard deviations are indicated by vertical bars along the curves 
+but represented only for values larger than 1\% of the average.
+In Tables \ref{TAB-RESUL-FINAL-NO-DIMRED-A} and \ref{TAB-RESUL-FINAL-NO-DIMRED-B}
+all results are summarized , permitting an easy comparison among them.
+%
+\begin{table}
+%\begin{center}
+\centering
+\caption{\label{TAB-LEGEND-1}Figures organization}
+\begin{tabular}{||l|c|c|l||}\hline
+\textbf{Graphic} & \textbf{Position} & $x$ \textbf{axis} & $y$ \textbf{axis} \\ 
+\hline\hline
+KM initialization time & (1) \picpos{1}{.25} & NC & Seconds \\ 
+KM time                & (2) \picpos{2}{.25} & NC & Seconds \\ 
+SVM training time      & (3) \picpos{3}{.25} & NC & Seconds \\ 
+Total time             & (4) \picpos{4}{.25} & NC & Seconds \\ 
+Training set size      & (5) \picpos{5}{.25} & NC & Absolute number \\ 
+SVM generalization     & (6) \picpos{6}{.25} & NC & Percentage \\ 
+Number of SV           & (7) \picpos{7}{.25} & NC & Absolute number \\ 
+SV from mixed clusters & (8) \picpos{8}{.25} & NC & Percentage \\ 
+\hline
+\end{tabular}
+%\end{center}
+\end{table}
+%
+The same structure is used to represent results with feature selection
+as dimensionality reduction method (Figure \ref{FIG-RESUL-FINAL-SELECTION},
+Tables \ref{TAB-RESUL-FINAL-SELECTION-A} and 
+\ref{TAB-RESUL-FINAL-SELECTION-B}) and with feature extraction 
+(Figure \ref{FIG-RESUL-FINAL-EXTRACTION}, Tables \ref{TAB-RESUL-FINAL-EXTRACTION-A}
+and \ref{TAB-RESUL-FINAL-EXTRACTION-B}).
+
+In relation to the NC value, it is important to keep in mind that large numbers
+result in smaller clusters and fewer mixed clusters. The extreme case
+happens when NC is equal to $n$, where all cluster have only one vector.
+The opposite is also true: if $k$-means is set to search small
+NCs, the cluster size becomes larger and several of them are mixed clusters.
+The extreme case now is only one cluster with all vectors inside it.
+%Although there is a big dependency of the spatial data distribution,
+%becoming difficult to proof this for any data set, the
+%arguments are reasonable.
+% -------------------------------------------------------------
+\section{Discussion}
+% -------------------------------------------------------------
+
+\subsection{KM initialization time and KM time}
+
+Inside a simulation group, the KM initialization time does not vary
+significantly for the same number of clusters, 
+since only one algorithm is employed for all pre-selection
+strategies. Among groups, a small difference is noted, depending on 
+the dimensionality reduction method applied. 
+
+The smallest cost 
+belongs to the first group, where the unique task is to choose
+$k$ distinct vectors from the training set to be used as initial 
+cluster centers. If training set vectors were presented always
+in random disposition  this cost would be as low as $O(k)$ but,
+for enhancing the generality, this supposition is not used 
+by the $k$-means program developed. The method employed consist in generating
+$n$ random numbers, indexing each one with a growing label
+starting from 1 and going until $n$. A fast sorting method 
+(heapsort \cite{Ziviane9601,Marin01}) is used to sort these numbers and the
+first $k$ indexes, after sorting, are used for selecting
+the centers. The cost for this operation is 
+$O(p\log p)+O(k) \approx O(p\log p)$.
+
+		
+Second and third group have a additional cost of $O(pm)$, since
+vectors need to be prepared for the chosen dimensionality reduction method.
+Memory allocations are done in this phase as well,
+but their time is not computed into the initialization cost. 
+%In fact, these allocations are responsible for the different
+%initialization times inside same group, when the number of
+%centers is changed. 
+All costs in this phase are summarized below:
+%
+\begin{center}
+\begin{tabular}{|ccc|}
+\hline
+{\bf Method}				& {\bf Cost}						& {\bf Dimension} \\
+\hline
+No reduction 				& $O(p\log p)$					& $d=123$ \\
+Feature selection 	& $O(p\log p) + O(pm)$	& $d=33$ ($t_h=200$) \\
+Feature extraction 	& $O(p\log p) + O(pm)$	& $d=71$ \\
+\hline
+\end{tabular}
+\end{center}
+%
+KM times are consistent with their computational cost, given
+by $O(kpd)$. Feature selection (second simulation group, with $d=33$) 
+has the smaller KM time, followed by feature extraction (third
+simulation group, with $d=71$) and no dimensionality reduction (first
+simulation group, with $d=123$). As expected, all pre-selection
+methods have the same KM time when considering the same simulation
+group and for the same NC.
+
+\subsection{SVM time, training set size and SV}
+
+Depending on the pre-selection strategy chosen, the number of vectors
+used in the SVM training will vary, generating distinct SVM
+training times. Considering SVM computational cost per iteration 
+for SMO as $O(qpm)$, when the number of vectors increases an augment 
+in the training time is expected and vice-versa.
+Observing Graphics (3) and (5) for all groups, a unique exception 
+to this rule seems to be KMAC strategy in the first group. However, the
+standard deviation for KMAC ($NC=321$) is high, indicating that
+it is possible to have KMAC in accordance with the above rule.
+%
+Although a proportional time is presumed, some variations may happen, 
+mainly if the pre-selection strategies applied changes 
+significantly the decision surface, effecting the SVM training performance.
+
+Training set size and number of support vector (Graphics (5) and (7))
+have a straight relationship as well. Depending on how many training
+vectors are selected, the number of SVs varies. If KMAC is not considered,
+this behavior is shared among all pre-selection strategies, for all
+simulation groups. KMAC is really a special case since its pre-selection
+strategy is just based on preserving vectors near decision surface, the
+most likely place to find support vectors, as discussed in 
+Section \ref{SEC-BOUNDARY-ESTIMATION-KM}. As showed in Graphic (7), 
+this aim is reached, with the number of SVs high and nearly 
+constant for KMAC. Other fact that corroborates with this idea is represented
+in Graphic (8): the number of SV that came from mixed clusters is
+really high for KMAC. Even when the number of clusters is increased,
+generating fewer mixed clusters, KMAC has more SV coming from mixed 
+clusters than KMCC, for instance. In KMCD and KMAD strategies, 
+non-mixed clusters are discard so all SV are related to mixed clusters.
+KMDC strategy, on the contrary, discard all mixed clusters and find
+its SV from non-mixed clusters.
+
+\subsection{Generalization and total time}
+
+The ability of KMAC for discovering SVs grants itself two features:
+the slowest pre-selection strategy and the best generalization
+capability. KMAC strategy overcomes the NC parameter and 
+estimates data set boundaries, but requires a large number of vectors.
+Applied together with $k$-means and feature selection, time spent
+by this strategy is over three times less than the original SVM time
+(8.46s for 321 clusters against the original 28s for pure SVM training
+and with high generalization: 84.45\%).
+
+Other stable option to be considered is KMCC, the traditional
+approach: 82.25\% in 2.75s, using NC equal to 321 and feature selection.
+This time is ten times smaller than pure SVM and with slight decrease in
+generalization (pure SVM has a generalization capability of 84.5\%).
+In KMCC strategy is used the standard $k$-means which does not take 
+into account nature of a support vector machine and may ignore many
+probably SVs.
+
+KMCD was the worst method in all simulation groups, a typical case 
+where much information is lost due to the excessive vectors discard:
+for all groups, KMCD has the smallest number of training vectors
+(Graphic (7)). Using feature selection, the best result for KMCD is
+a generalization of 79.87\%, in 2.38s.
+
+KMAD can be considered a improvement in KMCD, collecting more 
+information for its training and obtaining 84.12\% of generalization
+in 7.05s. Unfortunately, KMAD is very sensitive to NC and its 
+generalization decreases quickly when NC grows. Again, the lack 
+of information is evident. 
+
+A very interesting case happens when KMDC is used. The main idea
+behind this strategy is to increase the margins by 
+removing mixed clusters. For small NCs, this goal is not
+reached, since many clusters are mixed (lack of information)
+but, when NC is larger, KMDC shows good results. For
+instance, using the second group of simulation (feature 
+selection) and NC equal to 642, a generalization of
+83.49\% is obtained in 4.37s for KMDC.
+
+% -------------------------------------------------------------
+\section{Conclusion}
+% -------------------------------------------------------------
+
+In this chapter five strategies were proposed to reduce training
+complexity using $k$-means as pre-selection method. 
+These strategies differ on how the pre-selection of input
+patterns is accomplished, after clustering by $k$-means. Some of
+them, like KMAC, have the ability of detecting class boundaries,
+selecting the vectors that are more likely to become support vectors,
+without significant loss of information. 
+Small loss in generalization capacity is introduced, 
+but with large improvement on overall performance.
+In the next chapter, a new method for training 
+SVMs, denoted as SVM-EDR will be presented.  
+%Similarly to KMAC, this is
+%a new way to choose vectors near separation margin but
+%without the computational cost of $k$-means.
+
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Final simulation results without dimensionality reduction (A)]
+{\label{TAB-RESUL-FINAL-NO-DIMRED-A}Final simulation results without 
+dimensionality reduction and one $k$-means iteration (part A)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small KM init time} \\ \hline 
+\scriptsize 321 & \scriptsize $0.12\pm0.01$ & \scriptsize $0.12\pm0.00$ & \scriptsize $0.12\pm0.00$ & \scriptsize $0.14\pm0.03$ & \scriptsize $0.12\pm0.00$ \\\scriptsize 642 & \scriptsize $0.25\pm0.01$ & \scriptsize $0.26\pm0.01$ & \scriptsize $0.26\pm0.02$ & \scriptsize $0.25\pm0.01$ & \scriptsize $0.25\pm0.01$ \\\scriptsize 963 & \scriptsize $0.28\pm0.00$ & \scriptsize $0.29\pm0.01$ & \scriptsize $0.29\pm0.01$ & \scriptsize $0.28\pm0.00$ & \scriptsize $0.28\pm0.00$ \\\scriptsize 1284 & \scriptsize $0.51\pm0.01$ & \scriptsize $0.51\pm0.01$ & \scriptsize $0.51\pm0.00$ & \scriptsize $0.52\pm0.01$ & \scriptsize $0.51\pm0.01$ \\
+\hline \multicolumn{6}{|c|}{\small KM time} \\ \hline 
+\scriptsize 321 & \scriptsize $3.57\pm0.43$ & \scriptsize $3.50\pm0.07$ & \scriptsize $3.47\pm0.08$ & \scriptsize $3.49\pm0.10$ & \scriptsize $3.50\pm0.09$ \\\scriptsize 642 & \scriptsize $6.92\pm0.25$ & \scriptsize $6.91\pm0.24$ & \scriptsize $6.89\pm0.23$ & \scriptsize $6.85\pm0.09$ & \scriptsize $6.93\pm0.27$ \\\scriptsize 963 & \scriptsize $10.20\pm0.02$ & \scriptsize $10.20\pm0.02$ & \scriptsize $10.20\pm0.01$ & \scriptsize $10.20\pm0.02$ & \scriptsize $10.20\pm0.02$ \\\scriptsize 1284 & \scriptsize $13.59\pm0.01$ & \scriptsize $13.59\pm0.01$ & \scriptsize $13.59\pm0.01$ & \scriptsize $13.59\pm0.02$ & \scriptsize $13.59\pm0.02$ \\
+\hline \multicolumn{6}{|c|}{\small SVM time} \\ \hline 
+\scriptsize 321 & \scriptsize $1.50\pm0.22$ & \scriptsize $1.28\pm0.34$ & \scriptsize $7.67\pm1.65$ & \scriptsize $1.21\pm0.16$ & \scriptsize $5.45\pm0.63$ \\\scriptsize 642 & \scriptsize $2.65\pm0.52$ & \scriptsize $1.99\pm0.32$ & \scriptsize $6.60\pm0.48$ & \scriptsize $1.24\pm0.34$ & \scriptsize $2.53\pm0.46$ \\\scriptsize 963 & \scriptsize $5.06\pm1.16$ & \scriptsize $4.17\pm0.85$ & \scriptsize $7.64\pm0.62$ & \scriptsize $1.24\pm0.21$ & \scriptsize $1.77\pm0.32$ \\\scriptsize 1284 & \scriptsize $7.54\pm0.66$ & \scriptsize $7.10\pm0.81$ & \scriptsize $9.59\pm1.12$ & \scriptsize $1.02\pm0.07$ & \scriptsize $1.29\pm0.44$ \\
+\hline \multicolumn{6}{|c|}{\small Total time} \\ \hline 
+\scriptsize 321 & \scriptsize $5.20\pm0.41$ & \scriptsize $4.90\pm0.32$ & \scriptsize $11.26\pm1.65$ & \scriptsize $4.84\pm0.19$ & \scriptsize $9.07\pm0.65$ \\\scriptsize 642 & \scriptsize $9.82\pm0.54$ & \scriptsize $9.15\pm0.44$ & \scriptsize $13.74\pm0.58$ & \scriptsize $8.34\pm0.33$ & \scriptsize $9.70\pm0.56$ \\\scriptsize 963 & \scriptsize $15.55\pm1.17$ & \scriptsize $14.65\pm0.85$ & \scriptsize $18.12\pm0.63$ & \scriptsize $11.72\pm0.20$ & \scriptsize $12.25\pm0.32$ \\\scriptsize 1284 & \scriptsize $21.63\pm0.66$ & \scriptsize $21.20\pm0.81$ & \scriptsize $23.69\pm1.13$ & \scriptsize $15.13\pm0.07$ & \scriptsize $15.39\pm0.45$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Final simulation results without dimensionality reduction (B)]
+{\label{TAB-RESUL-FINAL-NO-DIMRED-B}Final simulation results without 
+dimensionality reduction and one $k$-means iteration (part B)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small Train set size} \\ \hline 
+\scriptsize 321 & \scriptsize $318.60\pm0.97$ & \scriptsize $200.50\pm4.79$ & \scriptsize $1038.90\pm28.87$ & \scriptsize $122.10\pm4.01$ & \scriptsize $842.10\pm18.05$ \\\scriptsize 642 & \scriptsize $633.30\pm2.83$ & \scriptsize $498.00\pm5.81$ & \scriptsize $1066.50\pm22.04$ & \scriptsize $135.30\pm7.38$ & \scriptsize $544.60\pm28.17$ \\\scriptsize 963 & \scriptsize $943.70\pm2.00$ & \scriptsize $832.10\pm10.19$ & \scriptsize $1173.00\pm18.02$ & \scriptsize $114.10\pm8.17$ & \scriptsize $351.40\pm19.20$ \\\scriptsize 1284 & \scriptsize $1253.10\pm4.23$ & \scriptsize $1182.90\pm9.00$ & \scriptsize $1355.70\pm11.02$ & \scriptsize $70.00\pm4.59$ & \scriptsize $167.00\pm13.49$ \\
+\hline \multicolumn{6}{|c|}{\small Generalization} \\ \hline 
+\scriptsize 321 & \scriptsize $82.69\pm0.62$ & \scriptsize $80.46\pm2.07$ & \scriptsize $84.35\pm0.20$ & \scriptsize $77.62\pm1.56$ & \scriptsize $84.30\pm0.24$ \\\scriptsize 642 & \scriptsize $83.61\pm0.42$ & \scriptsize $83.64\pm0.34$ & \scriptsize $84.40\pm0.19$ & \scriptsize $79.54\pm1.88$ & \scriptsize $83.00\pm0.60$ \\\scriptsize 963 & \scriptsize $84.22\pm0.11$ & \scriptsize $84.09\pm0.23$ & \scriptsize $84.59\pm0.14$ & \scriptsize $76.42\pm2.95$ & \scriptsize $81.54\pm1.52$ \\\scriptsize 1284 & \scriptsize $84.44\pm0.25$ & \scriptsize $84.44\pm0.11$ & \scriptsize $84.62\pm0.12$ & \scriptsize $74.03\pm4.80$ & \scriptsize $78.21\pm1.89$ \\
+\hline \multicolumn{6}{|c|}{\small Number of SVs} \\ \hline 
+\scriptsize 321 & \scriptsize $145.50\pm6.10$ & \scriptsize $63.80\pm6.86$ & \scriptsize $630.80\pm9.59$ & \scriptsize $87.90\pm4.25$ & \scriptsize $588.80\pm9.52$ \\\scriptsize 642 & \scriptsize $278.60\pm8.53$ & \scriptsize $183.10\pm6.85$ & \scriptsize $608.30\pm7.60$ & \scriptsize $113.00\pm8.88$ & \scriptsize $444.90\pm18.68$ \\\scriptsize 963 & \scriptsize $407.70\pm10.09$ & \scriptsize $317.30\pm17.64$ & \scriptsize $607.50\pm9.70$ & \scriptsize $97.70\pm13.48$ & \scriptsize $312.90\pm14.53$ \\\scriptsize 1284 & \scriptsize $531.80\pm8.39$ & \scriptsize $474.60\pm13.69$ & \scriptsize $626.50\pm8.55$ & \scriptsize $63.30\pm4.97$ & \scriptsize $159.60\pm11.64$ \\
+\hline \multicolumn{6}{|c|}{\small SVs from mixed clusters} \\ \hline 
+\scriptsize 321 & \scriptsize $59.74\pm3.21$ & \scriptsize $0.00\pm0.00$ & \scriptsize $91.45\pm0.95$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 642 & \scriptsize $38.95\pm1.67$ & \scriptsize $0.00\pm0.00$ & \scriptsize $70.37\pm1.53$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 963 & \scriptsize $22.03\pm1.90$ & \scriptsize $0.00\pm0.00$ & \scriptsize $45.11\pm2.54$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 1284 & \scriptsize $11.34\pm1.20$ & \scriptsize $0.00\pm0.00$ & \scriptsize $22.75\pm1.93$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Final simulation results with feature selection (A)]
+{\label{TAB-RESUL-FINAL-SELECTION-A}Final simulation results with
+feature selection ($t_h=200$) as dimensionality reduction method and one $k$-means iteration
+(part A)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small KM init time} \\ \hline 
+\scriptsize 321 & \scriptsize $0.16\pm0.01$ & \scriptsize $0.16\pm0.01$ & \scriptsize $0.15\pm0.01$ & \scriptsize $0.16\pm0.01$ & \scriptsize $0.15\pm0.00$ \\\scriptsize 642 & \scriptsize $0.28\pm0.00$ & \scriptsize $0.30\pm0.02$ & \scriptsize $0.28\pm0.00$ & \scriptsize $0.28\pm0.01$ & \scriptsize $0.29\pm0.00$ \\\scriptsize 963 & \scriptsize $0.32\pm0.00$ & \scriptsize $0.33\pm0.01$ & \scriptsize $0.32\pm0.01$ & \scriptsize $0.32\pm0.00$ & \scriptsize $0.32\pm0.00$ \\\scriptsize 1284 & \scriptsize $0.55\pm0.00$ & \scriptsize $0.56\pm0.01$ & \scriptsize $0.56\pm0.01$ & \scriptsize $0.55\pm0.01$ & \scriptsize $0.55\pm0.01$ \\
+\hline \multicolumn{6}{|c|}{\small KM time} \\ \hline 
+\scriptsize 321 & \scriptsize $1.03\pm0.00$ & \scriptsize $1.03\pm0.01$ & \scriptsize $1.04\pm0.01$ & \scriptsize $1.04\pm0.01$ & \scriptsize $1.04\pm0.00$ \\\scriptsize 642 & \scriptsize $2.05\pm0.01$ & \scriptsize $2.04\pm0.01$ & \scriptsize $2.05\pm0.01$ & \scriptsize $2.04\pm0.01$ & \scriptsize $2.05\pm0.01$ \\\scriptsize 963 & \scriptsize $3.12\pm0.01$ & \scriptsize $3.12\pm0.01$ & \scriptsize $3.10\pm0.03$ & \scriptsize $3.13\pm0.01$ & \scriptsize $3.12\pm0.01$ \\\scriptsize 1284 & \scriptsize $4.16\pm0.05$ & \scriptsize $4.13\pm0.03$ & \scriptsize $4.13\pm0.04$ & \scriptsize $4.13\pm0.04$ & \scriptsize $4.15\pm0.05$ \\
+\hline \multicolumn{6}{|c|}{\small SVM time} \\ \hline 
+\scriptsize 321 & \scriptsize $1.57\pm0.24$ & \scriptsize $1.30\pm0.38$ & \scriptsize $7.27\pm1.01$ & \scriptsize $1.19\pm0.22$ & \scriptsize $5.86\pm0.83$ \\\scriptsize 642 & \scriptsize $2.07\pm0.20$ & \scriptsize $2.03\pm0.33$ & \scriptsize $7.08\pm0.62$ & \scriptsize $1.26\pm0.15$ & \scriptsize $3.57\pm0.73$ \\\scriptsize 963 & \scriptsize $4.55\pm0.88$ & \scriptsize $3.22\pm0.47$ & \scriptsize $7.52\pm0.89$ & \scriptsize $1.33\pm0.32$ & \scriptsize $1.96\pm0.30$ \\\scriptsize 1284 & \scriptsize $6.34\pm0.91$ & \scriptsize $5.88\pm0.88$ & \scriptsize $8.98\pm1.31$ & \scriptsize $1.06\pm0.12$ & \scriptsize $1.41\pm0.21$ \\
+\hline \multicolumn{6}{|c|}{\small Total time} \\ \hline 
+\scriptsize 321 & \scriptsize $2.75\pm0.25$ & \scriptsize $2.49\pm0.38$ & \scriptsize $8.46\pm1.01$ & \scriptsize $2.38\pm0.22$ & \scriptsize $7.05\pm0.84$ \\\scriptsize 642 & \scriptsize $4.40\pm0.20$ & \scriptsize $4.37\pm0.33$ & \scriptsize $9.41\pm0.62$ & \scriptsize $3.58\pm0.15$ & \scriptsize $5.90\pm0.73$ \\\scriptsize 963 & \scriptsize $7.99\pm0.88$ & \scriptsize $6.67\pm0.47$ & \scriptsize $10.95\pm0.90$ & \scriptsize $4.77\pm0.32$ & \scriptsize $5.40\pm0.30$ \\\scriptsize 1284 & \scriptsize $11.05\pm0.90$ & \scriptsize $10.57\pm0.87$ & \scriptsize $13.67\pm1.30$ & \scriptsize $5.75\pm0.11$ & \scriptsize $6.11\pm0.20$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Final simulation results with feature selection (B)]
+{\label{TAB-RESUL-FINAL-SELECTION-B}Final simulation results with
+feature selection ($t_h=200$) as dimensionality reduction method and one $k$-means iteration
+(part B)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small Train set size} \\ \hline 
+\scriptsize 321 & \scriptsize $307.80\pm4.05$ & \scriptsize $176.40\pm7.32$ & \scriptsize $1046.60\pm18.57$ & \scriptsize $132.50\pm6.11$ & \scriptsize $877.90\pm13.63$ \\\scriptsize 642 & \scriptsize $602.80\pm3.94$ & \scriptsize $449.00\pm5.98$ & \scriptsize $1054.10\pm17.72$ & \scriptsize $148.40\pm3.57$ & \scriptsize $601.80\pm24.09$ \\\scriptsize 963 & \scriptsize $877.50\pm4.65$ & \scriptsize $742.10\pm8.16$ & \scriptsize $1159.50\pm10.11$ & \scriptsize $132.00\pm5.60$ & \scriptsize $410.00\pm22.26$ \\\scriptsize 1284 & \scriptsize $1136.10\pm7.81$ & \scriptsize $1048.70\pm9.23$ & \scriptsize $1295.00\pm7.87$ & \scriptsize $94.80\pm5.83$ & \scriptsize $255.10\pm4.91$ \\
+\hline \multicolumn{6}{|c|}{\small Generalization} \\ \hline 
+\scriptsize 321 & \scriptsize $82.25\pm1.92$ & \scriptsize $80.26\pm1.75$ & \scriptsize $84.45\pm0.16$ & \scriptsize $79.87\pm1.97$ & \scriptsize $84.12\pm0.20$ \\\scriptsize 642 & \scriptsize $83.67\pm0.34$ & \scriptsize $83.49\pm0.56$ & \scriptsize $84.49\pm0.13$ & \scriptsize $78.51\pm1.83$ & \scriptsize $83.05\pm0.62$ \\\scriptsize 963 & \scriptsize $84.06\pm0.24$ & \scriptsize $83.85\pm0.34$ & \scriptsize $84.48\pm0.15$ & \scriptsize $76.70\pm0.71$ & \scriptsize $81.88\pm1.27$ \\\scriptsize 1284 & \scriptsize $84.30\pm0.18$ & \scriptsize $84.34\pm0.16$ & \scriptsize $84.60\pm0.08$ & \scriptsize $65.87\pm15.24$ & \scriptsize $77.66\pm1.76$ \\
+\hline \multicolumn{6}{|c|}{\small Number of SVs} \\ \hline 
+\scriptsize 321 & \scriptsize $134.00\pm9.71$ & \scriptsize $53.30\pm8.12$ & \scriptsize $634.30\pm6.22$ & \scriptsize $94.30\pm6.70$ & \scriptsize $602.90\pm4.58$ \\\scriptsize 642 & \scriptsize $264.00\pm9.38$ & \scriptsize $153.30\pm13.78$ & \scriptsize $608.80\pm5.65$ & \scriptsize $124.20\pm7.91$ & \scriptsize $486.50\pm16.19$ \\\scriptsize 963 & \scriptsize $377.40\pm10.70$ & \scriptsize $265.40\pm13.33$ & \scriptsize $600.80\pm7.18$ & \scriptsize $114.20\pm9.94$ & \scriptsize $360.90\pm21.79$ \\\scriptsize 1284 & \scriptsize $478.50\pm6.72$ & \scriptsize $396.10\pm13.81$ & \scriptsize $612.20\pm3.77$ & \scriptsize $87.10\pm6.95$ & \scriptsize $236.20\pm5.31$ \\
+\hline \multicolumn{6}{|c|}{\small SVs from mixed clusters} \\ \hline 
+\scriptsize 321 & \scriptsize $68.16\pm4.45$ & \scriptsize $0.00\pm0.00$ & \scriptsize $93.55\pm1.03$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 642 & \scriptsize $43.97\pm2.24$ & \scriptsize $0.00\pm0.00$ & \scriptsize $74.25\pm1.47$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 963 & \scriptsize $28.34\pm1.98$ & \scriptsize $0.00\pm0.00$ & \scriptsize $53.27\pm1.74$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 1284 & \scriptsize $16.53\pm0.90$ & \scriptsize $0.00\pm0.00$ & \scriptsize $32.69\pm1.38$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Final simulation results with feature extraction (A)]
+{\label{TAB-RESUL-FINAL-EXTRACTION-A}Final simulation results with
+feature extraction ($d=71$) as dimensionality reduction method and one $k$-means iteration
+(part A)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small KM init time} \\ \hline 
+\scriptsize 321 & \scriptsize $0.16\pm0.00$ & \scriptsize $0.16\pm0.00$ & \scriptsize $0.16\pm0.00$ & \scriptsize $0.16\pm0.00$ & \scriptsize $0.16\pm0.00$ \\\scriptsize 642 & \scriptsize $0.29\pm0.00$ & \scriptsize $0.30\pm0.01$ & \scriptsize $0.30\pm0.01$ & \scriptsize $0.29\pm0.00$ & \scriptsize $0.29\pm0.00$ \\\scriptsize 963 & \scriptsize $0.34\pm0.01$ & \scriptsize $0.34\pm0.01$ & \scriptsize $0.35\pm0.01$ & \scriptsize $0.34\pm0.00$ & \scriptsize $0.34\pm0.01$ \\\scriptsize 1284 & \scriptsize $0.57\pm0.01$ & \scriptsize $0.57\pm0.01$ & \scriptsize $0.57\pm0.01$ & \scriptsize $0.57\pm0.01$ & \scriptsize $0.57\pm0.01$ \\
+\hline \multicolumn{6}{|c|}{\small KM time} \\ \hline 
+\scriptsize 321 & \scriptsize $2.04\pm0.01$ & \scriptsize $2.04\pm0.01$ & \scriptsize $2.04\pm0.01$ & \scriptsize $2.04\pm0.01$ & \scriptsize $2.05\pm0.01$ \\\scriptsize 642 & \scriptsize $4.07\pm0.01$ & \scriptsize $4.07\pm0.01$ & \scriptsize $4.07\pm0.01$ & \scriptsize $4.07\pm0.01$ & \scriptsize $4.07\pm0.01$ \\\scriptsize 963 & \scriptsize $6.12\pm0.04$ & \scriptsize $6.12\pm0.02$ & \scriptsize $6.11\pm0.03$ & \scriptsize $6.13\pm0.04$ & \scriptsize $6.13\pm0.02$ \\\scriptsize 1284 & \scriptsize $8.15\pm0.01$ & \scriptsize $8.15\pm0.01$ & \scriptsize $8.15\pm0.02$ & \scriptsize $8.15\pm0.03$ & \scriptsize $8.15\pm0.01$ \\
+\hline \multicolumn{6}{|c|}{\small SVM time} \\ \hline 
+\scriptsize 321 & \scriptsize $1.51\pm0.19$ & \scriptsize $1.37\pm0.32$ & \scriptsize $7.24\pm0.68$ & \scriptsize $1.11\pm0.11$ & \scriptsize $6.27\pm0.81$ \\\scriptsize 642 & \scriptsize $2.23\pm0.30$ & \scriptsize $1.83\pm0.26$ & \scriptsize $7.21\pm0.87$ & \scriptsize $1.35\pm0.32$ & \scriptsize $3.24\pm0.72$ \\\scriptsize 963 & \scriptsize $4.58\pm0.86$ & \scriptsize $3.42\pm0.39$ & \scriptsize $7.58\pm0.84$ & \scriptsize $1.27\pm0.28$ & \scriptsize $1.80\pm0.24$ \\\scriptsize 1284 & \scriptsize $6.92\pm0.71$ & \scriptsize $6.22\pm0.48$ & \scriptsize $8.60\pm0.70$ & \scriptsize $1.02\pm0.04$ & \scriptsize $1.42\pm0.27$ \\
+\hline \multicolumn{6}{|c|}{\small Total time} \\ \hline 
+\scriptsize 321 & \scriptsize $3.72\pm0.20$ & \scriptsize $3.57\pm0.32$ & \scriptsize $9.44\pm0.69$ & \scriptsize $3.32\pm0.11$ & \scriptsize $8.48\pm0.81$ \\\scriptsize 642 & \scriptsize $6.59\pm0.30$ & \scriptsize $6.20\pm0.26$ & \scriptsize $11.57\pm0.86$ & \scriptsize $5.71\pm0.32$ & \scriptsize $7.61\pm0.73$ \\\scriptsize 963 & \scriptsize $11.04\pm0.86$ & \scriptsize $9.88\pm0.40$ & \scriptsize $14.04\pm0.84$ & \scriptsize $7.73\pm0.28$ & \scriptsize $8.26\pm0.24$ \\\scriptsize 1284 & \scriptsize $15.64\pm0.71$ & \scriptsize $14.94\pm0.48$ & \scriptsize $17.32\pm0.70$ & \scriptsize $9.74\pm0.04$ & \scriptsize $10.14\pm0.27$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{table}
+\centering
+\caption[Final simulation results with feature extraction (B)]
+{\label{TAB-RESUL-FINAL-EXTRACTION-B}Final simulation results with
+feature extraction ($d=71$) as dimensionality reduction method and one $k$-means iteration
+(part B)}
+\renewcommand{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|} \hline
+\small NC & \small KMCC & \small KMDC & \small KMAC & \small KMCD & \small KMAD \\ \hline
+\hline \multicolumn{6}{|c|}{\small Train set size} \\ \hline 
+\scriptsize 321 & \scriptsize $311.30\pm2.45$ & \scriptsize $195.10\pm6.12$ & \scriptsize $1078.40\pm20.87$ & \scriptsize $122.00\pm6.62$ & \scriptsize $887.00\pm35.47$ \\\scriptsize 642 & \scriptsize $603.70\pm5.91$ & \scriptsize $469.80\pm6.99$ & \scriptsize $1078.30\pm19.78$ & \scriptsize $135.90\pm3.45$ & \scriptsize $594.00\pm16.34$ \\\scriptsize 963 & \scriptsize $886.80\pm5.37$ & \scriptsize $764.80\pm5.35$ & \scriptsize $1160.80\pm12.80$ & \scriptsize $119.90\pm6.85$ & \scriptsize $407.50\pm16.55$ \\\scriptsize 1284 & \scriptsize $1152.30\pm7.48$ & \scriptsize $1066.50\pm6.47$ & \scriptsize $1314.00\pm10.31$ & \scriptsize $89.50\pm5.76$ & \scriptsize $237.00\pm9.92$ \\
+\hline \multicolumn{6}{|c|}{\small Generalization} \\ \hline 
+\scriptsize 321 & \scriptsize $82.04\pm1.08$ & \scriptsize $80.05\pm2.14$ & \scriptsize $84.54\pm0.10$ & \scriptsize $79.01\pm2.13$ & \scriptsize $84.24\pm0.22$ \\\scriptsize 642 & \scriptsize $83.43\pm0.29$ & \scriptsize $83.30\pm0.25$ & \scriptsize $84.37\pm0.13$ & \scriptsize $78.82\pm1.50$ & \scriptsize $83.49\pm0.56$ \\\scriptsize 963 & \scriptsize $84.01\pm0.27$ & \scriptsize $84.10\pm0.26$ & \scriptsize $84.41\pm0.16$ & \scriptsize $75.78\pm3.44$ & \scriptsize $82.32\pm0.95$ \\\scriptsize 1284 & \scriptsize $84.38\pm0.18$ & \scriptsize $84.49\pm0.17$ & \scriptsize $84.49\pm0.08$ & \scriptsize $72.70\pm6.90$ & \scriptsize $79.30\pm1.21$ \\
+\hline \multicolumn{6}{|c|}{\small Number of SVs} \\ \hline 
+\scriptsize 321 & \scriptsize $140.50\pm8.73$ & \scriptsize $65.40\pm6.38$ & \scriptsize $639.50\pm4.84$ & \scriptsize $88.60\pm8.68$ & \scriptsize $592.70\pm10.11$ \\\scriptsize 642 & \scriptsize $265.20\pm9.94$ & \scriptsize $172.70\pm11.81$ & \scriptsize $611.50\pm8.37$ & \scriptsize $111.30\pm8.10$ & \scriptsize $472.90\pm14.07$ \\\scriptsize 963 & \scriptsize $391.70\pm9.08$ & \scriptsize $294.90\pm10.35$ & \scriptsize $606.50\pm4.65$ & \scriptsize $103.60\pm7.97$ & \scriptsize $352.30\pm18.44$ \\\scriptsize 1284 & \scriptsize $494.90\pm9.59$ & \scriptsize $419.30\pm7.69$ & \scriptsize $626.70\pm4.27$ & \scriptsize $82.70\pm7.53$ & \scriptsize $217.70\pm11.34$ \\
+\hline \multicolumn{6}{|c|}{\small SVs from mixed clusters} \\ \hline 
+\scriptsize 321 & \scriptsize $59.71\pm3.88$ & \scriptsize $0.00\pm0.00$ & \scriptsize $91.99\pm0.79$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 642 & \scriptsize $39.26\pm2.94$ & \scriptsize $0.00\pm0.00$ & \scriptsize $73.34\pm1.79$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 963 & \scriptsize $25.47\pm1.66$ & \scriptsize $0.00\pm0.00$ & \scriptsize $50.96\pm1.62$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\\scriptsize 1284 & \scriptsize $15.42\pm0.94$ & \scriptsize $0.00\pm0.00$ & \scriptsize $32.41\pm2.18$ & \scriptsize $100.00\pm0.00$ & \scriptsize $100.00\pm0.00$ \\
+\hline \end{tabular}
+\end{table}
+% ----------------------------------------------------------------------------------
+\begin{figure}
+\centering
+\begin{tabular}{cc}
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/kminitime_no}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/kmtime_no}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/svmtime_no}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/totaltime_no}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/trainsize_no}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/generaliz_no}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/numsv_no}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/svfrommix_no}  \\ 
+\end{tabular}
+\caption[Final simulation results without dimensionality reduction]
+{\label{FIG-RESUL-FINAL-NO-DIMRED}Final simulation results without 
+dimensionality reduction and one $k$-means iteration.}
+\end{figure}
+% ----------------------------------------------------------------------------------
+\begin{figure}
+\centering
+\begin{tabular}{cc}
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/kminitime_fe}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/kmtime_fe}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/svmtime_fe}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/totaltime_fe}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/trainsize_fe}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/generaliz_fe}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/numsv_fe}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/svfrommix_fe}  \\ 
+\end{tabular}
+\caption[Final simulation results with feature selection]
+{\label{FIG-RESUL-FINAL-SELECTION}Final simulation results with
+feature selection ($t_h=200$) as dimensionality reduction method
+and one $k$-means iteration.}
+\end{figure}
+% ----------------------------------------------------------------------------------
+\begin{figure}
+\centering
+\begin{tabular}{cc}
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/kminitime_fs}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/kmtime_fs}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/svmtime_fs}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/totaltime_fs}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/trainsize_fs}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/generaliz_fs}  \\ 
+\includegraphics[scale=.35,trim=30 10 30 0]{figs/numsv_fs}  & 
+\includegraphics[scale=.35,trim= 0 10 30 0]{figs/svfrommix_fs}  \\ 
+\end{tabular}
+\caption[Final simulation results with feature extraction]
+{\label{FIG-RESUL-FINAL-EXTRACTION}Final simulation results with
+feature extraction ($d=71$) as dimensionality reduction 
+method and one $k$-means iteration.}
+\end{figure}
+
+
+
+
+

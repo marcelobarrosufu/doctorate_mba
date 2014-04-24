@@ -1,0 +1,1783 @@
+%!PS-Adobe-2.0 
+%%Creator: MATLAB, The Mathworks, Inc.
+%%Title: dataexe1.ps
+%%CreationDate: 04/05/2002  18:09:48
+%%DocumentNeededFonts: Helvetica
+%%DocumentProcessColors: Cyan Magenta Yellow Black
+%%Pages: (atend)
+%%BoundingBox: (atend)
+%%EndComments
+
+%%BeginProlog
+% MathWorks dictionary
+/MathWorks 160 dict begin
+% definition operators
+/bdef {bind def} bind def
+/ldef {load def} bind def
+/xdef {exch def} bdef
+/xstore {exch store} bdef
+% operator abbreviations
+/c  /clip ldef
+/cc /concat ldef
+/cp /closepath ldef
+/gr /grestore ldef
+/gs /gsave ldef
+/mt /moveto ldef
+/np /newpath ldef
+/cm /currentmatrix ldef
+/sm /setmatrix ldef
+/rm /rmoveto ldef
+/rl /rlineto ldef
+/s /show ldef
+/sc {setcmykcolor} bdef
+/sr /setrgbcolor ldef
+/sg /setgray ldef
+/w /setlinewidth ldef
+/j /setlinejoin ldef
+/cap /setlinecap ldef
+/rc {rectclip} bdef
+/rf {rectfill} bdef
+% page state control
+/pgsv () def
+/bpage {/pgsv save def} bdef
+/epage {pgsv restore} bdef
+/bplot /gsave ldef
+/eplot {stroke grestore} bdef
+% orientation switch
+/portraitMode 0 def /landscapeMode 1 def /rotateMode 2 def
+% coordinate system mappings
+/dpi2point 0 def
+% font control
+/FontSize 0 def
+/FMS {/FontSize xstore findfont [FontSize 0 0 FontSize neg 0 0]
+  makefont setfont} bdef
+/ISOLatin1Encoding where {pop /WindowsLatin1Encoding 256 array bdef
+ISOLatin1Encoding WindowsLatin1Encoding copy pop
+/.notdef/.notdef/quotesinglbase/florin/quotedblbase/ellipsis/dagger
+/daggerdbl/circumflex/perthousand/Scaron/guilsinglleft/OE/.notdef/.notdef
+/.notdef/.notdef/quoteleft/quoteright/quotedblleft/quotedblright/bullet
+/endash/emdash/tilde/trademark/scaron/guilsinglright/oe/.notdef/.notdef
+/Ydieresis WindowsLatin1Encoding 128 32 getinterval astore pop}
+{/WindowsLatin1Encoding StandardEncoding bdef} ifelse
+/reencode {exch dup where {pop load} {pop StandardEncoding} ifelse
+  exch dup 3 1 roll findfont dup length dict begin
+  { 1 index /FID ne {def}{pop pop} ifelse } forall
+  /Encoding exch def currentdict end definefont pop} bdef
+/isroman {findfont /CharStrings get /Agrave known} bdef
+/FMSR {3 1 roll 1 index dup isroman {reencode} {pop pop} ifelse
+  exch FMS} bdef
+/csm {1 dpi2point div -1 dpi2point div scale neg translate
+ dup landscapeMode eq {pop -90 rotate}
+  {rotateMode eq {90 rotate} if} ifelse} bdef
+% line types: solid, dotted, dashed, dotdash
+/SO { [] 0 setdash } bdef
+/DO { [.5 dpi2point mul 4 dpi2point mul] 0 setdash } bdef
+/DA { [6 dpi2point mul] 0 setdash } bdef
+/DD { [.5 dpi2point mul 4 dpi2point mul 6 dpi2point mul 4
+  dpi2point mul] 0 setdash } bdef
+% macros for lines and objects
+/L {lineto stroke} bdef
+/MP {3 1 roll moveto 1 sub {rlineto} repeat} bdef
+/AP {{rlineto} repeat} bdef
+/PDlw -1 def
+/W {/PDlw currentlinewidth def setlinewidth} def
+/PP {closepath eofill} bdef
+/DP {closepath stroke} bdef
+/MR {4 -2 roll moveto dup  0 exch rlineto exch 0 rlineto
+  neg 0 exch rlineto closepath} bdef
+/FR {MR stroke} bdef
+/PR {MR fill} bdef
+/L1i {{currentfile picstr readhexstring pop} image} bdef
+/tMatrix matrix def
+/MakeOval {newpath tMatrix currentmatrix pop translate scale
+0 0 1 0 360 arc tMatrix setmatrix} bdef
+/FO {MakeOval stroke} bdef
+/PO {MakeOval fill} bdef
+/PD {currentlinecap 1 cap 3 1 roll 2 copy mt lineto stroke
+   cap PDlw -1 eq not {PDlw w /PDlw -1 def} if} def
+/FA {newpath tMatrix currentmatrix pop translate scale
+  0 0 1 5 -2 roll arc tMatrix setmatrix stroke} bdef
+/PA {newpath tMatrix currentmatrix pop	translate 0 0 moveto scale
+  0 0 1 5 -2 roll arc closepath tMatrix setmatrix fill} bdef
+/FAn {newpath tMatrix currentmatrix pop translate scale
+  0 0 1 5 -2 roll arcn tMatrix setmatrix stroke} bdef
+/PAn {newpath tMatrix currentmatrix pop translate 0 0 moveto scale
+  0 0 1 5 -2 roll arcn closepath tMatrix setmatrix fill} bdef
+/vradius 0 def /hradius 0 def /lry 0 def
+/lrx 0 def /uly 0 def /ulx 0 def /rad 0 def
+/MRR {/vradius xdef /hradius xdef /lry xdef /lrx xdef /uly xdef
+  /ulx xdef newpath tMatrix currentmatrix pop ulx hradius add uly
+  vradius add translate hradius vradius scale 0 0 1 180 270 arc 
+  tMatrix setmatrix lrx hradius sub uly vradius add translate
+  hradius vradius scale 0 0 1 270 360 arc tMatrix setmatrix
+  lrx hradius sub lry vradius sub translate hradius vradius scale
+  0 0 1 0 90 arc tMatrix setmatrix ulx hradius add lry vradius sub
+  translate hradius vradius scale 0 0 1 90 180 arc tMatrix setmatrix
+  closepath} bdef
+/FRR {MRR stroke } bdef
+/PRR {MRR fill } bdef
+/MlrRR {/lry xdef /lrx xdef /uly xdef /ulx xdef /rad lry uly sub 2 div def
+  newpath tMatrix currentmatrix pop ulx rad add uly rad add translate
+  rad rad scale 0 0 1 90 270 arc tMatrix setmatrix lrx rad sub lry rad
+  sub translate rad rad scale 0 0 1 270 90 arc tMatrix setmatrix
+  closepath} bdef
+/FlrRR {MlrRR stroke } bdef
+/PlrRR {MlrRR fill } bdef
+/MtbRR {/lry xdef /lrx xdef /uly xdef /ulx xdef /rad lrx ulx sub 2 div def
+  newpath tMatrix currentmatrix pop ulx rad add uly rad add translate
+  rad rad scale 0 0 1 180 360 arc tMatrix setmatrix lrx rad sub lry rad
+  sub translate rad rad scale 0 0 1 0 180 arc tMatrix setmatrix
+  closepath} bdef
+/FtbRR {MtbRR stroke } bdef
+/PtbRR {MtbRR fill } bdef
+/stri 6 array def /dtri 6 array def
+/smat 6 array def /dmat 6 array def
+/tmat1 6 array def /tmat2 6 array def /dif 3 array def
+/asub {/ind2 exch def /ind1 exch def dup dup
+  ind1 get exch ind2 get sub exch } bdef
+/tri_to_matrix {
+  2 0 asub 3 1 asub 4 0 asub 5 1 asub
+  dup 0 get exch 1 get 7 -1 roll astore } bdef
+/compute_transform {
+  dmat dtri tri_to_matrix tmat1 invertmatrix 
+  smat stri tri_to_matrix tmat2 concatmatrix } bdef
+/ds {stri astore pop} bdef
+/dt {dtri astore pop} bdef
+/db {2 copy /cols xdef /rows xdef mul dup string
+  currentfile exch readhexstring pop
+  /bmap xdef pop pop} bdef
+/it {gs np dtri aload pop moveto lineto lineto cp c
+  cols rows 8 compute_transform 
+  {bmap} image gr}bdef
+/il {newpath moveto lineto stroke}bdef
+currentdict end def
+%%EndProlog
+
+%%BeginSetup
+MathWorks begin
+
+0 cap
+
+end
+%%EndSetup
+
+%%Page: 1 1
+%%BeginPageSetup
+%%PageBoundingBox:    77   213   542   583
+MathWorks begin
+bpage
+%%EndPageSetup
+
+%%BeginObject: obj1
+bplot
+
+/dpi2point 12 def
+portraitMode 0204 7344 csm
+
+  728   341  5577  4446 MR c np
+85 dict begin %Colortable dictionary
+/c0 { 0 0 0 sr} bdef
+/c1 { 1 1 1 sr} bdef
+/c2 { 1 0 0 sr} bdef
+/c3 { 0 1 0 sr} bdef
+/c4 { 0 0 1 sr} bdef
+/c5 { 1 1 0 sr} bdef
+/c6 { 1 0 1 sr} bdef
+/c7 { 0 1 1 sr} bdef
+c0
+1 j
+1 sg
+   0    0 6913 5185 PR
+6 w
+0 4225 5356 0 0 -4225 899 4614 4 MP
+PP
+-5356 0 0 4225 5356 0 0 -4225 899 4614 5 MP stroke
+4 w
+DO
+0 sg
+1196 4614 mt 1196  389 L
+1196  389 mt 1196  389 L
+1791 4614 mt 1791  389 L
+1791  389 mt 1791  389 L
+2386 4614 mt 2386  389 L
+2386  389 mt 2386  389 L
+2981 4614 mt 2981  389 L
+2981  389 mt 2981  389 L
+3577 4614 mt 3577  389 L
+3577  389 mt 3577  389 L
+4172 4614 mt 4172  389 L
+4172  389 mt 4172  389 L
+4767 4614 mt 4767  389 L
+4767  389 mt 4767  389 L
+5362 4614 mt 5362  389 L
+5362  389 mt 5362  389 L
+5957 4614 mt 5957  389 L
+5957  389 mt 5957  389 L
+ 899 4614 mt 6255 4614 L
+6255 4614 mt 6255 4614 L
+ 899 4050 mt 6255 4050 L
+6255 4050 mt 6255 4050 L
+ 899 3487 mt 6255 3487 L
+6255 3487 mt 6255 3487 L
+ 899 2924 mt 6255 2924 L
+6255 2924 mt 6255 2924 L
+ 899 2360 mt 6255 2360 L
+6255 2360 mt 6255 2360 L
+ 899 1797 mt 6255 1797 L
+6255 1797 mt 6255 1797 L
+ 899 1234 mt 6255 1234 L
+6255 1234 mt 6255 1234 L
+ 899  670 mt 6255  670 L
+6255  670 mt 6255  670 L
+SO
+6 w
+ 899  389 mt 6255  389 L
+ 899 4614 mt 6255 4614 L
+6255 4614 mt 6255  389 L
+ 899 4614 mt  899  389 L
+ 899 4614 mt 6255 4614 L
+ 899 4614 mt  899  389 L
+1196 4614 mt 1196 4560 L
+1196  389 mt 1196  442 L
+%%IncludeResource: font Helvetica
+/Helvetica /WindowsLatin1Encoding 120 FMSR
+
+1093 4759 mt 
+(-6) s
+1791 4614 mt 1791 4560 L
+1791  389 mt 1791  442 L
+1688 4759 mt 
+(-4) s
+2386 4614 mt 2386 4560 L
+2386  389 mt 2386  442 L
+2283 4759 mt 
+(-2) s
+2981 4614 mt 2981 4560 L
+2981  389 mt 2981  442 L
+2948 4759 mt 
+(0) s
+3577 4614 mt 3577 4560 L
+3577  389 mt 3577  442 L
+3544 4759 mt 
+(2) s
+4172 4614 mt 4172 4560 L
+4172  389 mt 4172  442 L
+4139 4759 mt 
+(4) s
+4767 4614 mt 4767 4560 L
+4767  389 mt 4767  442 L
+4734 4759 mt 
+(6) s
+5362 4614 mt 5362 4560 L
+5362  389 mt 5362  442 L
+5329 4759 mt 
+(8) s
+5957 4614 mt 5957 4560 L
+5957  389 mt 5957  442 L
+5891 4759 mt 
+(10) s
+ 899 4614 mt  952 4614 L
+6255 4614 mt 6201 4614 L
+ 728 4658 mt 
+(-4) s
+ 899 4050 mt  952 4050 L
+6255 4050 mt 6201 4050 L
+ 728 4094 mt 
+(-2) s
+ 899 3487 mt  952 3487 L
+6255 3487 mt 6201 3487 L
+ 798 3531 mt 
+(0) s
+ 899 2924 mt  952 2924 L
+6255 2924 mt 6201 2924 L
+ 798 2968 mt 
+(2) s
+ 899 2360 mt  952 2360 L
+6255 2360 mt 6201 2360 L
+ 798 2404 mt 
+(4) s
+ 899 1797 mt  952 1797 L
+6255 1797 mt 6201 1797 L
+ 798 1841 mt 
+(6) s
+ 899 1234 mt  952 1234 L
+6255 1234 mt 6201 1234 L
+ 798 1278 mt 
+(8) s
+ 899  670 mt  952  670 L
+6255  670 mt 6201  670 L
+ 731  714 mt 
+(10) s
+ 899  389 mt 6255  389 L
+ 899 4614 mt 6255 4614 L
+6255 4614 mt 6255  389 L
+ 899 4614 mt  899  389 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4523 2983 99 99 MR c np
+  24   24 4572 3032 FO
+gr
+
+gs 4266 2538 99 99 MR c np
+  24   24 4315 2587 FO
+gr
+
+gs 4206 2478 219 219 MR c np
+  54   54 4315 2587 FO
+gr
+
+24 w
+gr
+
+24 w
+4479 2213 mt 4551 2213 L
+4515 2177 mt 4515 2249 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4722 3180 99 99 MR c np
+  24   24 4771 3229 FO
+gr
+
+24 w
+gr
+
+4765 2296 mt 4837 2296 L
+4801 2260 mt 4801 2332 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3209 3550 mt 3281 3550 L
+3245 3514 mt 3245 3586 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3577 2585 99 99 MR c np
+  24   24 3626 2634 FO
+gr
+
+gs 2762 1840 99 99 MR c np
+  24   24 2811 1889 FO
+gr
+
+24 w
+gr
+
+4611 1983 mt 4683 1983 L
+4647 1947 mt 4647 2019 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4523 3140 99 99 MR c np
+  24   24 4572 3189 FO
+gr
+
+24 w
+gr
+
+3390 3286 mt 3462 3286 L
+3426 3250 mt 3426 3322 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3551 3024 mt 3623 3024 L
+3587 2988 mt 3587 3060 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 3587 3024 FO
+gs 899 389 5357 4226 MR c np
+24 w
+gr
+
+24 w
+4815 2077 mt 4887 2077 L
+4851 2041 mt 4851 2113 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4428 3293 99 99 MR c np
+  24   24 4477 3342 FO
+gr
+
+gs 4139 2614 99 99 MR c np
+  24   24 4188 2663 FO
+gr
+
+gs 3186 1894 99 99 MR c np
+  24   24 3235 1943 FO
+gr
+
+24 w
+gr
+
+4366 1745 mt 4438 1745 L
+4402 1709 mt 4402 1781 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4676 1743 mt 4748 1743 L
+4712 1707 mt 4712 1779 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3446 2293 99 99 MR c np
+  24   24 3495 2342 FO
+gr
+
+gs 3236 2285 99 99 MR c np
+  24   24 3285 2334 FO
+gr
+
+24 w
+gr
+
+3511 3447 mt 3583 3447 L
+3547 3411 mt 3547 3483 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4450 2143 mt 4522 2143 L
+4486 2107 mt 4486 2179 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3602 2877 mt 3674 2877 L
+3638 2841 mt 3638 2913 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 3638 2877 FO
+gs 899 389 5357 4226 MR c np
+gs 3746 2744 99 99 MR c np
+  24   24 3795 2793 FO
+gr
+
+gs 3840 2492 99 99 MR c np
+  24   24 3889 2541 FO
+gr
+
+gs 4501 2938 99 99 MR c np
+  24   24 4550 2987 FO
+gr
+
+gs 3739 2334 99 99 MR c np
+  24   24 3788 2383 FO
+gr
+
+24 w
+gr
+
+24 w
+4720 2042 mt 4792 2042 L
+4756 2006 mt 4756 2078 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3063 1929 99 99 MR c np
+  24   24 3112 1978 FO
+gr
+
+24 w
+gr
+
+3290 3360 mt 3362 3360 L
+3326 3324 mt 3326 3396 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3448 2625 99 99 MR c np
+  24   24 3497 2674 FO
+gr
+
+gs 3388 2565 219 219 MR c np
+  54   54 3497 2674 FO
+gr
+
+gs 4754 3293 99 99 MR c np
+  24   24 4803 3342 FO
+gr
+
+gs 4210 2897 99 99 MR c np
+  24   24 4259 2946 FO
+gr
+
+24 w
+gr
+
+3902 1770 mt 3974 1770 L
+3938 1734 mt 3938 1806 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 3938 1770 FO
+gs 899 389 5357 4226 MR c np
+24 w
+gr
+
+24 w
+3557 3033 mt 3629 3033 L
+3593 2997 mt 3593 3069 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3421 3107 mt 3493 3107 L
+3457 3071 mt 3457 3143 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4329 3181 99 99 MR c np
+  24   24 4378 3230 FO
+gr
+
+gs 3392 2004 99 99 MR c np
+  24   24 3441 2053 FO
+gr
+
+gs 4233 2969 99 99 MR c np
+  24   24 4282 3018 FO
+gr
+
+24 w
+gr
+
+3126 3144 mt 3198 3144 L
+3162 3108 mt 3162 3180 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3188 3091 mt 3260 3091 L
+3224 3055 mt 3224 3127 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3656 2369 99 99 MR c np
+  24   24 3705 2418 FO
+gr
+
+gs 4827 3238 99 99 MR c np
+  24   24 4876 3287 FO
+gr
+
+gs 3187 2200 99 99 MR c np
+  24   24 3236 2249 FO
+gr
+
+gs 3608 2414 99 99 MR c np
+  24   24 3657 2463 FO
+gr
+
+gs 3683 2672 99 99 MR c np
+  24   24 3732 2721 FO
+gr
+
+gs 4194 2547 99 99 MR c np
+  24   24 4243 2596 FO
+gr
+
+gs 4120 3355 99 99 MR c np
+  24   24 4169 3404 FO
+gr
+
+24 w
+gr
+
+3373 3469 mt 3445 3469 L
+3409 3433 mt 3409 3505 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4853 2317 mt 4925 2317 L
+4889 2281 mt 4889 2353 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4049 1909 mt 4121 1909 L
+4085 1873 mt 4085 1945 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3493 2511 99 99 MR c np
+  24   24 3542 2560 FO
+gr
+
+gs 4188 3107 99 99 MR c np
+  24   24 4237 3156 FO
+gr
+
+gs 3255 1890 99 99 MR c np
+  24   24 3304 1939 FO
+gr
+
+24 w
+gr
+
+3653 3128 mt 3725 3128 L
+3689 3092 mt 3689 3164 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 3689 3128 FO
+gs 899 389 5357 4226 MR c np
+gs 4101 3017 99 99 MR c np
+  24   24 4150 3066 FO
+gr
+
+gs 3374 2343 99 99 MR c np
+  24   24 3423 2392 FO
+gr
+
+gs 3760 2420 99 99 MR c np
+  24   24 3809 2469 FO
+gr
+
+24 w
+gr
+
+24 w
+3271 3171 mt 3343 3171 L
+3307 3135 mt 3307 3207 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3189 3292 mt 3261 3292 L
+3225 3256 mt 3225 3328 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3281 3279 mt 3353 3279 L
+3317 3243 mt 3317 3315 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4618 2080 mt 4690 2080 L
+4654 2044 mt 4654 2116 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3927 2727 99 99 MR c np
+  24   24 3976 2776 FO
+gr
+
+gs 4462 2928 99 99 MR c np
+  24   24 4511 2977 FO
+gr
+
+24 w
+gr
+
+3504 3074 mt 3576 3074 L
+3540 3038 mt 3540 3110 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4403 3196 99 99 MR c np
+  24   24 4452 3245 FO
+gr
+
+gs 3444 1870 99 99 MR c np
+  24   24 3493 1919 FO
+gr
+
+24 w
+gr
+
+4773 2147 mt 4845 2147 L
+4809 2111 mt 4809 2183 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3025 2106 99 99 MR c np
+  24   24 3074 2155 FO
+gr
+
+gs 3464 1770 99 99 MR c np
+  24   24 3513 1819 FO
+gr
+
+24 w
+gr
+
+3281 3137 mt 3353 3137 L
+3317 3101 mt 3317 3173 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3682 2521 99 99 MR c np
+  24   24 3731 2570 FO
+gr
+
+24 w
+gr
+
+4488 1670 mt 4560 1670 L
+4524 1634 mt 4524 1706 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3102 1805 99 99 MR c np
+  24   24 3151 1854 FO
+gr
+
+24 w
+gr
+
+3496 3196 mt 3568 3196 L
+3532 3160 mt 3532 3232 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3551 1775 99 99 MR c np
+  24   24 3600 1824 FO
+gr
+
+gs 4329 3249 99 99 MR c np
+  24   24 4378 3298 FO
+gr
+
+24 w
+gr
+
+2934 3310 mt 3006 3310 L
+2970 3274 mt 2970 3346 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3466 2342 99 99 MR c np
+  24   24 3515 2391 FO
+gr
+
+24 w
+gr
+
+4700 2079 mt 4772 2079 L
+4736 2043 mt 4736 2115 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3461 2237 99 99 MR c np
+  24   24 3510 2286 FO
+gr
+
+24 w
+gr
+
+4783 1860 mt 4855 1860 L
+4819 1824 mt 4819 1896 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4030 2573 99 99 MR c np
+  24   24 4079 2622 FO
+gr
+
+gs 3231 2111 99 99 MR c np
+  24   24 3280 2160 FO
+gr
+
+gs 3252 2188 99 99 MR c np
+  24   24 3301 2237 FO
+gr
+
+24 w
+gr
+
+4330 2283 mt 4402 2283 L
+4366 2247 mt 4366 2319 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3687 2595 99 99 MR c np
+  24   24 3736 2644 FO
+gr
+
+24 w
+gr
+
+2900 2852 mt 2972 2852 L
+2936 2816 mt 2936 2888 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 2936 2852 FO
+gs 899 389 5357 4226 MR c np
+gs 4369 3062 99 99 MR c np
+  24   24 4418 3111 FO
+gr
+
+gs 3085 1478 99 99 MR c np
+  24   24 3134 1527 FO
+gr
+
+gs 4169 2497 99 99 MR c np
+  24   24 4218 2546 FO
+gr
+
+gs 4109 2437 219 219 MR c np
+  54   54 4218 2546 FO
+gr
+
+24 w
+gr
+
+24 w
+4107 2148 mt 4179 2148 L
+4143 2112 mt 4143 2184 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 4143 2148 FO
+gs 899 389 5357 4226 MR c np
+gs 3515 2010 99 99 MR c np
+  24   24 3564 2059 FO
+gr
+
+24 w
+gr
+
+24 w
+4609 2175 mt 4681 2175 L
+4645 2139 mt 4645 2211 L
+gs 899 389 5357 4226 MR c np
+gr
+
+2863 3328 mt 2935 3328 L
+2899 3292 mt 2899 3364 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4499 3102 99 99 MR c np
+  24   24 4548 3151 FO
+gr
+
+24 w
+gr
+
+2913 3704 mt 2985 3704 L
+2949 3668 mt 2949 3740 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 2960 2112 99 99 MR c np
+  24   24 3009 2161 FO
+gr
+
+24 w
+gr
+
+4509 2139 mt 4581 2139 L
+4545 2103 mt 4545 2175 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 2897 1833 99 99 MR c np
+  24   24 2946 1882 FO
+gr
+
+24 w
+gr
+
+4105 2002 mt 4177 2002 L
+4141 1966 mt 4141 2038 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4688 3315 99 99 MR c np
+  24   24 4737 3364 FO
+gr
+
+gs 3395 1670 99 99 MR c np
+  24   24 3444 1719 FO
+gr
+
+gs 4281 2763 99 99 MR c np
+  24   24 4330 2812 FO
+gr
+
+24 w
+gr
+
+4774 2458 mt 4846 2458 L
+4810 2422 mt 4810 2494 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3088 2479 99 99 MR c np
+  24   24 3137 2528 FO
+gr
+
+24 w
+gr
+
+4575 2319 mt 4647 2319 L
+4611 2283 mt 4611 2355 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3033 2484 99 99 MR c np
+  24   24 3082 2533 FO
+gr
+
+24 w
+gr
+
+4183 2466 mt 4255 2466 L
+4219 2430 mt 4219 2502 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 4219 2466 FO
+gs 899 389 5357 4226 MR c np
+24 w
+gr
+
+24 w
+2997 2983 mt 3069 2983 L
+3033 2947 mt 3033 3019 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3296 2689 99 99 MR c np
+  24   24 3345 2738 FO
+gr
+
+gs 3236 2629 219 219 MR c np
+  54   54 3345 2738 FO
+gr
+
+gs 3359 2108 99 99 MR c np
+  24   24 3408 2157 FO
+gr
+
+gs 3609 1736 99 99 MR c np
+  24   24 3658 1785 FO
+gr
+
+gs 3549 1676 219 219 MR c np
+  54   54 3658 1785 FO
+gr
+
+24 w
+gr
+
+4883 2216 mt 4955 2216 L
+4919 2180 mt 4919 2252 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4780 2064 mt 4852 2064 L
+4816 2028 mt 4816 2100 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4602 2087 mt 4674 2087 L
+4638 2051 mt 4638 2123 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 2858 2099 99 99 MR c np
+  24   24 2907 2148 FO
+gr
+
+gs 3881 2480 99 99 MR c np
+  24   24 3930 2529 FO
+gr
+
+24 w
+gr
+
+4709 2091 mt 4781 2091 L
+4745 2055 mt 4745 2127 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4763 3497 99 99 MR c np
+  24   24 4812 3546 FO
+gr
+
+24 w
+gr
+
+4257 1665 mt 4329 1665 L
+4293 1629 mt 4293 1701 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3190 2080 99 99 MR c np
+  24   24 3239 2129 FO
+gr
+
+24 w
+gr
+
+4218 1726 mt 4290 1726 L
+4254 1690 mt 4254 1762 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4399 3415 99 99 MR c np
+  24   24 4448 3464 FO
+gr
+
+gs 2856 2219 99 99 MR c np
+  24   24 2905 2268 FO
+gr
+
+24 w
+gr
+
+3432 3365 mt 3504 3365 L
+3468 3329 mt 3468 3401 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3005 1853 99 99 MR c np
+  24   24 3054 1902 FO
+gr
+
+gs 3404 2679 99 99 MR c np
+  24   24 3453 2728 FO
+gr
+
+gs 3344 2619 219 219 MR c np
+  54   54 3453 2728 FO
+gr
+
+gs 4284 3034 99 99 MR c np
+  24   24 4333 3083 FO
+gr
+
+gs 3335 2085 99 99 MR c np
+  24   24 3384 2134 FO
+gr
+
+24 w
+gr
+
+4403 2133 mt 4475 2133 L
+4439 2097 mt 4439 2169 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4625 2849 99 99 MR c np
+  24   24 4674 2898 FO
+gr
+
+24 w
+gr
+
+3396 2955 mt 3468 2955 L
+3432 2919 mt 3432 2991 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4300 2150 mt 4372 2150 L
+4336 2114 mt 4336 2186 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3940 2464 99 99 MR c np
+  24   24 3989 2513 FO
+gr
+
+24 w
+gr
+
+4639 2013 mt 4711 2013 L
+4675 1977 mt 4675 2049 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3747 2175 99 99 MR c np
+  24   24 3796 2224 FO
+gr
+
+24 w
+gr
+
+4755 1960 mt 4827 1960 L
+4791 1924 mt 4791 1996 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3706 2855 99 99 MR c np
+  24   24 3755 2904 FO
+gr
+
+gs 3646 2795 219 219 MR c np
+  54   54 3755 2904 FO
+gr
+
+gs 3620 1817 99 99 MR c np
+  24   24 3669 1866 FO
+gr
+
+gs 3560 1757 219 219 MR c np
+  54   54 3669 1866 FO
+gr
+
+24 w
+gr
+
+4425 2355 mt 4497 2355 L
+4461 2319 mt 4461 2391 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 4461 2355 FO
+gs 899 389 5357 4226 MR c np
+gs 2418 2030 99 99 MR c np
+  24   24 2467 2079 FO
+gr
+
+gs 2358 1970 219 219 MR c np
+  54   54 2467 2079 FO
+gr
+
+gs 4243 2722 99 99 MR c np
+  24   24 4292 2771 FO
+gr
+
+24 w
+gr
+
+24 w
+4383 2271 mt 4455 2271 L
+4419 2235 mt 4419 2307 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 2878 1937 99 99 MR c np
+  24   24 2927 1986 FO
+gr
+
+24 w
+gr
+
+3270 2831 mt 3342 2831 L
+3306 2795 mt 3306 2867 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 3306 2831 FO
+gs 899 389 5357 4226 MR c np
+gs 3659 2951 99 99 MR c np
+  24   24 3708 3000 FO
+gr
+
+gs 3599 2891 219 219 MR c np
+  54   54 3708 3000 FO
+gr
+
+gs 4127 2690 99 99 MR c np
+  24   24 4176 2739 FO
+gr
+
+gs 3994 2689 99 99 MR c np
+  24   24 4043 2738 FO
+gr
+
+gs 3852 2685 99 99 MR c np
+  24   24 3901 2734 FO
+gr
+
+gs 3133 1999 99 99 MR c np
+  24   24 3182 2048 FO
+gr
+
+24 w
+gr
+
+24 w
+3285 3179 mt 3357 3179 L
+3321 3143 mt 3321 3215 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4434 3129 99 99 MR c np
+  24   24 4483 3178 FO
+gr
+
+24 w
+gr
+
+3034 3362 mt 3106 3362 L
+3070 3326 mt 3070 3398 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4390 2892 99 99 MR c np
+  24   24 4439 2941 FO
+gr
+
+gs 3931 3110 99 99 MR c np
+  24   24 3980 3159 FO
+gr
+
+gs 3871 3050 219 219 MR c np
+  54   54 3980 3159 FO
+gr
+
+gs 4538 3806 99 99 MR c np
+  24   24 4587 3855 FO
+gr
+
+gs 4244 2862 99 99 MR c np
+  24   24 4293 2911 FO
+gr
+
+24 w
+gr
+
+3609 3198 mt 3681 3198 L
+3645 3162 mt 3645 3234 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4244 1982 mt 4316 1982 L
+4280 1946 mt 4280 2018 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4352 3400 99 99 MR c np
+  24   24 4401 3449 FO
+gr
+
+gs 3906 2778 99 99 MR c np
+  24   24 3955 2827 FO
+gr
+
+24 w
+gr
+
+3281 3203 mt 3353 3203 L
+3317 3167 mt 3317 3239 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4382 1914 mt 4454 1914 L
+4418 1878 mt 4418 1950 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3636 3061 mt 3708 3061 L
+3672 3025 mt 3672 3097 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 3672 3061 FO
+gs 899 389 5357 4226 MR c np
+24 w
+gr
+
+24 w
+3376 3263 mt 3448 3263 L
+3412 3227 mt 3412 3299 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4345 2175 mt 4417 2175 L
+4381 2139 mt 4381 2211 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3476 3329 mt 3548 3329 L
+3512 3293 mt 3512 3365 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3486 1784 99 99 MR c np
+  24   24 3535 1833 FO
+gr
+
+gs 4224 2739 99 99 MR c np
+  24   24 4273 2788 FO
+gr
+
+gs 4464 3418 99 99 MR c np
+  24   24 4513 3467 FO
+gr
+
+24 w
+gr
+
+2855 3388 mt 2927 3388 L
+2891 3352 mt 2891 3424 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3610 3033 99 99 MR c np
+  24   24 3659 3082 FO
+gr
+
+gs 3550 2973 219 219 MR c np
+  54   54 3659 3082 FO
+gr
+
+24 w
+gr
+
+3380 2797 mt 3452 2797 L
+3416 2761 mt 3416 2833 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 3416 2797 FO
+gs 899 389 5357 4226 MR c np
+gs 3340 2096 99 99 MR c np
+  24   24 3389 2145 FO
+gr
+
+gs 4715 3291 99 99 MR c np
+  24   24 4764 3340 FO
+gr
+
+gs 3956 2387 99 99 MR c np
+  24   24 4005 2436 FO
+gr
+
+24 w
+gr
+
+24 w
+3104 3086 mt 3176 3086 L
+3140 3050 mt 3140 3122 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3696 2574 99 99 MR c np
+  24   24 3745 2623 FO
+gr
+
+24 w
+gr
+
+3271 3261 mt 3343 3261 L
+3307 3225 mt 3307 3297 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4500 3298 99 99 MR c np
+  24   24 4549 3347 FO
+gr
+
+gs 3359 1802 99 99 MR c np
+  24   24 3408 1851 FO
+gr
+
+24 w
+gr
+
+3201 3258 mt 3273 3258 L
+3237 3222 mt 3237 3294 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4835 3266 99 99 MR c np
+  24   24 4884 3315 FO
+gr
+
+gs 4196 2930 99 99 MR c np
+  24   24 4245 2979 FO
+gr
+
+24 w
+gr
+
+4718 2448 mt 4790 2448 L
+4754 2412 mt 4754 2484 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 2980 1924 99 99 MR c np
+  24   24 3029 1973 FO
+gr
+
+gs 3562 2500 99 99 MR c np
+  24   24 3611 2549 FO
+gr
+
+gs 3680 2419 99 99 MR c np
+  24   24 3729 2468 FO
+gr
+
+gs 3278 1881 99 99 MR c np
+  24   24 3327 1930 FO
+gr
+
+gs 3875 2723 99 99 MR c np
+  24   24 3924 2772 FO
+gr
+
+gs 4032 2941 99 99 MR c np
+  24   24 4081 2990 FO
+gr
+
+24 w
+gr
+
+3213 3050 mt 3285 3050 L
+3249 3014 mt 3249 3086 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4549 2085 mt 4621 2085 L
+4585 2049 mt 4585 2121 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3674 2544 99 99 MR c np
+  24   24 3723 2593 FO
+gr
+
+gs 3415 1992 99 99 MR c np
+  24   24 3464 2041 FO
+gr
+
+gs 4084 1833 99 99 MR c np
+  24   24 4133 1882 FO
+gr
+
+gs 4024 1773 219 219 MR c np
+  54   54 4133 1882 FO
+gr
+
+gs 4760 3463 99 99 MR c np
+  24   24 4809 3512 FO
+gr
+
+gs 3328 2055 99 99 MR c np
+  24   24 3377 2104 FO
+gr
+
+24 w
+gr
+
+4160 2156 mt 4232 2156 L
+4196 2120 mt 4196 2192 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 4196 2156 FO
+gs 899 389 5357 4226 MR c np
+gs 4350 3311 99 99 MR c np
+  24   24 4399 3360 FO
+gr
+
+gs 4186 2711 99 99 MR c np
+  24   24 4235 2760 FO
+gr
+
+24 w
+gr
+
+24 w
+3465 3228 mt 3537 3228 L
+3501 3192 mt 3501 3264 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3635 2409 99 99 MR c np
+  24   24 3684 2458 FO
+gr
+
+24 w
+gr
+
+4321 2015 mt 4393 2015 L
+4357 1979 mt 4357 2051 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3134 2092 99 99 MR c np
+  24   24 3183 2141 FO
+gr
+
+24 w
+gr
+
+3083 3305 mt 3155 3305 L
+3119 3269 mt 3119 3341 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4311 2209 mt 4383 2209 L
+4347 2173 mt 4347 2245 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4674 2506 mt 4746 2506 L
+4710 2470 mt 4710 2542 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 4710 2506 FO
+gs 899 389 5357 4226 MR c np
+24 w
+gr
+
+24 w
+3235 3304 mt 3307 3304 L
+3271 3268 mt 3271 3340 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3076 3104 mt 3148 3104 L
+3112 3068 mt 3112 3140 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 4392 2998 99 99 MR c np
+  24   24 4441 3047 FO
+gr
+
+24 w
+gr
+
+3354 3125 mt 3426 3125 L
+3390 3089 mt 3390 3161 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3614 1836 99 99 MR c np
+  24   24 3663 1885 FO
+gr
+
+gs 3358 2523 99 99 MR c np
+  24   24 3407 2572 FO
+gr
+
+gs 4208 2995 99 99 MR c np
+  24   24 4257 3044 FO
+gr
+
+gs 3264 1834 99 99 MR c np
+  24   24 3313 1883 FO
+gr
+
+gs 4532 3280 99 99 MR c np
+  24   24 4581 3329 FO
+gr
+
+gs 4506 3076 99 99 MR c np
+  24   24 4555 3125 FO
+gr
+
+gs 4234 2393 99 99 MR c np
+  24   24 4283 2442 FO
+gr
+
+gs 4174 2333 219 219 MR c np
+  54   54 4283 2442 FO
+gr
+
+24 w
+gr
+
+4681 2105 mt 4753 2105 L
+4717 2069 mt 4717 2141 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3187 2515 99 99 MR c np
+  24   24 3236 2564 FO
+gr
+
+gs 3127 2455 219 219 MR c np
+  54   54 3236 2564 FO
+gr
+
+24 w
+gr
+
+3031 3075 mt 3103 3075 L
+3067 3039 mt 3067 3111 L
+gs 899 389 5357 4226 MR c np
+12 w
+gs 3228 2354 99 99 MR c np
+  24   24 3277 2403 FO
+gr
+
+gs 4675 3259 99 99 MR c np
+  24   24 4724 3308 FO
+gr
+
+gs 3545 2302 99 99 MR c np
+  24   24 3594 2351 FO
+gr
+
+gs 3314 2186 99 99 MR c np
+  24   24 3363 2235 FO
+gr
+
+gs 4032 2928 99 99 MR c np
+  24   24 4081 2977 FO
+gr
+
+24 w
+gr
+
+4563 2324 mt 4635 2324 L
+4599 2288 mt 4599 2360 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3268 3505 mt 3340 3505 L
+3304 3469 mt 3304 3541 L
+gs 899 389 5357 4226 MR c np
+gr
+
+4308 2410 mt 4380 2410 L
+4344 2374 mt 4344 2446 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 4344 2410 FO
+gs 899 389 5357 4226 MR c np
+gs 4242 2425 99 99 MR c np
+  24   24 4291 2474 FO
+gr
+
+gs 4182 2365 219 219 MR c np
+  54   54 4291 2474 FO
+gr
+
+gs 4676 3074 99 99 MR c np
+  24   24 4725 3123 FO
+gr
+
+gs 4000 2671 99 99 MR c np
+  24   24 4049 2720 FO
+gr
+
+24 w
+gr
+
+24 w
+3885 3369 mt 3957 3369 L
+3921 3333 mt 3921 3405 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 3921 3369 FO
+gs 899 389 5357 4226 MR c np
+gs 4454 3438 99 99 MR c np
+  24   24 4503 3487 FO
+gr
+
+24 w
+gr
+
+24 w
+4363 1967 mt 4435 1967 L
+4399 1931 mt 4399 2003 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3125 2946 mt 3197 2946 L
+3161 2910 mt 3161 2982 L
+gs 899 389 5357 4226 MR c np
+gr
+
+3690 2706 mt 3762 2706 L
+3726 2670 mt 3726 2742 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 3726 2706 FO
+gs 899 389 5357 4226 MR c np
+gs 4070 3486 99 99 MR c np
+  24   24 4119 3535 FO
+gr
+
+gs 4010 3426 219 219 MR c np
+  54   54 4119 3535 FO
+gr
+
+gs 3069 2118 99 99 MR c np
+  24   24 3118 2167 FO
+gr
+
+gs 3007 1854 99 99 MR c np
+  24   24 3056 1903 FO
+gr
+
+gs 4360 3172 99 99 MR c np
+  24   24 4409 3221 FO
+gr
+
+gs 4136 2712 99 99 MR c np
+  24   24 4185 2761 FO
+gr
+
+24 w
+gr
+
+24 w
+3940 1904 mt 4012 1904 L
+3976 1868 mt 3976 1940 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 3976 1904 FO
+gs 899 389 5357 4226 MR c np
+gs 4548 3252 99 99 MR c np
+  24   24 4597 3301 FO
+gr
+
+gs 4457 3028 99 99 MR c np
+  24   24 4506 3077 FO
+gr
+
+24 w
+gr
+
+24 w
+3472 2934 mt 3544 2934 L
+3508 2898 mt 3508 2970 L
+gs 899 389 5357 4226 MR c np
+12 w
+gr
+
+12 w
+  54   54 3508 2934 FO
+gs 899 389 5357 4226 MR c np
+gs 4338 2934 99 99 MR c np
+  24   24 4387 2983 FO
+gr
+
+gs 4090 2413 99 99 MR c np
+  24   24 4139 2462 FO
+gr
+
+24 w
+gs 4005 2328 269 269 MR c np
+  54   54 4139 2462 FO
+gr
+
+6 w
+-243 182 -31 30 -174 211 -63 166 -24 45 -47 211 54 212 17 16 
+75 195 193 198 6 13 190 211 71 46 176 166 92 60 215 151 
+53 34 256 177 12 11 170 200 98 210 1 2 55 211 27 211 
+14 211 19 212 56 211 95 156 130 55 138 66 268 -9 151 -57 
+117 -31 268 -156 31 -24 236 -200 14 -11 209 -212 45 -70 120 -141 
+106 -211 42 -179 13 -32 24 -212 -37 -139 -10 -72 -127 -211 -131 -70 
+-268 -79 -267 -22 -268 -6 -268 -10 -177 -24 -91 -12 -268 -105 -103 -95 
+-140 -211 -24 -67 -54 -144 -34 -211 1 -212 26 -211 37 -211 19 -211 
+-82 -212 3931 4614 66 MP stroke
+DO
+-35 -46 -98 -212 -33 -211 36 -211 130 -177 120 -34 148 -20 34 20 
+233 89 198 122 70 35 268 165 17 11 232 211 19 30 88 182 
+29 211 -40 211 -77 147 -115 64 -153 75 -268 -32 -90 -43 -178 -76 
+-190 -135 -77 -64 -154 -147 -114 -165 5451 1821 29 MP stroke
+-185 168 -83 30 -268 49 -268 -23 -121 -56 -147 -100 -83 -111 -74 -211 
+-5 -211 69 -212 93 -140 145 -71 123 -62 268 21 87 41 181 90 
+140 121 128 191 14 21 68 211 -42 211 -40 43 2505 3092 23 MP stroke
+DA
+17 -35 27 -212 -44 -112 -36 -99 -232 -161 -130 -50 -138 -28 -268 -40 
+-268 -64 -125 -79 -142 -148 -41 -64 -109 -211 -72 -211 -46 -174 -23 -37 
+-118 -212 -127 -149 -268 34 -121 115 -116 212 -13 211 62 211 133 211 
+55 52 178 160 90 63 246 148 22 15 233 196 35 50 96 161 
+87 212 74 211 10 33 124 178 144 149 268 10 268 -152 7 -7 
+183 -211 78 -176 2505 1832 43 MP stroke
+SO
+gr
+
+6 w
+
+end
+
+eplot
+%%EndObject
+
+epage
+end
+
+showpage
+
+%%Trailer
+%%BoundingBox:    77   213   542   583
+%%Pages: 001
+%%EOF

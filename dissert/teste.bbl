@@ -1,0 +1,14 @@
+\begin{thebibliography}{1}
+
+\bibitem{MARKORR9501}
+Mark J.~L. Orr.
+\newblock Regularization in the selection of radial basis function centers.
+\newblock {\em Neural Computation}, pages 606--623, 1995.
+
+\bibitem{VANDERBILT8401}
+David Vanderbilt and Steven~G. Louie.
+\newblock A monte carlo simulated annealing approach to optimization over
+  continuos variables.
+\newblock {\em Journal of Computational Physics}, 56:259--271, 1984.
+
+\end{thebibliography}
