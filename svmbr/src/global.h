@@ -8,14 +8,13 @@
 //	+----------------------------------------------+
 //	| * Creator, modeling, coding:                 |
 //	|    Marcelo Barros de Almeida                 |
-//	|    barros@smar.com.br                        |
-//	|    http://litc.cpdee.ufmg.br/~barros/        |
+//	|    marcelobarrosalmeida@gmail.com            |
 //	| * Coding, improvements, bug fixes:           |
 //	|    Bernardo Penna                            |
-//	|    bprc@brfree.com.br                        |
+//	|    bpenna@gmail.com                          |
 //	+----------------------------------------------+
 //
-//	 Copyright(c) 2002 by Marcelo Barros de Almeida
+//	 Copyright(c) 2002- by Marcelo Barros de Almeida
 //	                            All rights reserved
 //
 //	-[CVS]------------------------------------------
@@ -41,11 +40,7 @@
 
 using namespace std;
 
-#ifdef WIN32
-#include <strstrea.h>
-#else
 #include <sstream>
-#endif
 
 #include <math.h>
 #include <string.h>
@@ -87,7 +82,7 @@ using namespace std;
 #ifdef WIN32
 #define RAND(x)  ((INT ) ((      (x))*((REAL)rand())/RAND_MAX))
 #define RANDR(x) ((REAL) (((REAL)(x))*((REAL)rand())/(REAL)RAND_MAX)))
-#define SRAND(x) srand(x)
+#define SRAND(x) srand((UINT)x)
 #else
 #define RAND(x)  ((INT ) (drand48()*(x)))
 #define RANDR(x) ((REAL) (drand48()*(x)))
