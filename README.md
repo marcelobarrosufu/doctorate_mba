@@ -1,4 +1,4 @@
-# README #
+# Support Vector Machines #
 
 Although several programs to training Support Vector Machines may be found over the Internet, the main reason to develop a new one was to create a framework where not only new kernels could be added, as happens with the majority of SVMs programs, but also it was allowed to add new training algorithms and QP solver strategies.
 
