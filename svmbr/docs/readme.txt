@@ -3,11 +3,11 @@
 +----------------------------------------------+
 | * Creator, modeling, coding:                 |
 |    Marcelo Barros de Almeida                 |
-|    barros@smar.com.br                        |
+|    marcelobarrosalmeida@gmail.com            |
 |    http://litc.cpdee.ufmg.br/~barros/        |
 | * Coding, improvements, bug fixes:           |
 |    Bernardo Penna                            |
-|    bprc@brfree.com.br                        |
+|    bpenna@gmail.com                          |
 +----------------------------------------------+
 
  Copyright(c) 2002 by Marcelo Barros de Almeida
