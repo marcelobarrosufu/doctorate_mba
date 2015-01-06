@@ -18,6 +18,8 @@ copy ..\kanjix.map .
 copy /y introsvm_mba.css introsvm.css
 C:\Users\marcelo\dados\Dropbox\theredpill\kindle\kindlegen.exe introsvm.html -o introsvm.mobi
 
+pause
+
 del /q /s *.html
 del /q /s intro*.png 
 del /q /s cmsy*.png 
