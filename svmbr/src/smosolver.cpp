@@ -82,91 +82,92 @@ SMOSolver::~SMOSolver()
 
 
 //## Other Operations (implementation)
-INT SMOSolver::run (INT maxi)
+INT SMOSolver::run(INT maxi)
 {
-  //## begin SMOSolver::run%998688365.body preserve=yes
+	//## begin SMOSolver::run%998688365.body preserve=yes
 
-  INT i, j, k;
+	INT i, j, k;
 
-  // initialize random seed
-  SRAND(time(NULL));
+	// initialize random seed
+	SRAND(time(NULL));
 
-  // start to count time
-  crono.startCronometer();
+	// start to count time
+	crono.startCronometer();
 
-  // main loop
-  INT numChanged = 0;
-  examineAll = TRUE;
-  // CHUNK {
-  for(i = 0; i < fsSize; i++){
-      oldAlphaSubset[i] = alpha[subset[i]];
-      fullSet[i] = i;
-  }
-  oldBiasSubset = bias;
-  // }
+	// main loop
+	INT numChanged = 0;
+	examineAll = TRUE;
+	// CHUNK {
+	for (i = 0; i < fsSize; i++){
+		oldAlphaSubset[i] = alpha[subset[i]];
+		fullSet[i] = i;
+	}
+	oldBiasSubset = bias;
+	// }
 
-  cout << "Starting training." << endl << flush;
+	cout << "Starting training." << endl << flush;
 
-  // When all data were examined and no changes done
-  // the loop reachs its end. Otherwise, loops with
-  // all data and likely support vector are alternated
-  // until all support vector be found.
-  while((numChanged > 0) || (examineAll)) {
-    numChanged = 0;
-    if(examineAll) {
-			heur[0] = 0; 
-			heur[1] = 0; 
-			heur[2] = 0;	
-      cout << "SMO/ALL: " << flush;
+	// When all data were examined and no changes done
+	// the loop reachs its end. Otherwise, loops with
+	// all data and likely support vector are alternated
+	// until all support vector be found.
+	while ((numChanged > 0) || (examineAll)) {
+		numChanged = 0;
+		if (examineAll) {
+			heur[0] = 0;
+			heur[1] = 0;
+			heur[2] = 0;
 
-	  for(i = RAND(fsSize), j = 0 ; j < fsSize; j++, i++){
+			//cout << "SMO/ALL: " << flush;
+
+			for (i = RAND(fsSize), j = 0; j < fsSize; j++, i++){
 				k = i % fsSize;
 				numChanged += examineExample(k);
-      }
-			cout << "IT=" << ++numIter << " CH=" << numChanged << " LS=" << lsSize <<
-				     " WS=" << wsSize << " H1=" << heur[0] << " H2=" << heur[1] <<
-						 " H3=" << heur[2] << endl << flush;
+			}
+			//cout << "IT=" << ++numIter << " CH=" << numChanged << " LS=" << lsSize <<
+			//	" WS=" << wsSize << " H1=" << heur[0] << " H2=" << heur[1] <<
+			//	" H3=" << heur[2] << endl << flush;
 			//printf("IT=%d CH=%03d LS=%03d WS=%03d H1=%03d H2=%03d H3=%03d\n",
 			//			++numIter,numChanged,lsSize,wsSize,heur[0],heur[1],heur[2]);
-    } 
+		}
 		else {
-			heur[0] = 0; 
-			heur[1] = 0; 
+			heur[0] = 0;
+			heur[1] = 0;
 			heur[2] = 0;
-			cout << "SMO/KKT: " << flush;
-			for(i = 0; i < wsSize; i++){
+			//cout << "SMO/KKT: " << flush;
+			for (i = 0; i < wsSize; i++){
 				numChanged += examineExample(workingSet[i]);
 			}
-			cout << "IT=" << ++numIter << " CH=" << numChanged << " LS=" << lsSize <<
-				     " WS=" << wsSize << " H1=" << heur[0] << " H2=" << heur[1] <<
-						 " H3=" << heur[2] << endl << flush;
+			//cout << "IT=" << ++numIter << " CH=" << numChanged << " LS=" << lsSize <<
+			//	" WS=" << wsSize << " H1=" << heur[0] << " H2=" << heur[1] <<
+			//	" H3=" << heur[2] << endl << flush;
 
 			//printf("IT=%d CH=%03d LS=%03d WS=%03d H1=%03d H2=%03d H3=%03d\n",
 			//				++numIter,numChanged,lsSize,wsSize,heur[0],heur[1],heur[2]);
-			if(((wsSize > SUPVEC_PERCENTAGE*fsSize)&&  // chunk
+			if (((wsSize > SUPVEC_PERCENTAGE*fsSize) &&  // chunk
 				((numIter % NUM_ITERS_TO_UPDATE_WORKING_SET) == 0)))
-					updateWorkingSet();
-    }
-    if(examineAll == TRUE){
+				updateWorkingSet();
+		}
+		if (examineAll == TRUE){
 			examineAll = FALSE;
 			genWorkingSet(); // generate working set
 		}
-    else if(numChanged == 0){
+		else if (numChanged == 0){
 			examineAll = TRUE;
 			sincSets();// update "lazing set"
 		}
-  }
+	}
 
 	//calcBias();
 
-  // finish time counting
-  crono.stopCronometer();
-	
-  //calcNormW();
+	// finish time counting
+	crono.stopCronometer();
 
-  return TRUE;
-  
-  //## end SMOSolver::run%998688365.body
+	//calcNormW();
+
+	return TRUE;
+
+	//## end SMOSolver::run%998688365.body
 }
 
 INT SMOSolver::run_chunck (INT maxi)
@@ -717,7 +718,7 @@ VOID SMOSolver::genWorkingSet ()
 VOID SMOSolver::updateWorkingSet ()
 {
   //## begin SMOSolver::updateWorkingSet%1000125181.body preserve=yes
-	cout << "Updating working set..." << endl << flush;
+	//cout << "Updating working set..." << endl << flush;
 	sincSets();
 	genWorkingSet();
   //## end SMOSolver::updateWorkingSet%1000125181.body
