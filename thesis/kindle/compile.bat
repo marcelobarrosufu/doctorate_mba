@@ -9,6 +9,9 @@ copy ..\introsvm.tex .
 copy ..\amazon.sty .
 copy ..\kanjix.map .
 
+rem edite o arquivo tex4ht.env para mudar a resolucao das imagens geradas (pode estar no AppData da sua conta)
+rem http://tex.stackexchange.com/questions/43772/latex-xhtml-with-tex4ht-bad-quality-images-of-equations
+
 "C:\Program Files\MiKTeX 2.9\miktex\bin\x64\latex.exe" introsvm.tex
 "C:\Program Files\MiKTeX 2.9\miktex\bin\x64\bibtex.exe" introsvm
 "C:\Program Files\MiKTeX 2.9\miktex\bin\x64\latex.exe" introsvm.tex
@@ -16,14 +19,6 @@ copy ..\kanjix.map .
 
 "C:\Program Files\MiKTeX 2.9\miktex\bin\x64\htlatex.exe" introsvm.tex
 copy /y introsvm_mba.css introsvm.css
-C:\Users\marcelo\dados\Dropbox\theredpill\kindle\kindlegen.exe introsvm.html -o introsvm.mobi
-
-pause
-
-del /q /s *.html
-del /q /s intro*.png 
-del /q /s cmsy*.png 
-del /q /s introsvm.css 
 
 del /q /s introsvm.4ct
 del /q /s introsvm.4tc
@@ -41,6 +36,24 @@ del /q /s introsvm.log
 del /q /s introsvm.lot
 del /q /s introsvm.out
 del /q /s introsvm.toc
+
+rem removendo unidades percentuais de pontos
+c:\python27\python.exe fixhtml.py
+
+rem abrir o html no sigil e salvar como epub
+rem depois usar o kindlegen para converter
+
+"C:\Program Files\Sigil\Sigil.exe" introsvm.html
+
+pause
+
+C:\Users\marcelo\dados\Dropbox\theredpill\kindle\kindlegen.exe introsvm.epub -o introsvm.mobi
+
+del /q /s *.html
+del /q /s intro*.png 
+del /q /s cmsy*.png 
+del /q /s introsvm.css 
+
 
 del .\figs\   /q /s
 del .\tex\    /q /s 
