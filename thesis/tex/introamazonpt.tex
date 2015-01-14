@@ -62,11 +62,21 @@ segmentação de imagens \cite{KOTROPOULOS0301},
 reconhecimento de faces \cite{SHAONING0301,WANG0201,JEFFREY0201}
 e reconhecimento de dígitos \cite{VAPNIK9801,LOO0201}.
 
-Um assunto presente na área de pesquisa de SVMs é a redução do seu alto custo computacional, representado por um problema de programação quadrática que cresce quadraticamente com o número de vetores de treinamento. Uma forma de se reduzir o custo computacional é através da redução do conjunto de treinamento, utilizando métodos de pré- seleção de vetores. A seleção aleatória  é, de longe, a estratégia mais simples e fácil de se implementar mas apresenta uma grande desvantagem: não leva em consideração a estrutura bastante específica de uma SVM, totalmente baseada em vetores de suporte escolhidos à partir do conjunto de dados. O desenvolvimento de métodos de treinamento que tentam escolher vetores com uma probabilidade maior de se tornarem vetores de suporte irá garantir melhores taxas de generalização para a SVM quando comparado com a seleção aleatória. Existem várias formas de se resolver o problema de programação quadrática presente no treinamento de SVMs. Novas estratégias que implementem algoritmos mais simples e rápidos são outras formas de se reduzir o custo computacional.
+Um assunto presente na área de pesquisa de SVMs é a redução do seu alto custo computacional, representado por um problema de 
+programação quadrática que cresce quadraticamente com o número de vetores de treinamento. 
+
+Uma forma de se reduzir o custo 
+computacional é através da redução do conjunto de treinamento, utilizando métodos de pré- seleção de vetores. 
+A seleção aleatória  é, de longe, a estratégia mais simples e fácil de se implementar mas apresenta uma grande desvantagem: 
+não leva em consideração a estrutura bastante específica de uma SVM, totalmente baseada em vetores de suporte escolhidos à 
+partir do conjunto de dados. O desenvolvimento de métodos de treinamento que tentam escolher vetores com uma probabilidade 
+maior de se tornarem vetores de suporte irá garantir melhores taxas de generalização para a SVM quando comparado com a seleção 
+aleatória. 
+
+Existem várias formas de se resolver o problema de programação quadrática presente no treinamento de SVMs. Novas 
+estratégias que implementem algoritmos mais simples e rápidos são outras formas de se reduzir o custo computacional.
 
 \section{Descrição dos capítulos}
-
-Esta tese está organizado como descrito a seguir:
 
 No Capítulo \ref{SEC-APREND-ESTAT-PT} é apresentada uma breve introdução sobre a teoria de
 aprendizagem estatística, ressaltando conceitos importantes como
@@ -86,3 +96,8 @@ de classificação.
 O capítulo \ref{SEC-SVM-TRAINING-PT} apresenta vários métodos para o treinamento de SVMs,
 divididos basicamente em quatro grupos: clássicos, geométricos, 
 iterativos e conjuntos ativos. 
+
+No Capítulo \ref{SVMBR-PROGRAMA} é descrito como usar o programa SVMBR e como ele é estruturado.
+SVMBR\cite{SMOBR} foi desenvolvido do zero, em C++, após uma modelagem cuidadosa e pode ser 
+compilado para rodar em qualquer sistema operacional. SMO e EDR são os métodos de treinamento 
+suportados atualmente, podendo ser usados com funções de kernel linear, polinomial, RBF ou sigmoidal.

@@ -1,102 +1,90 @@
-\chapter{SVMBR program overview}
+\chapter{Visão Geral do Programa SVMBR}
 \label{SVMBR-PROGRAMA}
 
-\section{Introduction}
+\section{Introdução}
 
-Although several programs to training SVMs may
-be found over the Internet, the main reason to develop a
-new one was to create a framework where not only new kernels
-could be added, as happens with the majority of SVMs programs, but
-also it was allowed to add new training algorithms and QP
-solver strategies.
+Vários programas de treinamento de SVMs podem ser encontrados na Internet
+e a razão principal para criar um novo foi desenvolver uma estrutura 
+onde não somente novos kernels pudessem ser adicionados, como acontece com 
+a maioria dos programas para SVMs, mas que também permitisse que novos
+métodos de treinamento pudessem ser inseridos.
 
-SVMBR was developed from scratch, in C++, after a careful class
-modeling and can be compiled to run on any operational 
-system with a standard C++ compiler. 
-At this moment, SMO and EDR are the only training methods
-available and there are four kernel functions supported:
-linear, polynomial, RBF and sigmoid.
+SVMBR\cite{SMOBR} foi desenvolvido do zero, em C++, após uma modelagem cuidadosa e pode ser 
+compilado para rodar em qualquer sistema operacional. SMO e EDR são os métodos de treinamento 
+suportados atualmente, podendo ser usados com funções de kernel linear, polinomial, RBF ou sigmoidal.
 
-\section{Internal structure}
+\section{Estrutura Interna}
 
-SVMBR is constituted of six main portions of code, called packages
-(Figure \ref{FIG-UML-PACKAGES}):
+SVMBR é constituído de seis partes principais, denominadas de pacotes (Figura \ref{FIG-UML-PACKAGES}):
 %--
 \begin{description}
-	\item[Data package:] Responsible for dealing with data sets 
-	  and to calculate internal products. Fast internal products
-	  for sparse (with many zeros) and binary (with only 0 and 1)
-	  data sets are supported (Figure \ref{FIG-UML-DATA}).
-	\item[Kernel package:] Performs kernel functions evaluations.
-		Linear, polynomial, RBF and sigmoid kernels are supported at
-		this moment but other types can be easily added
-		(Figure \ref{FIG-UML-KERNEL}).
-	\item[QP Solver package:] Methods to solve the QP problem for
-		SVMs are implemented in this module. SMO and EDR are working
-		and a new method based on Boosting is under development
-		(Figure \ref{FIG-UML-SOLVER}).
-	\item[Utility package:]	Provides classes for cache, timing and
-		chunk implementation.
-	\item[Types packages:]	Responsible for global structures, 
-		definitions and	data types.
-	\item[LineArgs package:] Auxiliary class to interprets the command 
-	  line arguments or a	file with all options inside it.
-	\item[SVM package:]	Use all previous packages to training and
-	  testing SVMs (Figure \ref{FIG-UML-SVM}).
+	\item[Pacote Data:] Responsável por lidar com os conjuntos de treinamento e por calcular os produtos internos. Operações rápidas de produto interno para conjunto de dados esparsos (com muitos zeros) e binários (somente com 0 e 1) são suportadas (Figura \ref{FIG-UML-DATA}).
+	\item[Pacote Kernel:] Realiza avaliações de funções de kernel. Atualmente são suportados kernels
+		lineares, polinomiais, RBF e sigmoidal. Outras funções de kernel podem ser 
+		facilmente adicionadas	(Figura \ref{FIG-UML-KERNEL}).
+	\item[Pacote QP Solver:] Composto de métodos para resolver os problemas de programação quadrática
+		para SMVs. SMO e EDR são os métodos implementados e Boosting está em desenvolvimento
+		(Figura \ref{FIG-UML-SOLVER}).
+	\item[Pacote Utility:]	Fornece classes para cache/chunks e funções de tempo.
+	\item[Pacote Types:]	Responsável por estruturas globais, definições e tipos de dados.
+	\item[Pacote LineArgs:] Classe auxiliar para interpretar os parâmetros de linha de comando ou arquivos com opções dentro deles.
+	\item[Pacote SVM:]	Este pacote usa os outros pacotes descritos previamente para realizar o treinamento e validação das SVMs (Figura \ref{FIG-UML-SVM}).
 	  %Multi-classification is supported but on a 
 	  %two-by-two training basis.
 \end{description}
 %--
 \section{Using SVMBR}
 
-SVMBR can be used specifying all options in the command line
-or using a configuration file. Configuration file is more
-flexible and the unique way to run multi classification.
-The configuration file is divided into sections, called 
-{\ttfamily [GLOBAL]} and {\ttfamily [CLASS:x]}, where
-{\ttfamily x} is a number starting from zero 
-that designates the class under configuration (targets must
-follow this rule as well).
-Some parameters are accepted only inside {\ttfamily [GLOBAL]}
-section and other can be placed in both sections (See 
-Section \ref{SEC-SVM-USAGE} for details).
+SVMBR pode ser usado com todas as opções especificadas na linha de comando
+ou usando um arquivo de configuração. O arquivo de configuração
+é mais flexível e a única forma de realizar multi classificação.
+O arquivo de configuração é dividido em seções, chamadas 
+{\ttfamily [GLOBAL]} e {\ttfamily [CLASS:x]}, onde
+{\ttfamily x} é um número começando em zero 
+que designa a classe que está sendo configurada.
+Alguns parâmetros são aceitos somente dentro da seção {\ttfamily [GLOBAL]}
+e outros podem ser colocados nas duas seções (veja Seção \ref{SEC-SVM-USAGE} 
+para maiores detalhes).
 
-Data set files starts with two numbers for specifying the number of 
-training vectors and the input vector dimension, respectively. 
-After these two numbers, other values are considered as    
-data. It is expected one data vector per row followed by its target. 
-Numbers must be   separated by spaces. For instance, dataset
-for XOR problem is stated as (please, remove comments):                         
+Os conjunto de dados começam com dois números que servem para especificar
+o número de vetores de treinamento e a dimensionalidade do vetor de entrada, respectivamente.
+Depois destes números, os demais valores são considerados como dados.
+Estes dados devem ser organizados de forma que cada vetor ocupe uma linha, sendo o elemento final
+da linha o valor esperado de classificação. No caso de multi classificação, este valor é o 
+número {\ttfamily x} da classe.
 
+Os números devem ser separados por espaços. Por exemplo, um conjunto de dados
+pode ser descrito como a seguir (os comentários são apenas para explicação, não 
+fazem parte do arquivo):
 {
 \footnotesize
 \begin{verbatim}
-    4        // number of training vectors      
-    2        // input dimension                
-    0  0 -1  // vector 1 + target              
-    0  1  1  // vector 2 + target              
-    1  0  1  // vector 3 + target              
-    1  1 -1  // vector 4 + target              
+    4        // número de vetores de treinamento
+    2        // dimensão de entrada
+    0  0 -1  // vetor 1 + valor de classificação
+    0  1  1  // vetor 2 + valor de classificação
+    1  0  1  // vetor 3 + valor de classificação
+    1  1 -1  // vetor 4 + valor de classificação
 \end{verbatim}
 }
-Some examples:
+Alguns exemplos:
 %--
 \begin{enumerate}
-	\item Only training:
+	\item Somente treinamento:
 	{
 	\footnotesize
 	\begin{verbatim}
 svmbr -tp train.dat -sv svm.net -solver smo -k rbf -p1 1.2 -p2 0.3 -c 2 
 	\end{verbatim}
 	}
-	\item Only testing, using a trained SVM:
+	\item Somente validação, usando uma SVM já treinada:
 	{
 	\footnotesize
 	\begin{verbatim}
 svmbr -gp test.dat -sv svm.net -go result.txt  
 	\end{verbatim}
 	}
-	\item Training and testing:
+	\item Treinamento e validação:
 	{
 	\footnotesize
   \begin{verbatim}
@@ -104,14 +92,14 @@ svmbr -tp train.dat -gp test.dat -sv svm.net -go result.txt
       -solver smo -k rbf -p1 1.2 -p2 0.3 -c 2 
 	\end{verbatim}	
 	}
-	\item Training and testing but using a configuration file:
+	\item Treinamento e validação usando um arquivo de configuração:
 	{
 	\footnotesize
   \begin{verbatim}
 svmbr config.txt
 	\end{verbatim}	
 	}	
-	config.txt contents:
+	conteúdo do config.txt:
 	{
 	\footnotesize
   \begin{verbatim}
@@ -132,7 +120,7 @@ P1=2
 P2=1
 P3=10
 ;
-; optimization parameters
+; parâmetros de otimização
 ;
 C=5.3
 TOL=0.0001
@@ -142,20 +130,20 @@ NUMEDR=4
 EDRPOWER=2
 	\end{verbatim}	
 	}	
-	\item Multi classification via configuration file:
+	\item Multi classificação via arquivo de configuração:
 	{
 	\footnotesize
   \begin{verbatim}
 svmbr config.txt
 	\end{verbatim}	
 	}	
-	config.txt contents:
+	conteúdo do config.txt:
 	{
 	\footnotesize
   \begin{verbatim}
 [GLOBAL]
-; Parameters used in all classes except when 
-; explicitly overwritten in a class section [CLASS:x]
+; Parâmetros usados em todas as classes exceto quando
+; explicitamente sobrescritos na seção da classe [CLASS:x]
 NUMCLASSES=4
 TRAININGPATTERNFILE=train.dat
 TESTINGPATTERNFILE=test.dat
@@ -169,18 +157,18 @@ EPS=0.0001
 SOLUTIONMETHOD=smo
 ;
 [CLASS:0]
-; trained with smo
+; treinamento usando smo
 SVMFILE=svm-0.net
 ;
 [CLASS:1]
-; trained with EDR
+; treinamento usando EDR
 SVMFILE=svm-1.net
 SOLUTIONMETHOD=edr
 NUMEDR=4
 EDRPOWER=2
 ;
 [CLASS:2]
-; trained with smo and polynomial kernel
+; treinamento usando smo e kernel polinomial
 KERNELTYPE=poly
 P1=5
 P2=2
@@ -189,7 +177,7 @@ C=4
 SVMFILE=svm-2.net
 ;
 [CLASS:3]
-; trained with smo and other C
+; treinamento com smo mas com outro valor de C
 C=3
 SVMFILE=svm-3.net
 	\end{verbatim}	
@@ -197,35 +185,11 @@ SVMFILE=svm-3.net
 \end{enumerate}
 \vfill
 
-%--
-%\begin{verbatim}
-%SVM      *svm; 
-%Data     *data;
-%Kernel   *kernel;
-%Solver   *solver;
-%data = new NormalData(``data_filename'');
-%svm = new TrainSVM();
-%svm->setData(data);
-%kernel = new RBFKernel(p1,p2,p3,data);
-%svm->setKernel(kernel);
-%solver = new EDRSolver(C,tolerance,epsilon,numEDR,EDRPower,svm,kernel,data,chunkSize); 
-%svm->setSolver(solver);
-%svm->setsvmFile(``svm_structure_filename'');
-%svm->run();
-%svm->printSummary();
-%delete kernel;
-%delete solver;
-%delete svm;
-%delete data;
-%svm = new %TestSVM(``svm_structure_filename',``data_test_filename'',``test_result_filename'',limit);
-%svm->run();
-%svm->printSummary();
-%delete svm;
-%\end{verbatim}
-
 \pagebreak
-\section{SVMBR use summary}
+\section{Resumo de Uso do SVMBR}
 \label{SEC-SVM-USAGE}
+O resumo a seguir está em inglês pois é exatamente como o programa SVMBR exibe 
+as informações de ajuda. Isto deve mudar quando SVMBR receber suporte a vários idiomas.
 { \footnotesize
 \begin{verbatim}
 Usage:(1 of 2)

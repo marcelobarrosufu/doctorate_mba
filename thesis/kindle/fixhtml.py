@@ -1,14 +1,18 @@
 import re
+import sys
 
-d = open('introsvm.html','rt').read()
+html = sys.argv[1]
+
+print 'Converting ' , html, '...'
+d = open(html,'rt').read()
 lines = d.split('\n')
 nd = []
 h = re.compile('height="(?P<pt>\d+\.{1}\d+)pt"',re.MULTILINE)
 w = re.compile('width="(?P<pt>\d+\.{1}\d+)pt"',re.MULTILINE)
-c = re.compile('class="math-display"',re.MULTILINE)
+c = re.compile('',re.MULTILINE)
 cb = re.compile('<\s*center\s*>',re.MULTILINE)
 ce = re.compile('</\s*center\s*>',re.MULTILINE)
-a = re.compile('align="middle"',re.MULTILINE)
+a = re.compile('',re.MULTILINE)
 
 def rplw(m):
     pt = str(int(float(m.group('pt'))+1))
@@ -37,7 +41,7 @@ d = re.sub(cb,rplcb,d)
 d = re.sub(ce,rplce,d)
 d = re.sub(a,rpla,d)
 
-f = open('introsvm.html','wt')
+f = open(html,'wt')
 f.write(d)
 f.close()
     

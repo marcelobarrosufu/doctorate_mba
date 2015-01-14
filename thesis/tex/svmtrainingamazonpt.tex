@@ -1,0 +1,1523 @@
+\chapter{Treinando SVMs}
+\label{SEC-SVM-TRAINING-PT}
+
+\section{Introdução}
+
+O problema SVM dual tem uma característica especial: é uma programação quadrática
+(QP) com solução global garantida. Isto se deve ao fato de a matriz de kernel ser
+simétrica e positiva semi-definida (condições garantidas pelo teorema de Mercer).
+Além disso, são necessários apenas alguns parâmetros para o treinamento: 
+o limite superior para os multiplicadores de Lagrange ($C$) e os parâmetros do kernel.
+
+No entanto, a matriz de kernel pode se tornar muito grande, uma vez
+que a sua dimensão cresce quadraticamente com a quantidade de vetores de
+treinamento. Isto gera uma quantidade considerável de variáveis para otimizar,
+consumindo tempo de processamento e memória de maneira excessiva.
+
+Existem várias formas de se abordar este problema e a escolha depende principalmente
+do tamanho do conjunto de treinamento. Neste trabalho, os métodos de treinamento
+foram divididos em quatro grupos: clássicos, geométricos, iterativos e 
+conjuntos ativos. Estes métodos são brevemente descritos nas seções posteriores
+e vários deles podem ser encontrados no \emph{site} \mbox{\url{http://www.kernel-machines.org/}}.
+Será empregada a formulação para problemas de classificação mas a extensão para
+problemas de regressão é sempre possível. 
+
+
+%--------------------------------------------
+\section{Condições de optimalidade e região factível}
+%--------------------------------------------
+
+Dependendo do valor de cada  multiplicador de Lagrange obtido ao final
+da otimização, o vetor associado
+a ele pode ser classificado como vetor de suporte ou não. As condições
+de Karush-Kuhn-Tucker (KKT) \cite{Luenberger86} para o problema de 
+classificação, permitem definir estes vetores da seguinte forma:
+%--------------------------------------------
+%\begin{table}
+\begin{center}
+\begin{tabular}{cccp{6cm}}
+(i) & $\alpha_i = 0$,      & $y_i f(\mathbf x_i) > 1$,   & 
+Vetor comum, situado no lado correto. \\
+(ii) & $0 < \alpha_i < C$,  & $y_i f(\mathbf x_i) = 1$,      & 
+Vetor de suporte, situado sobre a margem do lado correto. \\
+(iii) & $\alpha_i = C$,      & $y_i f(\mathbf x_i) < 1$,      & 
+Vetor de suporte mas situado no lado errado.\\
+\end{tabular}
+\end{center}
+%\end{table}
+%--------------------------------------------
+\begin{figure}[t]
+\centering
+\psfrag{CL1}{Classe A ($+1$)}
+\psfrag{CL2}{Classe B ($-1$)}
+\psfrag{SM}{\shortstack{Hiperplano de\\separação}}
+\psfrag{A0A}{\shortstack{$\alpha_i = 0$ \\ $i\in$ A }}
+\psfrag{A0B}{\shortstack{$\alpha_i = 0$ \\ $i\in$ B }}
+\psfrag{ACB}{\shortstack{$\alpha_i = C$ \\ $i\in$ B }}
+\psfrag{ACA}{\shortstack{$\alpha_i = C$ \\ $i\in$ A }}
+\psfrag{0ACA}{\shortstack{$0 < \alpha_i < C$\\ $i\in$ A}}
+\psfrag{0ACB}{\shortstack{$0 < \alpha_i < C$\\ $i\in$ B}}
+\includegraphics[scale=.775]{figs/KKT2.eps}
+\caption[Interpretação geométrica dos vetores de suporte]
+{
+Vetores corretamente classificados e situados fora da região entre as margens,
+estão relacionados a multiplicadores de Lagrange nulos.
+Estes vetores são irrelevantes no uso posterior da SVM.
+Já os vetores corretamente classificados e situados sobre a margem estão 
+associados a multiplicadores de Lagrange na faixa $0<\alpha_i<C$.
+Finalmente, vetores situados no lado errado estão relacionados a multiplicadores
+de Lagrange igual a $C$. Este dois últimos grupos de vetores são conhecidos
+como vetores de suporte e irão definir o hiperplano de separação entre as classes.}
+\label{FIG-KKT-PT}
+\end{figure}
+%--------------------------------------------
+%-----
+\begin{figure}[tb]
+\centering
+\psfrag{a1}{$\alpha_1$}
+\psfrag{a2}{$\alpha_2$}
+\psfrag{a3}{$\alpha_3$}
+\psfrag{0}{$0$}
+\psfrag{C}{$C$}
+\includegraphics[scale=.6]{figs/feasible.eps}\\
+\caption[Região factível para um caso 3D]
+{Região factível para um caso 3D. As restrições de desigualdade geram um
+hipercubo de lado $C$ e as de igualdade um hiperplano. A região factível é
+composta pela interseção entre estas duas regiões.}
+\label{FIG-FEASIBLE-REGION-PT}
+\end{figure}
+% ----------------------------------------------------------------
+Estas três situações são descritas na Figura \ref{FIG-KKT-PT}. 
+Os vetores de suporte, importantes na definição do hiperplano de 
+separação, estão situados sobre a margem (caso estejam no lado
+correto) ou no outro lado, dentro das margens ou não. 
+O primeiro grupo, associado a multiplicadores de Lagrange na faixa
+$0 < \alpha_i < C$, são conhecidos como vetores de suporte 
+\emph{non-bound}. Já o segundo grupo é comumente denominado de 
+vetores de suporte \emph{bounded}, estando associados a multiplicadores
+de Lagrange com valor igual a $C$.
+O restando dos vetores, relacionados com multiplicadores de Lagrange com
+valor zero, podem ser descartados, uma vez que não influenciam o hiperplano
+ótimo encontrado.
+
+A região factível  é formada pela interseção entre as 
+restrições de igualdade e desigualdade (Figura \ref{FIG-FEASIBLE-REGION-PT}). 
+As restrições de desigualdade podem ser representadas como um hipercubo de
+lado $C$ e as de iqualdade como um hiperplano. Durante a otimização, devem
+ser gerados valores para os multiplicadores de Lagrange dentro da região factível
+e a interseção entre as restrições de igualdade e desigualdade devem ser
+válida.
+
+\section{Métodos de treinamento para SVMs}
+% ----------------------------------------------------------------
+\subsection{Métodos clássicos}
+% ----------------------------------------------------------------
+
+Os métodos de treinamento que se baseiam na construção de toda a matriz
+de kernel  $\mathbf K$ (Equação \ref{EQ-KERNEL-MATRIX-PT}) e no emprego
+de rotinas de programação quadrática padrões serão classificados aqui
+como ``métodos clássicos''. Estes métodos são recomendados para conjuntos
+de treinamento com poucas centenas de vetores. Quando a quantidade de 
+vetores de treinamento cresce, a matriz de kernel se torna muito grande
+e pode não caber na memória. 
+
+A rotina  \cmd{quadprog} (antiga \cmd{qp}), 
+fornecida no programa Matlab\Pisymbol{psy}{228}, é uma
+opção  para resolver problemas de natureza quadrática com restrições lineares.
+Um \emph{toolbox} para SVM, implementado por Steve Gun \cite{SteveGun2000} em 
+Matlab, utiliza estas rotinas para treinar SVMs. Este programa é gratuito
+para fins acadêmicos. Outras rotinas gratuitas podem ser obtidas no
+repositório NetLib \cite{NetLib2000}.
+Existem também vários produtos comerciais, como o CPLEX\footnote{
+\url{http://www.ilog.com/products/cplex/}}, 
+LOQO \cite{Vanderbei94}
+e IBM QP\footnote{\url{ftp://ftp.software.ibm.com/software/es/welcome.htm}}.
+
+Uma outra forma é reduzir o problema de programação quadrática (QP) a 
+um problema de programação linear (LP), como
+descrito em \cite{Suykens99a}. Este método é denominado de 
+\emph{Least Square SVMs} e apresenta a desvantagem de gerar um grande número de 
+vetores de suporte, apesar da maior simplicidade dos problemas LP.
+Neste caso, rotinas como a 
+Bounded-Variable Least Squares (BVLS)  \cite{LAWSON9501} para a solução de 
+problemas LP podem ser utilizadas.
+
+\subsection{Métodos geométricos}
+
+Empregando idéias do algoritmo de pontos mais próximos (\emph{Nearest 
+Point Algorithm} - NPA), Keerthi  \emph{et al} \cite{Keerthi99b} reformularam o
+problema de treinamento de SVMs, apresentando-o dentro deste novo contexto.
+
+Outro método com apelo geométrico é denominado de 
+\emph{Central Support Vector Machine} (CSVM), criado por
+Zhang \cite{Zhang99a}. Zhang aproveita os centros das aglomerações de dados para
+reescrever as fórmulas de treinamento. Apesar de tornar a solução menos
+sensível a ruídos e \emph{outliers}, este método é nitidamente limitado,
+podendo ser utilizados em casos onde as classes são bem definidas e unimodais.
+
+\subsection{Métodos iterativos}
+
+A solução mais elementar para o treinamento de SVMs é otimizar um multiplicador
+de Lagrange por vez, de forma iterativa, utilizando informação do gradiente.
+Dois métodos são descritos nesta seção: gradiente ascendente e SOR
+(\emph{Successive Over Relaxation}).
+
+\subsubsection{Gradiente ascendente}
+
+Com o método do gradiente ascendente, à partir de uma estimativa inicial,
+os multiplicadores de Lagrange são otimizados um por vez. Devido à convexidade
+do problema, a função objetivo é monotonicamente aumentada a cada iteração, 
+até que o seu máximo seja alcançado.
+
+Considere a seguinte função quadrática
+%------------------------
+\begin{equation}
+W(\alpha) = \sum\limits_{i=1}^{p}\alpha_i -
+\frac{1}{2}\sum\limits_{i=1}^{p}\sum\limits_{j=1}^{p}
+\alpha_i\alpha_jy_iy_j
+K(\mathbf{x}_i,\mathbf{x}_j)
+\label{EQ-TRAIN-SVM-QP-BASIC-PT}
+\end{equation}
+%------------------------
+e suponha que $\aN$ é o próximo multiplicador de Lagrange a ser otimizado.
+%
+Separando-se $\aN$, equação anterior pode ser escrita como:
+%----------
+\begin{multline}
+W(\aN)  =
+\aN + \sum\limits_{\underset{i\neq N}{i=1}}^{p} 
+{\alpha _i} - \\ \frac 1 2
+\left(
+\aN^2K_{NN} + 2\sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\aN\alpha_i y_Ny_iK_{iN} + 
+ \sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\sum\limits_{\underset{i\neq N}{j=1}}^{p}
+\alpha _i\alpha_jy_iy_jK_{ij}
+\right),
+\label{EQ-TRAIN-AN-EVIDENCE-PT}
+\end{multline}
+%----------
+onde $K_{ij}=K(\mathbf{x}_i,\mathbf{x}_j)$.
+
+Agrupando os termos constantes em $\mathcal{C}$, a Equação
+\ref{EQ-TRAIN-AN-EVIDENCE-PT} se torna
+%---------------------------
+\begin{equation}
+W(\aN)=
+\aN  -\frac 1 2 \aN^2K_{NN} -
+\aN y_N 
+\sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\alpha_iy_iK_{iN} +
+\mathcal{C}.
+\end{equation}
+%---------------------
+Diferenciando-se esta equação em relação a $\aN$ resulta em
+%----------
+\begin{equation}
+\frac{\partial W(\aN)}{\partial \aN}=
+1  -\aN K_{NN} - y_N 
+\sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\alpha_iy_iK_{iN} = 0
+\label{EQ-TRAIN-DERIV-AN-PT}
+\end{equation}
+%----------
+\begin{equation}
+\aN = \frac{1 - y_N \sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\alpha_iy_iK_{iN}}
+{K_{NN}}.
+\end{equation}
+% ----------
+Para evitar confusão, o novo valor de $\aN$ será representado como $\aNn$. Daí
+%----------
+\begin{equation}
+\label{EQ-TRAIN-ANEW-PT}
+\aNn = \frac{1 - y_N 
+\sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\alpha_iy_iK_{iN}}{K_{NN}}.
+\end{equation}
+%----------
+Após determinar $\aNn$, é necessário aplicar as restrições presentes no 
+problema dual (Equação \ref{EQ-FORMA-DUAL-FOLGA-PT}). As restrições de
+desigualdade fornecem os limites inferiores e superiores para os 
+multiplicadores de Lagrange, de forma que permaneçam na faixa válida
+$
+0 \leq \aNn \leq C.
+$
+Entretanto, as restrições de igualdade representam um problema quando somente
+um multiplicador de Lagrange está sendo atualizado por vez, já que seriam
+necessários pelo menos dois para manter o hiperplano representado pelas 
+restrições de igualdade dentro da região factível \cite{CRISTIANINI0001} 
+(ver Figura \ref{FIG-FEASIBLE-REGION-PT}).
+
+Como a restrição de igualdade é obtida ao se derivar o termo de polarização, 
+uma alternativa é empregar um termo de polarização fixo.
+Cristianini \cite{CRISTIANINI0001} apresenta métodos para se treinar SVMs
+com um termo de polarização fixo e suas implicações.
+
+Para $b=0$, a saída da SVM para o padrão $\mathbf x_N$ é dada por
+%----------
+\begin{equation}
+f(\mathbf{x}_N) = \sum\limits_{i=1}^{p}\alpha_iy_iK_{iN}
+\end{equation}
+%----------
+ou
+%----------
+\begin{equation}
+f(\mathbf{x}_N) = \sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\alpha_iy_iK_{iN} + \aN y_N K_{NN}.
+\label{EQ-TRAIN-OUTPUT-GRAD-PT}
+\end{equation}
+%----------
+Combinando-se as Equações \ref{EQ-TRAIN-OUTPUT-GRAD-PT} e
+ \ref{EQ-TRAIN-ANEW-PT} resulta em:
+%----------
+\begin{equation}
+%\begin{array}{ccl}
+\aNn =
+\frac{1 - y_N
+\left(
+f(\mathbf{x}_N) - \aN y_N K_{NN}
+\right)}
+{K_{NN}}.  \nonumber
+%\end{array}
+\end{equation}
+%----------
+Como $y_i$ só pode assumir os valores $\pm 1$, a seguinte expressão é válida:
+%----------
+\begin{equation}
+%\begin{array}{ccl}
+\label{EQ-TRAIN-ANEW2-PT}
+\aNn = y_N\frac{y_N - f(\mathbf{x}_N) + \aN y_N K_{NN}} {K_{NN}}.  
+%\end{array}
+\end{equation}
+%----------
+Denotando o erro de saída para o padrão $\mathbf x_N$ como
+%----------
+\begin{equation}
+E_N = f(\mathbf{x}_N)-y_N.
+\label{EQ-TRAIN-ERROR-EXPRE-PT}
+\end{equation}
+%----------
+A Equação \ref{EQ-TRAIN-ANEW2-PT} se torna
+%----------
+\begin{equation}
+%\begin{array}{ccl}
+\aNn = y_N\frac{-E_N + \aN y_N K_{NN}}
+{K_{NN}}  \nonumber
+%\end{array}
+\end{equation}
+%----------
+%----------
+$$
+%\begin{equation}
+\aNn = \aN - \frac{y_NE_N}{K_{NN}}
+\label{EQ-ANEW-FINAL-PT}
+$$
+%\end{equation}
+%----------
+%----------
+\begin{equation}
+\aNn = \aN + \eta_N E_N,
+\label{EQ-TRAIN-ANEW-ETA-PT}
+\end{equation}
+onde $\eta_N = - \frac{y_N}{K_{NN}}$.
+
+A Equação \ref{EQ-TRAIN-ANEW-ETA-PT} representa a regra de atualização dos
+multiplicadores de Lagrange, que deve ser aplicada a todos, até que
+o máximo da função  $W(\gbf{\alpha})$ seja alcançado.
+%No caso, $K_{ij}=K(\mathbf{x}_i,\mathbf{x}_j)$, $y_N$ é o valor de saída 
+%desejado para o vetor de treinamento $\mathbf x_N$ e $E_N$ é o erro,
+%dado por $E_N = f(\mathbf{x}_N)-y_N$.
+As restrições de desigualdade devem ser aplicadas a $\aNn$,
+de forma a manter o novo valor na região factível:
+$$
+0 \leq \aNn \leq C.
+$$
+
+Expressões similares e algoritmos baseados em gradiente ascendente podem
+ser encontrados em \cite{Adatron98,FriCriCam98} para um método conhecido como
+``Kernel Adatron Support Vector Neural Network''.
+
+Finalmente, o tempo de treinamento pode ser reduzido com a utilização de um cache de erros.
+Para isto, considere $\aNn = \aN -\Delta \aN$ como o novo valor para o multiplicador de Lagrange.
+O cache de erros para o padrão $j$ pode ser atualizado da seguinte forma:
+%----------
+$$
+E_j^{\mathrm{new}} = f(\mathbf{x}_j)-y_j 
+$$
+$$
+E_j^{\mathrm{new}}= \sum\limits_{\underset{i\neq N}{i=1}}^{p}
+    \alpha_iy_iK_{ij} + \aNn y_N K_{jN} -y_j
+$$
+$$
+E_j^{\mathrm{new}}= \sum\limits_{\underset{i\neq N}{i=1}}^{p}
+    \alpha_iy_iK_{i j} + (\aN-\Delta\aN)y_N K_{jN} -y_j
+$$
+$$
+E_j^{\mathrm{new}}= \sum\limits_{\underset{i\neq N}{i=1}}^{p}
+    \alpha_iy_iK_{iN} + \aN y_N K_{jN}-\Delta\aN y_N K_{jN} -y_j
+$$
+%----------
+\begin{equation}
+E_j^{\mathrm{new}} = E_j-\Delta\aN y_N K_{jN}.
+\end{equation}
+% --------------------------
+Este procedimento deve ser repetido para todos os padrões.
+
+
+% ----------------------------------------------------------------
+\subsubsection{Successive Over Relaxation}
+\label{CAP-SEC-TRAIN-SOR-PT}
+% ----------------------------------------------------------------
+Um método que elimina as restrições de igualdade foi proposto por Mangasarian e 
+Musicant \cite{Mangasarian99,ManMus99}, em 1999. Neste método, denominado
+ Successive Over Relaxation (SOR), o problema primal é alterado de forma que
+se tenha somente restrições de desigualdade no problema dual.
+
+O novo problema dual é definido como:
+% ----------------------------------------------------------------
+\begin{quote}
+{ \em   % ------ Inicio Italico ---
+  Dado um conjunto de treinamento
+  $\left\{ {\left({\mathbf{x}_i,y_i} \right)} \right\}_{i=1}^p$,
+  encontre os valores ótimos para o vetor de pesos
+  $\mathbf{w}$ e polarização $b$ de forma que as seguintes restrições
+  %----------------------------------
+  %----------------------------------
+  \begin{equation}
+  \begin{array}{crc}
+  y_i(\mathbf{w}^T\gbf{\varphi}(\mathbf{x}_i) - b)+ \xi_i \geq 1 &
+  \mathrm{for} &  i=1,2,\ldots,p \\
+   & \mathrm{e} & \xi_i \geq 0  \; \forall \; i
+  \end{array}
+  \label{EQ-TRAIN-PRIMAL-SLACK-SOR-PT}
+  \end{equation}
+  sejam satisfeitas,  ao passo  que o funcional custo
+  \begin{equation}
+  \Phi (\mathbf{w},\gbf{\xi},b)= \frac{1}{2}(\mathbf{w}^T\mathbf{w}+b^2)
+  + C\sum\limits_{i=1}^p \xi_i
+  \end{equation}
+  é minimizado.
+  %---------------------------------
+} % ------ Fim Italico ---
+\end{quote}
+% ----------------------------------------------------------------
+Realizando-se todas as derivadas, o problema dual é obtido:
+% ----------------------------------------------------------------
+\begin{quote}
+{ \em   % ------ Inicio Italico ---
+Dado um conjunto de treinamento
+$\left\{ {\left({\mathbf{x}_i,y_i} \right)} \right\}_{i=1}^p$,
+encontre os multiplicadores de Lagrange ótimos 
+$\alpha_i$
+para o problema: \\
+Maximize
+\begin{multline}
+\label{EQ-TRAIN-DUAL-SLACK-SOR-PT}
+W(\gbf{\alpha})=
+\sum\limits_{i=1}^p {\alpha _i}-\frac{1}{2}
+\sum\limits_{i=1}^p 
+\sum\limits_{j=1}^p 
+\alpha _i\alpha_jy_iy_jK(\mathbf{x}_i,\mathbf{x}_j)
+-\frac{1}{2}
+\sum\limits_{i=1}^p 
+\sum\limits_{j=1}^p 
+\alpha _i\alpha_jy_iy_j
+\end{multline}
+sujeito a:
+\begin{itemize}
+  \item $0 \leq \alpha_i \leq C$
+\end{itemize}
+} % ------ Fim Italico ---
+\end{quote}
+% ----------------------------------------------------------------
+Com esta nova formulação, o termo de polarização 
+pode ser calculado diretamente
+% -----------------------------------------
+\begin{equation}
+b = \sum\limits_{i=1}^{p}\alpha_i y_i.
+\label{EQ-BIAS-SOR-PT}
+\end{equation}
+% -----------------------------------------
+Através das equações do SOR também é possível obter uma regra de atualização
+para os multiplicadores de Lagrange.
+Considere $\aN$ como o próximo multiplicador de Lagrange a ser otimizado. Uma vez
+que a Equação \ref{EQ-TRAIN-DUAL-SLACK-SOR-PT} difere da Equação
+\ref{EQ-TRAIN-AN-EVIDENCE-PT} no terceiro termo, somente ele será usado nas 
+deduções seguintes.
+
+Reescrevendo-se a última parte da Equação \ref{EQ-TRAIN-DUAL-SLACK-SOR-PT}
+para se separar $\aN$, fica-se com:
+%----------------
+$$
+W_3(\gbf{\alpha}) = 
+-\frac{1}{2}
+\sum\limits_{i=1}^p 
+\sum\limits_{j=1}^p 
+\alpha _i\alpha_jy_iy_j
+$$
+\begin{equation}
+W_3(\gbf{\alpha})
+= - \frac{1}{2}
+\left(
+\aN^2 + 2\aN y_N \sum\limits_{i\neq N}\alpha_i y_i
++ 
+\sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\alpha_i y_i \alpha_j y_j
+\right)
+\end{equation}
+%----------------
+Agrupando-se os termos constantes:
+%----------------
+\begin{equation}
+W_3(\gbf{\alpha}) = -\frac{1}{2}
+\left(
+\aN^2 + 2\aN y_N \sum\limits_{\underset{i\neq N}{i=1}}^{p}\alpha_i y_i
++ 
+\mathcal{C}
+\right).
+\end{equation}
+%----------------
+Diferenciando-se em relação a $\aN$:
+%----------------
+\begin{equation}
+\frac{\partial W_3(\aN)}{\partial \aN}=
+-\aN - y_N
+\sum\limits_{\underset{i\neq N}{i=1}}^{p} \alpha_i y_i
+%= \sum\limits_{i=1}^{p} \alpha_i y_i = 0.
+\end{equation}
+%----------------
+Levando-se este resultado na Equação
+\ref{EQ-TRAIN-DERIV-AN-PT}:%, resulting:
+%----------
+\begin{equation}
+\frac{\partial W(\aN)}{\partial \aN}=
+1  -\aN K_{NN} -
+y_N \sum\limits_{i\neq N}\alpha_iy_iK_{iN}
+-\aN - y_N\sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\alpha_i y_i
+\end{equation}
+%----------
+%----------
+%\begin{equation}
+$$
+\aN(K_{NN}+1)= 
+1 - y_N \sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\alpha_iy_i(K_{iN}+1)
+$$
+%\end{equation}
+%----------
+%----------
+%\begin{equation}
+$$
+\aN= 
+\frac{1 - y_N \sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\alpha_iy_i(K_{iN}+1)} {K_{NN}+1}.
+$$
+Ou, para o novo valor do multiplicador de Lagrange:
+\begin{equation}
+\aNn = 
+\frac{1 - y_N \sum\limits_{\underset{i\neq N}{i=1}}^{p}
+\alpha_iy_i(K_{iN}+1)} {K_{NN}+1}.
+\label{EQ-NEWALPHA-EQ1-PT}
+\end{equation}
+A saída para o padrão $\mathbf{x}_N$ é dada por:
+$$
+f(\mathbf{x}_N) = \sum\limits_{i = 1}^{p}\alpha_i y_i K_{iN} + b
+$$
+$$
+f(\mathbf{x}_N) = \alpha_N y_N K_{NN} + 
+\sum\limits_{\underset{i\neq N}{i=1}}^{p}\alpha_i y_i K_{iN} + 
+\sum\limits_{i = 1}^{p}\alpha_i y_i
+$$
+\begin{equation}
+\sum\limits_{\underset{i\neq N}{i=1}}^{p}\alpha_i y_i K_{iN} = 
+f(\mathbf{x}_N) - \alpha_N y_N K_{NN} -
+\sum\limits_{i = 1}^{p}\alpha_i y_i
+\label{EQ-OUTPUT-MOD-SOR-PT}
+\end{equation}
+Utilizando-se a Equação \ref{EQ-OUTPUT-MOD-SOR-PT} em \ref{EQ-NEWALPHA-EQ1-PT}, gera:
+$$
+\aNn = 
+\frac{1- y_N\left(
+f(\mathbf{x}_N)-\aN y_N K_{NN} -
+\sum\limits_{i=1}^p\alpha_i y_i + 
+\sum\limits_{\underset{i\neq N}{i=1}}^p\alpha_i y_i
+\right)}
+{K_{NN}+1}
+$$
+%\end{equation}
+%----------
+$$
+\aNn = 
+\frac{y_N\left(
+y_N - f(\mathbf{x}_N)+\aN y_N K_{NN} + \alpha_N y_N
+\right)}
+{K_{NN}+1}
+$$
+%----------
+$$
+\aNn = 
+\frac{y_N\left(
+-E_N+\aN y_N K_{NN} + \aN y_N
+\right)}
+{K_{NN}+1}
+$$
+%----------
+$$
+\aNn = 
+\frac{y_N\left(
+-E_N+\aN y_N( K_{NN}+1) 
+\right)}
+{K_{NN}+1}
+$$
+%----------
+e o novo multiplicador de Lagrange pode ser atualizado através
+da seguinte regra:
+%----------
+\begin{equation}
+\aNn = \aN - \frac{y_N}{K_{NN}+1}E_N.
+\label{EQ-ALPHA-UPDATE-SOR1-PT}
+\end{equation}
+%----------
+O cache de erros é sempre possível:
+%----------
+$$
+E_j^{\mathrm{new}} = f(\mathbf{x}_j)-y_j 
+$$
+$$
+E_j^{\mathrm{new}}= 
+\sum\limits_{i=1}^{p}\alpha_iy_iK_{ij} + b -y_j
+    =
+\sum\limits_{\underset{i\neq N}{i=1}}^{p}
+    \alpha_iy_iK_{ij} + \aNn y_N K_{Nj} + 
+     \sum\limits_{\underset{i\neq N}{i=1}}^{p}\alpha_iy_i + \aNn y_N 
+      -y_j
+$$
+$$
+E_j^{\mathrm{new}}= \sum\limits_{\underset{i\neq N}{i=1}}^{p}
+    \alpha_iy_iK_{i j} + (\aN-\Delta\aN)y_N K_{Nj} + 
+    \sum\limits_{\underset{i\neq N}{i=1}}^{p}\alpha_iy_i +
+     (\aN-\Delta\aN)y_N - y_j
+$$
+%$$
+%E_j^{\mathrm{new}}= \sum\limits_{i=1}^{p}
+%    \alpha_iy_iK_{ij} -\Delta\aN y_N K_{jN} +b -\Delta\aN y_N -  y_j
+%$$
+$$
+E_j^{\mathrm{new}}=  E_j - \Delta\aN y_N K_{Nj} -\Delta\aN y_N
+$$
+\begin{equation}
+E_j^{\mathrm{new}} = E_j-\Delta\aN y_N (K_{Nj} + 1).
+\label{EQ-ERROR-UPDATE-SOR1-PT}
+\end{equation}
+% --------------------------
+Este procedimento deve ser repetido para todos os padrões e
+o termo  ($\sum\limits_{i}\alpha_i y_i$) pode ser mantido em cache
+também, para agilizar o treinamento.
+
+% +----------------------------------------------------+
+\subsection{Métodos baseados em conjuntos ativos}
+% +----------------------------------------------------+
+
+Uma estratégia possível de otimização para o treinamento de SVMS é
+dividir o QP original em problemas menores, denominados de 
+sub-problemas QP. Cada sub-problema pode ser então otimizado
+separadamente, enquanto o problema QP restante é mantido
+constante. Também devem ser desenvolvidas heurísticas para a determinação 
+dos sub-problemas e detecção de possíveis violações nas 
+condições de KKT. Os métodos que empregam estes princípios são
+denominados de métodos baseados em ``conjuntos ativos''.
+
+\subsubsection{Sub-problemas QP}
+
+Antes de descrever os métodos baseados em conjuntos ativos é interessante
+mostrar como o problema QP pode ser subdividido. Considerando-se que os
+padrões de treinamento possam ser divididos em dois conjuntos, denominados
+de $B$ e $N$, é possível escrever a seguinte relação (a notação
+e as deduções são baseadas em \cite{Joachims98b}):
+$$
+\gbf{\alpha} =
+\left[
+\begin{array}{c}
+\gbf{\alpha}_B \\
+\gbf{\alpha}_N
+\end{array}
+\right],
+\qquad
+\mathbf{y} =
+\left[
+\begin{array}{c}
+\mathbf{y}_B \\
+\mathbf{y}_N
+\end{array}
+\right]
+\qquad \mathrm{e}
+\qquad
+\mathbf{H} =
+\left[
+\begin{array}{cc}
+\mathbf{H}_{BB} & \mathbf{H}_{BN} \\
+\mathbf{H}_{NB} & \mathbf{H}_{NN}
+\end{array}
+\right]
+$$
+%----------------------------------------------------------------
+onde cada elemento da matriz  $\mathbf H$ é dado por 
+$H_{ij} = y_iy_jK(\mathbf x_i,\mathbf x_j)$.
+Como $\mathbf{H}$ é simétrica, $\mathbf{H}_{NB} = \mathbf{H}_{BN}^T$. 
+Daí, o problema QP original em sua forma matricial
+$$
+W(\gbf{\alpha}) = -\gbf{\alpha}^T\mathbf{1}+\frac{1}{2}
+\gbf{\alpha}^T\mathbf{H}\gbf{\alpha}
+$$
+pode ser reescrito como
+%----------------------------------------------------------------
+\begin{quote}
+{ \em   % ------ Inicio Italico ---
+Maximize:
+\begin{align}
+W_{sub}(\gbf{\alpha}) & =
+  - \gbf{\alpha}_B^T \left(1 - \mathbf{H}_{BN}\gbf{\alpha}_N \right) +
+  \frac 1 2
+  \gbf{\alpha}_N^T\mathbf{H}_{NN}\gbf{\alpha}_N + \nonumber \\
+  & \phantom{=} +
+  \frac 1 2
+  \gbf{\alpha}_B^T\mathbf{H}_{BB}\gbf{\alpha}_B -
+  \gbf{\alpha}_N^T\mathbf{1}
+  \label{EQ-TRAIN-QP-MIN-FOLGA-SUB-PT}
+\end{align}
+sujeito a:
+\begin{itemize}
+  \item $\gbf{\alpha}_B^T\mathbf{y}_B + \gbf{\alpha}_N^T\mathbf{y}_N=0$
+  \item $\mathbf{0} \leq \gbf{\alpha} \leq C\mathbf{1}$
+\end{itemize}
+} % ------ Fim Italico ---
+\end{quote}
+Caso $B$ seja o conjunto ativo, $N$ é considerado constante e a
+complexidade computacional do problema QP é reduzida.
+
+Os métodos baseados em conjuntos ativos diferem principalmente no tamanho do
+conjunto ativo e na forma como os elementos que o irão constituir são selecionados.
+Os métodos mais comuns são descritos a seguir.
+
+\subsubsection{Chunking}
+
+O métodos \emph{Chunking} foi proposto por Vapnik \cite{Vapnik92b} em 1992.
+Basicamente é utilizado um programa padrão para solucionar problemas QP 
+associado com uma heurística de seleção, descrita a seguir:
+%---------------------------------
+\begin{enumerate}
+\item Um sub-problema QP (\emph{chunk}) é selecionado para otimização, utilizando-se
+	um programa padrão para QP.
+\item Após a otimização. Os vetores de suporte presentes no chunk e  são mantidos 
+	enquanto parte dos outros padrões são	descartados. Novos vetores de treinamento são 
+	adicionados ao novo chunk (que pode ter tamanho variável durante o treinamento).
+	As heurísticas de seleção geralmente trabalham visando os vetores que mais
+	violam as condições de KKT.
+\item	O processo é repetido até que ocorra uma convergência nos vetores de suporte.
+\end{enumerate}
+%--------------------------------
+Apesar de não existir prova formal para este algoritmo, o método chunk gera bons resultados,
+mesmo quando lidando com milhares de vetores.
+
+\subsubsection{\svmlight{}}
+
+Outro método de treinamento, bastante eficiente e baseado em 
+sub-problemas QP é denominado de \svmlight{}\cite{Joachims98b}.
+No \svmlight{} a escolha do conjunto ativo é feita através da 
+definição de uma direção factível, empregando-se uma
+aproximação de primeira ordem da função de objetivo.
+Os multiplicadores de Lagrange naquela direção irão compor o 
+conjunto ativo que é resolvido utilizando-se um programa para
+QP baseado em pontos interiores (LOQO) \cite{Vanderbei94}.
+
+\svmlight{} é rápido e capaz de resolver problema da ordem 
+de dezenas de milhares de vetores de treinamento.
+
+\subsubsection{Sequential Minimal Optimization}
+
+A idéia de otimizar um sub-problema QP fixo a cada iteração é 
+devida a Osuna \emph{at al} \cite{Osuna97a}, em 1997. Platt 
+leva esta idéia ao extremo ao propor sub-problemas QP com
+apenas dois multiplicadores de Lagrange, num novo método 
+conhecido como ``Sequential Minimal Optimization''
+(SMO) \cite{Platt98a,Platt98b}. Usando-se a formulação original para 
+SVM, dois é realmente a quantidade mínima de multiplicadores de
+Lagrange capaz de preservar os restrições de igualdade dentro da 
+região factível.
+
+Com o SMO é possível eliminar os programas para solução do problema 
+QP e, conseqüentemente, o armazenamento da matriz de kernel, já 
+que se possui uma solução analítica para o problema.
+O SMO é também rápido e capaz de resolver problema da ordem 
+de dezenas de milhares de vetores de treinamento.
+
+Supondo que $\aN$ e $\aM$ são os dois próximos vetores de treinamento a
+ser otimizados, as seguintes regras de atualização são empregadas:
+% -----
+\begin{equation}
+\aMn =  \aM - y_M\frac{(E_N -  E_M)}{\kappa}
+\end{equation}
+% -----
+\begin{equation}
+\aNn = \aN + y_Ny_M(\aM - \aMn)
+\end{equation}
+onde 
+% -----
+\begin{equation}
+\kappa = 2K_{NM}-K_{NN}-K_{MM}
+\end{equation}
+%---------
+representa a derivada segunda da função objetivo.
+
+Ainda devem ser aplicadas as restrições de desigualdade, que formam 
+uma caixa de lado $C$ ao redor da reta definida pela restrição de
+igualdade, de forma que os novos valores estejam dentro da região
+factível.
+
+Platt sugere duas heurísticas de seleção para o SMO, uma para cada
+multiplicador de Lagrange a ser otimizado \cite{Platt98a}. 
+A primeira heurística realiza um laço sobre todos os vetores de
+suporte, tentando encontrar os que mais violam as condições de KKT.
+Já a segunda heurística tenta escolher um multiplicador de Lagrange
+que maximize o passo dado na otimização conjunta, utilizando a 
+diferença do erro ($|E_N - E_M|$) como estimativa.
+
+Depois do SMO desenvolvido por Platt, novas propostas de aperfeiçoamento
+surgiram. Keerthi \emph{at al} \cite{KeeSheBhaMur99b} apresentam um esquema
+com dois parâmetros de polarização, atribuindo a ele uma maior velocidade de
+convergência. 
+Uma versão do SMO mas com heurísticas de seleção diferentes pode ser
+vista no trabalho de Ryan Rifkin, denominado de SVMFu\footnote{Ver endereço 
+\url{http://five-percent-nation.mit.edu/PersonalPages/rif/SvmFu/index.html}}.
+Uma versão do SMO para regressão foi desenvolvida por
+Smola and Sch{\"o}lkopf \cite{SmoSch98c,Smola96}, sendo que as mesmas 
+modificações no termo de polarização
+são possíveis \cite{KeeSheBhaMur99c}.
+
+Devido a importância do SMO para este trabalho, ele é descrito aqui em detalhes. 
+O desenvolvimento apresentado aqui está de acordo com o descrito em \cite{Platt98a} and \cite{CRISTIANINI0001}.
+%-------------------
+\parag{Solução Analítica para Dois Multiplicadores de Lagrange}
+%------------------------
+Considere o problema de programação quadrática da SVM 
+(Equação \ref{EQ-TRAIN-SVM-QP-BASIC}) 
+e suponha que $\aN$ e $\aM$ são os próximos multiplicadores de Lagrange
+a serem otimizados. A Equação \ref{EQ-TRAIN-SVM-QP-BASIC} pode ser 
+reescrita como uma função de $\aN$ e $\aM$, como pode ser visto a seguir:
+%---------------------------------
+\begin{multline}
+W(\aN,\aM) =
+\aN+\aM + \sum\limits_{i\neq N,M}\alpha_i - \frac 1 2
+\left(
+\aN^2K_{NN} + \aM^2K_{MM} +
+\phantom{\sum\limits_{i\neq N,M}} \right. \\
++ 2\aN\aM y_Ny_MK_{NM}
++ 2\sum\limits_{\underset{i\neq N,M}{i=1}}^{p}
+\alpha_i\aN y_iy_NK_{iN} + \\  \left.
++ 2\sum\limits_{\underset{i\neq \{N,M\}}{i=1}}^{p}
+\alpha_i\aM y_iy_MK_{iM}
++\sum\limits_{\underset{i\neq N,M}{i=1}}^{p}
+\sum\limits_{\underset{i\neq N,M}{j=1}}^{p}
+\alpha_i\alpha_j y_iy_jK_{ij}
+\right),
+\end{multline}
+%---------------------------------
+onde $K_{ij} = K(\mathbf x_i,\mathbf x_j)$.
+Trocando os termos constantes por $\mathcal{C}_1$ e
+$\mathcal{C}_2$ tem-se:
+%---------------------------------
+\begin{multline}
+W(\aN,\aM) =
+\aN + \aM + \mathcal{C}_1
+- \frac{1}{2}\aN^2K_{NN}
+- \frac{1}{2}\aM^2K_{MM}
+- \aN\aM y_Ny_MK_{NM} - \\
+- \aN y_N\sum\limits_{i\neq N,M}\alpha_i y_iK_{iN}
+- \aM y_M\sum\limits_{i\neq N,M}\alpha_i y_iK_{iM} + \mathcal{C}_2,
+\end{multline}
+%---------------------------------
+\begin{multline}
+W(\aN,\aM) =
+\aN + \aM
+- \frac{1}{2}\aN^2K_{NN}
+- \frac{1}{2}\aM^2K_{MM}
+- \aN\aM y_Ny_MK_{NM} - \\
+- \aN y_N S_N
+- \aM y_M S_M + \mathcal{C}_3,
+\label{EQ-Q-N-M}
+\end{multline}
+%---------------------------------
+onde $\mathcal{C}_3=\mathcal{C}_1+\mathcal{C}_2$ and
+%-------------------------------------------
+\begin{equation}
+S_j = \sum\limits_{i \neq N,M}\alpha_i y_i K_{ij} = f(\mathbf x_j)-
+\sum\limits_{i = N,M}\alpha_i y_i K_{ij}.
+\label{EQ-SUM-N}
+\end{equation}
+%--------------------------------------
+A Expressão \ref{EQ-Q-N-M} deve levar em conta as restrições de igualdade e desigualdade.
+A restrição de igualdade pode ser rearranjada como
+$$
+\gbf{\alpha}^T\mathbf y = 0 \  \rightarrow \
+\aN y_N + \aM y_M + \sum\limits_{i\neq N,M}\alpha_i y_i = 0
+$$
+ou
+$$
+\aN y_N + \aM y_M = \mathcal{C}
+$$
+Multiplicando esta equação por $y_N$ (note que $y_i^2$ é sempre $1$ 
+uma vez que os alvos são $\pm 1$), tem-se:
+\begin{equation}
+\aN + \aM \beta = \gamma
+\label{EQ-RETA-MUL-LAGR}
+\end{equation}
+onde $\beta = y_M y_N$ and $\gamma = \mathcal{C}y_N$.
+
+A restrição de igualdade forma uma linha reta e os novos valores para 
+$\aN$ e $\aM$ devem estar nela.
+Substituindo  $\aN = \gamma - \aM\beta$ na Equação
+\ref{EQ-Q-N-M}, gera-se:
+%---------------------------------
+\begin{multline}
+W(\aM) = \gamma -\aM\beta+\aM-\frac{1}{2}(\gamma-\aM\beta)^2K_{NN}
+-\frac{1}{2}\aM^2K_{MM}- \\
+-(\gamma-\aM\beta)\aM\beta K_{NM}-
+(\gamma-\aM\beta)y_NS_N - \aM y_MS_M + \mathcal{C}_3,
+\end{multline}
+%---------------------------------
+\begin{multline}
+W(\aM) = \aM(1-\beta+\gamma\beta K_{NN} - \gamma\beta K_{NM}
++\beta y_N S_N - y_MS_M) +\\
++\aM^2(K_{NM}-\frac{1}{2}K_{NN}-\frac{1}{2}K_{MM})
+-\gamma( \frac{1}{2}\gamma K_{NN}+ y_NS_N- 1)+\mathcal{C}_3.
+\label{EQ-FULL-M-N}
+\end{multline}
+%---------------------------------
+Derivando-se em relação a $\aM$
+%---------------------------------
+\[
+\frac{\partial W(\aM)}{\partial \aM} = 0
+\]
+%---------------------------------
+\begin{multline}
+\aMn (2K_{NM}-K_{NN}-K_{MM})  + 1
+-\beta+\gamma\beta(K_{NN}-K_{NM})  +\\
++y_M(S_N - S_M) = 0,
+\end{multline}
+%---------------------------------
+onde o novo valor de  $\aM$ é representado por $\aMn$.
+
+Substituindo $S_N$ e $S_M$ e multiplicando ambos os lados por $y_M$, tem-se:
+%---------------------------------
+\begin{multline}
+\aMn y_M(2K_{NM}-K_{NN}-K_{MM}) =
+y_N -y_M-\gamma y_N(K_{NN}-K_{NM})- \\ -S_N + S_M,
+\end{multline}
+%---------------------------------
+\begin{multline}
+\aMn y_M(2K_{NM}-K_{NN}-K_{MM}) =
+y_N -y_M- \gamma y_N(K_{NN}-K_{NM})- \\
+-f(\mathbf x_N)+\sum\limits_{i = \{ N,M\}}\alpha_i y_i K_{iN}
++f(\mathbf x_M)-\sum\limits_{i = \{ N,M\}}\alpha_i y_i K_{iM}.
+\end{multline}
+%---------------------------------
+Expandindo os somatórios:
+%---------------------------------
+\begin{multline}
+\aMn y_M(2K_{NM}-K_{NN}-K_{MM}) =
+y_N -y_M -f(\mathbf x_N) +f(\mathbf x_M) +  \\
++\aN y_N K_{NN}
++\aM y_M K_{MN}
+-\aN y_N K_{NM} - \\
+-\aM y_M K_{MM}
++\gamma y_NK_{NM}
+-\gamma y_NK_{NN}.
+\end{multline}
+%---------------------------------
+Uma vez que $\aN = \gamma - \aM\beta$, a última equação pode ser reescrita como:
+%---------------------------------
+\begin{multline}
+\aMn y_M(2K_{NM}-K_{NN}-K_{MM}) =
+y_N -y_M -f(\mathbf x_N) +f(\mathbf x_M) +  \\
++(\gamma-\aM\beta)y_NK_{NN}
+-(\gamma-\aM\beta)y_NK_{NM}
+-\gamma y_N K_{NN} + \\
++\gamma y_NK_{NM}
++\aM y_M K_{MN}
+-\aM y_MK_{MM},
+\end{multline}
+%---------------------------------
+%---------------------------------
+\begin{multline}
+\aMn y_M(2K_{NM}-K_{NN}-K_{MM}) =
+y_N -y_M -f(\mathbf x_N) +f(\mathbf x_M) +  \\
++\aM y_M (2K_{NM}-K_{NN}-K_{MM}).
+\label{EQ-BEFORE-K}
+\end{multline}
+%---------------------------------
+Representando a segunda derivada da Função 
+\ref{EQ-FULL-M-N} em relação a $\aM$ como
+$$
+\kappa = 2K_{NM}-K_{NN}-K_{MM}.
+$$
+A Equação \ref{EQ-BEFORE-K} é escrita como:
+%---------------------------------
+\begin{equation}
+\begin{array}{lcl}
+\aMn y_M \kappa & = &
+y_N -y_M +f(\mathbf x_M) -f(\mathbf x_N) +\aM y_M \kappa \\
+& = & \aM y_M \kappa  + [ f(\mathbf x_M) - y_M ] - [f(\mathbf x_N) -y_N].
+\end{array}
+\label{EQ-BEFORE-ERRO}
+\end{equation}
+%-----------------------------------------------
+Uma vez que o error de saída para o padrão $i$ pode ser expresso como
+%---------------------------------
+\begin{equation}
+E_i = \left( \sum\limits_{j=1}^{p}y_j\alpha_jK_{ij}
++bias \right) - y_i,
+\end{equation}
+%---------------------------------
+A Expressão \ref{EQ-BEFORE-ERRO} torna-se
+%---------------------------------
+$$
+\aMn y_M \kappa  = \aM y_M \kappa  - (E_N -  E_M),
+$$
+\begin{equation}
+\aMn =  \aM - y_M\frac{(E_N -  E_M)}{\kappa}.
+\label{EQ-AFTER-ERRO}
+\end{equation}
+%---------------------------------
+Usando a Equação \ref{EQ-RETA-MUL-LAGR}, $\aNn$ pode ser calculado como
+$$
+\aNn + \aMn\beta = \gamma = \aN + \aM\beta,
+$$
+$$
+\aNn = \aM\beta + \aN - \aMn\beta,
+$$
+\begin{equation}
+\aNn = \aN + \beta(\aM - \aMn).
+\end{equation}
+%-----------------------------------------------------------------
+A reta da restrição de igualdade deve ficar dentro do retângulo definido pelas
+restrições de desigualdade (área viável), resultando limites superiores e inferiores
+mais restritos para os multiplicadores de Lagrange.
+%-----------------------------------------------------------------
+\parag{Calculando os novos limites inferiores e superiores} 
+%-----------------------------------------------------------------
+%-----------------------------------------------------------------
+\begin{figure}
+\centering
+\psfrag{EQ1}{$\aMo = \aNo - \gamma_1$}
+\psfrag{EQ2}{$\aMo = \aNo - \gamma_2$}
+\psfrag{V0}{$\aNo = 0$}
+\psfrag{VC}{$\aNo = C$}
+\psfrag{V0NEW}{$\aMn = \max(0,\aMo-\aNo)$}
+\psfrag{VCNEW}{$\aMn = \min(C,C-\aNo+\aMo)$}
+\includegraphics[scale=.4]{figs/yn_neq_ym.eps}
+%\includegraphics[scale=.4]{figs/yn_neq_ym2.eps}
+\caption[Reta de restrição de igualdade (caso a)]
+{Caso a: 
+dois possíveis posicionamento para a reta de restrição de igualdade 
+representada pelos offsets $\gamma_1$ and $\gamma_2$.}
+\label{FIG-NOVO-VELHO-DIR}
+\end{figure}
+%------------------
+\\
+{\bf \noindent Caso a) $y_M \neq y_N$ ($\beta=-1$):} Nesta situação,
+os multiplicadores de Lagrange em otimização podem ser representados
+como uma linha reta com $+45^\circ$ graus de inclinação.
+Uma vez que os novos valores para $\aN$ e $\aM$ devem ficar dentro da caixa
+formada pela equações de desigualdade (veja Figura \ref{FIG-NOVO-VELHO-DIR}),
+os limites superiores e inferiores podem mudar.
+Considere a reta nova e a antiga:
+%----
+\begin{equation}
+\aNn - \aMn = \gamma,
+\label{EQ-TRAIN-OLD-LINE}
+\end{equation}
+%------
+\begin{equation}
+\aNo - \aMo = \gamma.
+\label{EQ-TRAIN-NEW-LINE}
+\end{equation}
+%------
+Equacionando \ref{EQ-TRAIN-OLD-LINE} com \ref{EQ-TRAIN-NEW-LINE}
+quando $\aNn$ alcança seu limite superior ($C$), gera:
+$$
+\aMn = \aNn - \gamma = C - \aNo + \aMo.
+$$
+Esta reta tem inclinação positiva, daí $\aN$ e $\aM$
+aumentan mas o limite superior ($C$) não pode ser excedido.
+Assim, $\aMn$ pode ser dado por:
+$$
+\aMn = \min(C,C - \aNo + \aMo).
+$$
+Similarmente, quando $\aNn$ alcança seu limite inferior ($0$), $\aMn$
+deve ser pelo menos zero:
+$$
+\aMn = \aNn - \gamma = 0 - \aNo + \aMo,
+$$
+$$
+\aMn = \max(0, \aMo - \aNo).
+$$
+\\
+{\bf \noindent Case b) $y_M = y_N$ ($\beta=1$):}
+Agora $\aN$ e $\aM$ constituem uma reta com inclinação negativa
+($-45^\circ$ graus) e uando um aumenta o outro diminui
+(veja Figura \ref{FIG-NOVO-VELHO-ESQ}). 
+Quando $\aN$ alcança seu máximo ($C$), $\aMn$ deve ser pelo menos zero:
+$$
+\aMn = \gamma -\aNn = \aNo + \aMo -C,
+$$
+$$
+\aMn = \max(0,\aNo + \aMo -C).
+$$
+Similarmente, quando $\aN$ chega em zero,
+o limite superior para $\aMn$ deve ser:
+$$
+\aMn = \gamma -\aNn = \aNo + \aMo -0,
+$$
+$$
+\aMn = \min(C,\aNo + \aMo ).
+$$
+
+\begin{figure}
+\centering
+\psfrag{EQ1}{$\aMo = -\aNo + \gamma_1$}
+\psfrag{EQ2}{$\aMo = -\aNo + \gamma_2$}
+\psfrag{V0}{$\aNo = 0$}
+\psfrag{VC}{$\aNo = C$}
+\psfrag{V0NEW}{$\aMn = \max(0,\aMo+\aNo-C)$}
+\psfrag{VCNEW}{$\aMn = \min(C,\aNo+\aMo)$}
+\includegraphics[scale=.8]{figs/yn_eq_ym.eps}
+%\includegraphics[scale=.4]{figs/yn_eq_ym2.eps}
+\caption[Reta de restrição de igualdade (caso b)]
+{Case b: 
+dois possíveis posicionamento para a reta de restrição de igualdade 
+representada pelos offsets $\gamma_1$ and $\gamma_2$.}
+\label{FIG-NOVO-VELHO-ESQ}
+\end{figure}
+
+Na Tabela \ref{TAB-ALPHA-NOVO} está resumido como calcular os limites para 
+ $\aM$, dado o multiplicador de Lagrange $\aN$
+entre zero e $C$.
+%----------------------------------------
+\begin{table}
+\centering
+\caption{Resumo dos limites superiores e inferiores}
+\label{TAB-ALPHA-NOVO}
+\begin{tabular}{|c|c|c|} \hline \hline
+& \textbf{Limite inferior} & \textbf{Limite superior} \\ \hline
+$y_M \neq y_N$
+&
+$
+\aMn = \max(0, \aMo - \aNo)
+$
+&
+$
+\aMn = \min(C,C - \aNo + \aMo)
+$
+\\
+$y_M = y_N$
+&
+$
+\aMn = \max(0,\aNo + \aMo -C)
+$
+&
+$
+\aMn = \min(C,\aNo + \aMo )
+$
+\\ \hline \hline
+\end{tabular}
+\end{table}
+%-----------------------------------------------------------
+\parag{Heurísticas de seleção}
+% --------------------------------------------------------
+Platt sugere duas heurísticas para o SMO, uma para cada
+multiplicador de Lagrande a ser otimizado \cite{Platt98a}. 
+A primeira heurística relaciona-se com padrões que são mais prováveis de violar as condições de KKT, 
+selecionando-os para otimização.
+A segunda heurística tenta maximizar o tamanho do passo durante 
+a otimização conjunta (Equação \ref{EQ-AFTER-ERRO}) usando
+a diferença do erro $|E_N - E_M|$ como estimativa do passo.
+%-----------------------------------------------------------
+\parag{Melhorias para o SMO}
+% --------------------------------------------------------
+Keerthi \emph{at al} \cite{KeeSheBhaMur99b} sugerem dois parâmetros 
+de polarização para acelerar o SMO para problemas de classificação.
+Uma versão de SMO para problemas de regressão foi proposta por 
+Smola e Sch{\"o}lkopf, com modificações apresentadas em
+\cite{KeeSheBhaMur99c}.
+
+
+%------------------------------------------------------------------ 
+\section{Boosting}
+%------------------------------------------------------------------
+Um interessante ramo da teoria de aprendizagem é conhecida como modelo de aprendizagem PAC (Probably Approximately Correct) \cite{VALIANT84,MITCHEL,MICHAEL94}. Neste modelo, o \emph{aprendiz}, baseado num conjunto de exemplos de um \emph{conceito}, tenta formular uma regra de predição \emph{hipótese} que classifique corretamente novas instâncias (padrões) como pertencentes ao conceito ou não. Apesar de a confiabilidade de qualquer algoritmo de aprendizagem poder ser aumentada através da expansão do conjunto de exemplos \cite{HAUSSLER91}, aumentar a precisão da hipótese é uma tarefa complexa. Esta questão foi tratada por Kearns e Valiant \cite{KEARNS88,KEARNS89,KEARNS94}, através da definição de dois modelos PAC diferentes: aprendizagem PAC \emph{fraca} e \emph{forte}.
+
+A diferença entre aprendizagem fraca e forte foi aceita ate 1990, quando Schapire \cite{SCHAPIRE90} provou que a aprendizagem PAC fraca e forte podem ser equivalentes. Schapire demonstrou que uma hipótese fraca pode ser impulsionada (\emph{boosted}) para gerar uma hipótese forte através do emprego de um algoritmo de Boosting. Com o algoritmo de Boosting, várias hipóteses fracas são combinadas para gerar uma hipótese forte, com a precisão requerida.
+
+%------------------------------------------------------------------ 
+\subsection{O algoritmo AdaBoost}
+%------------------------------------------------------------------ 
+
+Considere um conjunto de treinamento $\{(\mathbf{x}_i,yi) \}_{i=1}^{p}$ com duas classes distintas, dadas por $(+1)$ e $(-1)$. Cada instância (padrão) pertence a um espaço de instâncias denotado por $\mathcal{X} \in \Re^m$. Além disso, considere $D_t(i)$ como uma distribuição (\emph{peso}) para o padrão $\mathbf{x}_i$ na rodada $t$. Inicialmente todas as instâncias tem o mesmo peso sendo que estes pesos são alterados durante o treinamento. Padrões incorretamente classificados tem os seus pesos incrementados enquanto pesos associados a padrões corretamente classificados sofrem um decréscimo nos seus pesos correspondentes. Desta forma, o algoritmo de aprendizagem concentra esforços nos padrões mais difíceis de serem aprendidos, como pode ser visto no algoritmo AdaBoost para conceitos binários, representado no Algoritmo \ref{ADABOOST-ALG-PT}.
+% ------------------
+\begin{algorithm}
+\caption{\label{ADABOOST-ALG-PT} Algoritmo AdaBoost para conceitos binários }
+\begin{algorithmic}
+\small
+\STATE \ding{237} Dado um conjunto de treinamento $\{(\mathbf{x}_i,yi) \}_{i=1}^{p}$ %\\
+        com $\mathbf{x}_i \in \mathcal{X}$,
+                  $y_i \in \mathcal{Y} = \{-1,+1\}$
+\STATE \ding{237} Inicialize $D_0(i)=1/p$
+\FOR{$t=1$ to $T$}
+\STATE \ding{237} Treine um aprendiz fraco usando a distribuição $D_t$
+\STATE \ding{237} Obtenha a hipótese fraca $h_t:\mathcal{X} \rightarrow \{-1,+1\}$ com erro: 
+	$$\displaystyle \epsilon_t = \mathrm{Pr}_{i \in D_t}[h_t(\mathbf{x}_i) \neq y_i] $$
+\STATE \ding{237} Escolha: 
+	$$\displaystyle a_t = \frac{1}{2} \ln \left( \frac{1-\epsilon_t}{\epsilon_t}\right) $$
+\STATE \ding{237} Atualize:
+	$$\displaystyle 
+	\begin{array}{lcl}
+	D_{t+1}(i) & = & \displaystyle \frac{D_t(i)}{Z_t}\times\left\{ 
+		\begin{array}{ll}
+		e^{-a_t} \;\; & \mathrm{if}\; h_t(\mathbf{x}_i) = y_i \\
+		e^{a_t}  \;\; & \mathrm{if}\; h_t(\mathbf{x}_i) \neq y_i \\
+		\end{array}
+		\right. \\
+		& = & \displaystyle \frac{D_t(i)\exp(a_ty_ih_t(\mathbf{x}_i))}{Z_t} \\
+	\end{array}
+	$$
+	onde $Z_t$ é um fator de normalização (escolhido de forma que $D_{t+1}$ seja uma distribuição).
+\ENDFOR
+\STATE \ding{237} Gere a hipótese final:
+	$$ 
+	\displaystyle
+	H(\mathbf{x}) = \mathrm{sign}\left( \sum\limits_{t=1}^{T}a_t h_t(\mathbf{x})\right)
+	$$
+\end{algorithmic}
+\end{algorithm}
+% ------------------
+
+%-----------------------------------------------------------
+\section{O algoritmo de treinamento SVM-EDR}
+%-----------------------------------------------------------
+
+O algoritmo de treinamento SVM-EDR é um algoritmo de Boosting que usa um agendamento determinístico baseado em erro para re-amostrar o conjunto de dados. Padrões relacionados a erros elevados apresentam seus multiplicadores de Lagrange atualizados com uma freqüência maior, através de uma estratégia de gradiente ascendente.
+O agendamento é calculado utilizando-se um procedimento EDR modificado para suportar o erro de saída da SVM. 
+O algoritmo é apresentado num formato similar ao algoritmo AdaBoost, com a sua distribuição de probabilidade
+$D_t(i)$ evidenciada. Note que a seleção de padrões é controlada por esta distribuição.
+
+Dois novos parâmetros de treinamento são introduzidos com o SVM-EDR.
+O primeiro, denotado por $n_E$, representa o número de varreduras realizados no conjunto de treinamento que devem ser feitas para a determinação dos padrões relacionados a erros elevados.
+O segundo parâmetro é utilizado para controlar o formato da distribuição de probabilidade de erro e, conseqüentemente, o número de vetores apresentados a cada iteração. 
+
+%-----------------------------------------------------------
+\subsection{Repetição Dependente do Error (EDR)}
+%-----------------------------------------------------------
+A estratégia de seleção de padrões EDR foi introduzida em 1994 \cite{CACHIN9401}. Com EDR, a freqüência de apresentação de um padrão depende do seu erro: padrões associados com grandes erros de saída são selecionados mais freqüentemente do que padrões associados a erros menores. Isto pode ser feito empregando-se o seguinte procedimento, dividido aqui em duas fases para um melhor entendimento:
+%
+\begin{itemize}
+\item {\bf Fase 1:} 
+		Todos os padrões de treinamento são apresentados para a rede e os erros são armazenados. O 			erro para o $i$-ésimo padrão é denotado por:
+    \begin{equation}
+    e_i = f(\mathbf{x}_i) - y_i
+    \end{equation}
+    O maior erro é guardado:
+    $e_{\textrm{max}}=\max\{e_i\}_{i=1}^{p}$
+\item {\bf Fase 2:} 
+		Com estes valores definidos, o conjunto de treinamento é percorrido $n_E$ vezes. Os padrões 		que obedecem a seguinte condição
+	%----------
+	\begin{equation}
+	e_i \geq j \frac{ e_{\textrm{max}} } {n_E},
+	\;\;\;\;\;\mathrm{para}\;\;j=1,2,\ldots,n_E
+	\label{EQ-SVMEDR-COMPAR-PT}
+	\end{equation}
+		%----------
+		são selecionados para otimização. Neste caso, $n_E$ é menor ou igual ao número de padrões 		($p$).
+\end{itemize}
+%
+A quantidade de vetores presentes em cada iteração pode ser mudada através do emprego de expressões de comparação diferentes da apresentada na Equação \ref{EQ-SVMEDR-COMPAR-PT}. Para o SVM-EDR é usada uma função de comparação genérica com o parâmetro $p_E$ para controlar o expoente da função:
+%----------
+%
+\begin{equation}
+\begin{array}{rcl}
+\displaystyle
+(e_i)^{p_E}    &\geq& j \displaystyle \frac{ e_{\textrm{max}} } {n_E} \\
+\label{EQ-SVMEDR-COMPAR-SPECIF-PT}
+\end{array}
+\end{equation}
+%------------------------------------------------------------
+\subsection{SVM-EDR}
+\label{SEC-EDR-SVM-ERROR-PT}
+%------------------------------------------------------------
+%---------------------
+\begin{table}[b]
+\caption[Eliminando a dependência de classe para o erro de saída.]
+{Eliminando a dependência de classe para o erro de saída.
+Erros positivos indicam um padrão incorretamente classificado ao
+Passo que erros negativos indicas um padrão corretamente 
+Classificado}
+\label{TAB-ERRO-EDR-PT}
+\centering
+\begin{tabular}{ccccc} \hline
+Vetor & Classe & Erro & Erro$\times$Classe & 
+Erro$\times$Classe$\times$(-1) \\ \hline
+\ding{192} & $+1$ & $>0$ & $>0$ & $<0$ \\
+\ding{193} & $+1$ & $<0$ & $<0$ & $>0$ \\
+\ding{194} & $-1$ & $<0$ & $>0$ & $<0$ \\
+\ding{195} & $-1$ & $>0$ & $<0$ & $>0$ \\ \hline
+\end{tabular}
+\end{table}
+%--------------------
+O emprego da heurística EDR no treinamento de SVMs não é imediato. Isto acontece porque o erro de saída depende da classe a qual o vetor de treinamento pertence. Usando a seguinte transformação
+%----------
+\begin{equation}
+e_i^{'} = -e_iy_i
+\label{EQ-EDR-ERROR-INDEP-PT}
+\end{equation}
+%----------
+é possível ter uma medida de erro que não mais dependa da classes em questão. A Figura 
+\ref{FIG-ERRO-EDR-PT} ilustra quatro possíveis situações para um vetor de treinamento, representadas por números de 1 a 4 com um círculo ao redor. O vetor 1 (corretamente classificado) e o 2 (incorretamente classificado) pertencem a classe $(+1)$. Já os vetores 3 (corretamente classificados) e o 4 (incorretamente classificado) pertencem a classe $(-1)$. Na Tabela \ref{TAB-ERRO-EDR-PT}  está ilustrado como a transformação proposta muda o erro para gerar erros positivos para vetores incorretamente classificados e erros negativos para vetores corretamente classificados.
+%---------------------
+\begin{figure}[htb]
+\centering
+\psfrag{SV1}{\large\ding{192}}
+\psfrag{SV2}{\large\ding{193}}
+\psfrag{SV3}{\large\ding{194}}
+\psfrag{SV4}{\large\ding{195}}
+\psfrag{CL1}{\shortstack{Class \\$(-1)$}}
+\psfrag{CL2}{\shortstack{Class \\$(+1)$}}
+\psfrag{ZERO}{Hiperplano}
+\includegraphics[scale=.6]{figs/erroedr.eps}
+\caption{Quatro possíveis posições para um vetor de treinamento.}
+\label{FIG-ERRO-EDR-PT}
+\end{figure}
+%------------------------------------
+A EDR assume que o erro de saída é positivo ou zero enquanto que o erro de saída dado por $e_{i}^{'}$ pode assumir qualquer valor real. Conseqüentemente, é necessário deslocar $e_{i}^{'}$, usando-se o erro mínimo:
+%----------
+\begin{equation}
+e_{i}^{\mathrm{svm}} = e_{i}^{'} - e_{\mathrm{min}}^{'}
+\label{EQ-SVMEDR-INDEP-CLASS-MIN-PT}
+\end{equation}
+%----------
+onde
+$
+e_{\mathrm{min}}^{'} = \min\{e_{i}^{'}\}_{i=1}^{p}
+$ 
+e $e_{i}^{\mathrm{svm}}$ é o erro de saída considerando o valor zero como referência.
+
+A expressão SVM-EDR completa, usando as Equações \ref{EQ-SVMEDR-COMPAR-SPECIF-PT}, \ref{EQ-EDR-ERROR-INDEP-PT} e \ref{EQ-SVMEDR-INDEP-CLASS-MIN-PT} é:
+$$
+(e_{i}^{'} - e_{\mathrm{min}}^{'})^{p_E} 
+\geq j \frac{ e_{\textrm{max}}^{'}  - e_{\mathrm{min}}^{'}} {n_E} 
+$$
+%-------------------------
+\begin{equation}
+e_{i}^{'} \geq 
+\sqrt[p_E]
+{
+j \frac{ e_{\textrm{max}}^{'}  - e_{\mathrm{min}}^{'} }{n_E} 
+}
++ e_{\mathrm{min}}^{'}
+\;\;\;\;\;\mathrm{for}\;\;j=1,2,\ldots,n_E
+\end{equation}
+%-------------------------
+onde 
+$
+e_{\mathrm{max}}^{'} = \max\{e_{i}^{'}\}_{i=1}^{p}
+$ 
+é o erro máximo, independente de classe.
+
+Recomenda-se aplicar o SVM-EDR de forma independente, para cada classe. A causa disso é que vetores de treinamento pertencentes a classes diferentes podem ter um erro considerável entre si, podendo ocorrer um favorecimento da classe com erro maior se a EDR não for aplicada por classe. 
+%---------------------------------------------------------
+\subsection{Entendendo e estimando $n_E$}
+\label{SEC-ESTIMATING-NE-PT}
+%---------------------------------------------------------
+O papel de $n_E$ é dividir os erros em $n_E$ grupos diferentes de acordo com seus valores. Na fase 2 do EDR cada grupo será selecionado com uma freqüência que é dependente destes valores. Na Figura \ref{FIG-EDR-GROUPS-PT} é mostrado um exemplo com $n_E$ igual a 5. Os erros estão ordenados, começando de $e_t(1)$ (erro mínimo) e indo até $e_t(p)$ (erro máximo).
+
+Apesar de a fase 1 da EDR ser necessária para determinar os valores de erro usados na fase 2 e também apresentar cada vetor pelo menos uma vez, quando se leva em consideração somente o número de vetores apresentados na iteração $t$, a fase 1 pode ser considerada como parte da fase 2, com $j=0$.
+%---------------------------------------------
+\begin{figure}
+\centering
+\begin{tabular}{|cccl|}
+\hline
+Fase 1: & ($j = 0$) & \vspace*{0.1cm}
+\rule{.32cm}{.32cm}
+\rule{.32cm}{.32cm}
+\rule{.32cm}{.32cm}
+\rule{.32cm}{.32cm}
+\rule{.32cm}{.32cm}
+& all \\
+\hline
+Fase 2: &  & 
+$e_t(1)\leftarrow$ $\rightarrow e_t(p)$ & \\
+& $j=1$ & 
+\setlength{\fboxsep}{0cm}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+& $e \geq e_t(p)/5$ \\
+& $j=2$ & 
+\setlength{\fboxsep}{0cm}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+& $e \geq 2e_t(p)/5$ \\
+& $j=3$ & 
+\setlength{\fboxsep}{0cm}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\rule{.32cm}{.32cm} 
+\rule{.32cm}{.32cm} 
+& $e \geq 3e_t(p)/5$ \\
+& $j=4$ & 
+\setlength{\fboxsep}{0cm}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\fbox{\phantom{\rule{.3cm}{.3cm}}}
+\rule{.32cm}{.32cm} 
+& $e \geq 4e_t(p)/5$ \\
+\hline
+\end{tabular}
+\caption{\label{FIG-EDR-GROUPS-PT}Grupos gerados pela EDR, para $n_E = 5$.}
+\end{figure}
+%---------------------------------------------
+Um efeito de $n_E$ é mudar a quantidade de vetores apresentados em cada iteração, dado por $Z_t$. Este número poderia ser precisamente estimado se a distribuição dos erros $\mathcal{E}_t$ fosse conhecida mas, uma vez que a superfície de separação está sendo otimizada, a distribuição dos erros muda a cada iteração. 
+
+De uma forma geral, indicando-se $\pdf(e)$ como a distribuição dos erros, $Z_t$ pode ser calculado da seguinte forma:
+% -------
+\begin{equation}
+Z_t = \int\limits_{0}^{n_E}
+      \int\limits_{e(j)}^{e_t(p)}
+      \pdf(e)dedj
+\label{EQ-Z-SET-SIZE-PT}      
+\end{equation}
+% -------
+%----------------------------------------
+%-
+%-----------------------------------------------------------
+\subsection{SVM-EDR como um algoritmo de Boosting}
+%-----------------------------------------------------------
+O algoritmo de Boosting SVM-EDR realiza a re-amostragem de dados baseada em erros, como acontece em outros algoritmos de Boosting, apesar de terem implementações diferentes para cada caso.
+Duas grandes diferenças podem ser citadas:
+%
+\begin{itemize}
+\item Nos algoritmos de Boosting a seleção de padrões segue uma distribuição de probabilidade ao passo que na EDR é usado um escalonamento determinístico baseado nos erros.
+\item A decisão do Boosting usa uma hipótese final $H(\mathbf{x})$ representada como um conjunto de várias hipóteses fracas ($h_t$) ponderadas por $a_t$. Para SVM-EDR, este tipo de ponderação não é necessário: a mesma hipótese é refinada durante todo o treinamento, dependendo da evolução dos multiplicadores de Lagrange.
+\end{itemize}
+%----
+% ------------------
+\begin{algorithm}
+\caption{\label{EDR-BOOSTING-PT}Algoritmo de Boosting EDR para conceitos binários. }
+\begin{algorithmic}
+\small
+\STATE \ding{237} Dado um conjunto de treinamento $\{(\mathbf{x}_i,yi) \}_{i=1}^{p}$ %\\
+        com $\mathbf{x}_i \in \mathcal{X}$,
+        $y_i \in \mathcal{Y} = \{-1,+1\}$
+\STATE \ding{237} Inicialize $D_0(i)=1/p$, $a_0(i) = 0$ e $b_0 = 0$
+\FOR{$t=1$ to $T$}
+\STATE \ding{237} Treine um aprendiz fraco usando a distribuição $D_t$
+\STATE \ding{237} Obtenha a hipótese fraca $h_t:\mathcal{X} \rightarrow \{-1,+1\}$ com erro: 
+	$$\displaystyle \epsilon_t(i) =  -(f(\mathbf{x}_i) - y_i)y_i$$
+\STATE \ding{237} Escolha: 
+	$$\displaystyle a_t(i) = a_{t-1}(i) - 
+	   \frac{y_i\epsilon_{t-1}(i)}{k(\mathbf{x}_i,\mathbf{x}_i) + 1}$$
+	$$b_t = b_{t-1} - \Delta a_t(i)y_i$$
+	\hspace*{0.4cm} onde 
+	$\Delta a_t(i) = a_t(i) - a_{t-1}(i)$ e
+	$\Delta b_t(i) = b_t(i) - b_{t-1}(i)$.
+\STATE \ding{237} Atualize:
+	$$\displaystyle 
+     D_{t}(i) = \frac{1+d_t(i)}{Z_t} 
+	$$
+	\hspace*{0.4cm}onde $Z_t = p + p_t^E$ é um fator de normalização.
+\ENDFOR
+\STATE \ding{237} Gere a hipótese final:
+	$$ 
+	\displaystyle
+	H(\mathbf{x}) = \mathrm{sign}\left( 
+	\sum\limits_{k=0}^{T}h_k(\mathbf{x})
+	\right)
+	$$
+	\hspace*{0.4cm} onde 
+	$$
+	h_k(\mathbf{x}) = \sum\limits_{j | a_k(j) > 0}
+	\Delta a_k(j)y_jk(\mathbf{x}_j,\mathbf{x}) + \Delta b_k
+	$$
+\end{algorithmic}
+\end{algorithm}
+% ------------------
+Com algumas modificações, o SVM-EDR pode ser apresentado numa forma similar ao tradicional algoritmo AdaBoost \cite{FRESCHAP97}, como representado no Algoritmo \ref{EDR-BOOSTING-PT}. 
+
+As variáveis $a_t$ são, na realidade, os multiplicadores de Lagrange na iteração $t$. Foi necessário introduzir o índice $i$ uma vez que existem vários multiplicadores de Lagrande e não somente um. Eles também variam inversamente em relação aos erros, como no algoritmo AdaBoost. Além disso, a distribuição $D_t$ não leva em consideração os valores anteriores, ($D_{t-1}$), apesar de possuir uma distribuição convergente, como provado a seguir:
+%-----
+\begin{thm}
+\label{THEO-EDR-1-PT}
+Quando o hiperplano ótimo é encontrado, a distribuição $D_t$ converge para
+ % ----
+$$
+D_{t}(i) = \frac{1+d_t(i)}{Z} 
+$$
+% --
+onde 
+$$
+Z=p + p^E \approx 
+\int\limits_{0}^{n_E}
+\int\limits_{e(j)}^{e(p)}
+g(e)dedj.
+$$
+\end{thm}
+
+% -----
+\begin{proof}
+Considere $\mathcal{E}_t=\{e_t(i)\}_{i=1}^p$ um conjunto ordenado, na iteração $t$, de tal forma que $e_t(1)\leq e_t(2)\leq\cdots\leq e_t(p)$.
+Cada elemento $e_t(i)$ está relacionado com um único padrão de treinamento, representando o seu erro.
+Sem perda de generalização, considere ainda uma função de comparação linear sendo aplicada aos erros (Equação \ref{EQ-SVMEDR-COMPAR-PT}) de tal forma que o conjunto $\mathcal{E}_t^{E}$  (conjunto EDR) é definido como:
+ % ----
+\begin{equation}
+\mathcal{E}_t^{E} = \left\{ e_t(i) \;|\; 
+	e_t(i) \geq j \frac{ e_t(p) }{n_E} \right\}
+	\;\;\;\mathrm{para}\;\;j=1,2,\ldots,n_{E}
+\end{equation}
+% ----
+O número de vezes que o conjunto é percorrido é dado por $n_E$ e $p_t^E$ é definido como o tamanho do conjunto $\mathcal{E}_t^E$ na iteração $t$ e $p$ é o número de padrões.
+Note que $\mathcal{E}_t^E$ pode ter elementos repetidos.
+
+Cada padrão é selecionado pelo menos uma vez (fase 1 da EDR) e as outras seleções posteriores (fase 2 da EDR) irão depender do seu erro de saída. Suponha que o número de apresentações na iteração $t$ (fase 2 da EDR) para o padrão $i$ é expresso por $d_t(i)$. A distribuição $D_t(i)$ é dada por:
+\begin{equation}
+D_{t}(i) = \frac{1+d_t(i)}{Z_t} 
+\end{equation}
+onde (Seção  \ref{SEC-ESTIMATING-NE-PT})
+$$
+Z_t=p + p_t^E \approx 
+\int\limits_{0}^{n_E}
+\int\limits_{e(j)}^{e_t(p)}
+g_t(e)dedj.
+$$
+Quando o hiperplano ótimo é encontrado (unicidade e mínimo garantido, como descrito em \cite{VAPNIK9801}, Teoremas 10.1 e 10.2), o conjunto $\mathcal{E}_t$ se torna fixo uma vez que a ordem e o valor dos seus elementos ($e_t(i)$) não muda mais.
+Nesta situação, $d_t(i)$, $g_t(e)$ e $Z_t$ se tornam fixo e a distribuição $D_t(i)$
+converge. Este estado é indicado sem o índice $t$, como visto na proposição
+do teorema.
+\end{proof}
+%
+
+\section{Conclusão}
+
+Neste capítulo, algumas alternativas para resolver o problema de treinamento de SVMs foram apresentadas.
+Apesar de existirem muitos métodos de solução baseados em QP,  o tamanho do conjunto de treinamento pode ser um problema 
+e qual método deve ser usado pode depender grandemente do tamanho do conjunto de dados de treinamento.
+
+Em geral, métodos baseados nos princípios de SMO e \svmlight{} são eficientes para resolver o programa QP. 
+A grande desvantagem é a complexidade do algoritmo, o que geralmente torna a implementação mais complexa.

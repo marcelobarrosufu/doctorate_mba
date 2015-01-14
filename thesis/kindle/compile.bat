@@ -38,7 +38,7 @@ del /q /s introsvm.out
 del /q /s introsvm.toc
 
 rem removendo unidades percentuais de pontos
-c:\python27\python.exe fixhtml.py
+c:\python27\python.exe fixhtml.py introsvm.html
 
 rem abrir o html no sigil e salvar como epub
 rem depois usar o kindlegen para converter

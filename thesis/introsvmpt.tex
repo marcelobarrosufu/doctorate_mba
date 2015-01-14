@@ -1,56 +1,17 @@
 % Marcelo Barros de Almeida/
 % Fri Mar 31 09:20:28 2000
 %----------------------------------------------------------------
-\documentclass[a4paper,12pt,twoside,titlepage]{book}
-\usepackage{litc,layout}
+\documentclass[a4paper,12pt,oneside,titlepage,final]{book}
+\usepackage{amazon,layout}
 %ftp://ftp.dante.de/tex-archive/macros/latex/contrib/supported/titlesec
 \usepackage[boxed]{algorithm}
 \usepackage{algorithmic}
+\usepackage[dvips]{hyperref}
 %----------------------------------------------------------------
 \newcommand{\cmd}[1]{\texttt{#1}}
-\newcommand{\pulauma}{\phantom{macete}\cleardoublepage}
+%\newcommand{\pulauma}{\phantom{macete}\cleardoublepage}
+\newcommand{\pulauma}{}
 %----- CMD -------------------------------------------
-\newsavebox{\vazio}%
-\newsavebox{\cheio}%
-\sbox{\vazio}{\phantom{\rule{.3cm}{.3cm}}}%
-\sbox{\cheio}{\rule{.3cm}{.3cm}}%
-\newcounter{posicao}%
-\newcommand{\picpos}[2]{%
-\setcounter{posicao}{1}%
-%\rule{0pt}{13pt}%
-\scalebox{#2}{%
-\begin{tabular}{|c|c|}%
-\hline%
-\whiledo{\value{posicao}<8}{%
-  \ifthenelse{#1 = 0}{\the\value{posicao}}{}
-  \ifthenelse{\isodd{\value{posicao}}}%
-  {%
-    \ifthenelse{\value{posicao} = #1}%
-    {\usebox{\cheio}&}%
-    {\usebox{\vazio}&}%
-  }%
-  {%
-    \ifthenelse{\value{posicao} = #1}%
-	  {\usebox{\cheio}\\\hline}%
- 		{\usebox{\vazio}\\\hline}%
-  }%
-  \stepcounter{posicao}%
-}%
-\ifthenelse{#1 = 0}{\the\value{posicao}}{}
-\ifthenelse{\isodd{\value{posicao}}}%
-{%
-  \ifthenelse{\value{posicao} = #1}%
-  {\usebox{\cheio}&}%
-  {\usebox{\vazio}&}%
-}%
-{%
-  \ifthenelse{\value{posicao} = #1}%
-  {\usebox{\cheio}\\\hline}%
-  {\usebox{\vazio}\\\hline}%
-}%
-\end{tabular}%
-}%
-}
 %----- CMD ----------
 %----------------------------------------------------------------
 \newcommand{\parag}[1]{%
@@ -75,13 +36,10 @@
 %\layout
 %----------------------------------------------------------------
 \pagenumbering{empty}
-\Author{Marcelo Barros de Almeida}
-\Title{
-\onehalfspacing
-Support Vector Machines: uma Introdução
-\singlespace 
-}
-\Maketitle
+\author{Marcelo Barros de Almeida\\Márcio José da Cunha}
+\title{Support Vector Machines: uma Introdução}
+\date{Janeiro, 2015 - Rev 1.0}
+\maketitle
 \pagestyle{empty}
 \cleardoublepage
 \pagenumbering{arabic}
@@ -95,7 +53,6 @@ Support Vector Machines: uma Introdução
 % Dedicatorias, agradecimentos ----------------------------------
 %\input{tex/thankspt.tex} 
 \singlespace 
-
 % Sumario -------------------------------------------------------
 \selectlanguage{brazil}
 \pagenumbering{roman}
@@ -114,16 +71,13 @@ Support Vector Machines: uma Introdução
 \cleardoublepage
 % cabecalhos ---------------------------------------------------
 \pagenumbering{arabic}
-\pagestyle{fancy}
-\setlength{\footrulewidth}{0.4pt}
-\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
-\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
-\setlength{\headwidth}{\txtsepmarg}
-\lhead[\rm\thepage]
-      {\bf\small \rightmark}
-\rhead[\bf\small \leftmark]
-      {\rm\thepage}
-\cfoot{}
+%\pagestyle{fancy}
+\pagestyle{empty}
+%\lhead[\rm\thepage]
+%      {\bf\small \rightmark}
+%\rhead[\bf\small \leftmark]
+%      {\rm\thepage}
+%\cfoot{}
 %----------------------------------------------------------------
 \newcommand{\Over}[2]{\begin{array}{c}#1\\#2\end{array}}
 \newcommand{\aN}{\alpha_N}
@@ -138,14 +92,12 @@ Support Vector Machines: uma Introdução
 \onehalfspacing
 %\singlespace 
 %----------------------------------------------------------------
-%\input{tex/abstractpt.tex}
+\input{tex/notespt.tex}
 \input{tex/introamazonpt.tex}
 \input{tex/learngenerpt.tex}
 \input{tex/introsvmpt.tex}
-\input{tex/svmtrainingpt.tex}
-%\input{tex/svmkmpt.tex}
-%\input{tex/svmedrpt.tex}
-%\input{tex/conclusoespt.tex}
+\input{tex/svmtrainingamazonpt.tex}
+\input{tex/svmbrpt.tex}
 %----------------------------------------------------------------
 % adicionar para o sumario
 \cleardoublepage
@@ -153,8 +105,5 @@ Support Vector Machines: uma Introdução
 \bibliography{bibtex/neural,bibtex/svm,bibtex/boosting}
 \bibliographystyle{unsrt}
 %----------------------------------------------------------------
-\appendix
-\renewcommand{\chaptername}{Apêndice}
-\input{tex/svmbrpt.tex}
 \end{document}
 
