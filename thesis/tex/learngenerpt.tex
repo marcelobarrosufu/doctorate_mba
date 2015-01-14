@@ -37,13 +37,14 @@ distribuição é independente e identicamente distribuída (\emph{iid}).
 % ----------------------------------------------------------------
 \begin{figure}[htb]
 \centering
-\psfrag{Data}{Dados}
-\psfrag{x}{$x$}
-\psfrag{Machine}{\shortstack{Máquina de \\Aprendizagem}}
-\psfrag{y}{$y$}
-\psfrag{ys}{$\hat y$}
-\psfrag{System}{Sistema}
-\includegraphics[scale=.60]{figs/machine_learning.eps}
+%\psfrag{Data}{Data}
+%\psfrag{x}{$x$}
+%\psfrag{Machine}{\shortstack{Learning \\Machine}}
+%\psfrag{y}{$y$}
+%\psfrag{ys}{$\hat y$}
+%\psfrag{System}{System}
+%\includegraphics[scale=.60]{figs/machine_learning.eps}
+\includegraphics[scale=.7]{figs/machine_learning2.eps}
 \caption{\label{FIG-LEARN-MACHINE-PT}Diagrama de uma máquina de aprendizagem.}
 \end{figure}
 % ----------------------------------------------------------------
@@ -105,7 +106,7 @@ requerimentos gerais podem ser citados \cite{VLADIMIR9801}:
 	Baysiana \cite{VLADIMIR9801}.
 \item Um algoritmo de aprendizagem, ou seja, um procedimento que especifique
 	como implementar o princípio indutivo e como selecionar a melhor
-	função$f(\mathbf{x},\mathbf w)$.
+	função $f(\mathbf{x},\mathbf w)$.
 \end{enumerate}
 
 
@@ -252,10 +253,11 @@ ilustra a consistência esperada para $R_{\mathrm{emp}}(\mathbf w)$.
 % ----------------------------------------------------------------
 \begin{figure}[htb]
 \centering
-\psfrag{EX}{Risco esperado}
-\psfrag{EM}{Risco empírico}
-\psfrag{p}{$p$}
-\includegraphics[scale=.45]{figs/erm_consistency.eps}
+%\psfrag{EX}{Risk Functional}
+%\psfrag{EM}{Empirical Risk}
+%\psfrag{p}{$p$}
+%\includegraphics[scale=.45]{figs/erm_consistency.eps}
+\includegraphics[scale=.775]{figs/erm_consistency2.eps}
 \caption{Convergência esperada para ao risco empírico quando o
 número de vetores (p) se torna grande (eixo horizontal). }
 \label{FIG-LEARN-ERM-CONSISTENCY-PT}
@@ -396,7 +398,7 @@ Entretanto, para amostragens pequenas, a diferença entre o risco empírico
 e o funcional risco se torna grande, sendo necessário minimizar o
 termo ``VC confidence'' e o risco empírico simultaneamente. Neste caso,
 um novo princípio indutivo conhecido como ``Minimização do
-Risco Estrutural'' (SRM) é introduzido para minimzar o ``VC confidence''.
+Risco Estrutural'' (SRM) é introduzido para minimizar o ``VC confidence''.
 O princípio da minimização do risco estrutural (SRM) usa a dimensão VC
 como um parâmetro de controle, gerando máquinas de aprendizagens com 
 complexidades diferentes. Além disso, ele provê uma maneira formal de
@@ -404,11 +406,12 @@ se realizar a seleção de modelos, como será visto a seguir.
 % ----------------------------------------------------------------
 \begin{figure}[htb]
 \centering
-\psfrag{S1}{$S_1$}
-\psfrag{S2}{$S_2$}
-\psfrag{S3}{$S_3$}
-\psfrag{Sk}{$S_k$}
-\includegraphics[scale=.45]{figs/srm.eps}
+\psfrag{S1}{$S_1$}%\psfrag{S1}{$S_1$}
+%\psfrag{S2}{$S_2$}
+%\psfrag{S3}{$S_3$}
+%\psfrag{Sk}{$S_k$}
+%\includegraphics[scale=.45]{figs/srm.eps}
+\includegraphics[scale=.775]{figs/srm2.eps}
 \caption{Estruturas aninhadas para modelos com diferentes graus de 
 complexidade.}
 \label{FIG-LEARN-SRM-PT}
@@ -440,4 +443,8 @@ uma adequada minimização do funcional risco.
 
 \section{Conclusão}
 
-Neste capítulo foram apresentados conceitos básicos da teoria de aprendizagem estatística, em especial os princípios de minimização do erro estrutural e empírico. São estes princípios que geram uma base sólida para a construção de máquinas de aprendizagem eficientes. No próximo capítulo será apresentado um tipo de máquina de aprendizagem denominada de Máquina de Vetor Suporte que emprega estes princípios em sua formulação.
+Neste capítulo foram apresentados conceitos básicos da teoria de aprendizagem estatística, 
+em especial os princípios de minimização do erro estrutural e empírico. 
+São estes princípios que geram uma base sólida para a construção de máquinas de aprendizagem eficientes. 
+No próximo capítulo será apresentado um tipo de máquina de aprendizagem denominada 
+de Máquina de Vetor Suporte que emprega estes princípios em sua formulação.

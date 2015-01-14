@@ -887,6 +887,7 @@ W(\aN,\aM) =
 \end{multline}
 %---------------------------------
 where $K_{ij} = K(\mathbf x_i,\mathbf x_j)$.
+
 Replacing constant terms by $\mathcal{C}_1$ and
 $\mathcal{C}_2$ provides:
 %---------------------------------
@@ -929,6 +930,7 @@ or
 $$
 \aN y_N + \aM y_M = \mathcal{C}
 $$
+
 Multiplying this equation by $y_N$ (note that $y_i^2$ is always $1$ 
 since targets are $\pm 1$), gives:
 \begin{equation}
@@ -1025,6 +1027,7 @@ Denoting the second derivative of  Function
 $$
 \kappa = 2K_{NM}-K_{NN}-K_{MM}.
 $$
+
 Equation \ref{EQ-BEFORE-K} is written as:
 %---------------------------------
 \begin{equation}
@@ -1112,12 +1115,14 @@ when $\aNn$ reaches its upper limit ($C$), provides:
 $$
 \aMn = \aNn - \gamma = C - \aNo + \aMo.
 $$
+
 This line has positive slope, thus $\aN$ increases $\aM$
 increases as well but the upper limit ($C$) can not be
 exceed. So, $\aMn$ may be given by:
 $$
 \aMn = \min(C,C - \aNo + \aMo).
 $$
+
 Similarly, when $\aNn$ reaches its lower limit ($0$), $\aMn$
 must be at least zero:
 $$
@@ -1139,6 +1144,7 @@ $$
 $$
 \aMn = \max(0,\aNo + \aMo -C).
 $$
+
 Similarly, when $\aN$ gets to zero, 
 upper limit for $\aMn$ must be:
 $$
@@ -1385,7 +1391,7 @@ where vectors related to large errors are presented
 more frequently. The idea is to speed up training process,
 avoiding the learned vectors. 
 
-This behavior has, as a consequence, a large initial computation
+This behaviour has, as a consequence, a large initial computation
 cost, as represented in Figure \ref{FIG-EDR-TIME-EV}. 
 The reason for that is that some vectors are only associated with null Lagrange
 multipliers (in the SMO case) or with small errors (for SVM-EDR)

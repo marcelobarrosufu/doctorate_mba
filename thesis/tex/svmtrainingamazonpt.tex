@@ -103,7 +103,7 @@ valor zero, podem ser descartados, uma vez que não influenciam o hiperplano
 A região factível  é formada pela interseção entre as 
 restrições de igualdade e desigualdade (Figura \ref{FIG-FEASIBLE-REGION-PT}). 
 As restrições de desigualdade podem ser representadas como um hipercubo de
-lado $C$ e as de iqualdade como um hiperplano. Durante a otimização, devem
+lado $C$ e as de igualdade como um hiperplano. Durante a otimização, devem
 ser gerados valores para os multiplicadores de Lagrange dentro da região factível
 e a interseção entre as restrições de igualdade e desigualdade devem ser
 válida.
@@ -803,9 +803,9 @@ O desenvolvimento apresentado aqui está de acordo com o descrito em \cite{Platt9
 \parag{Solução Analítica para Dois Multiplicadores de Lagrange}
 %------------------------
 Considere o problema de programação quadrática da SVM 
-(Equação \ref{EQ-TRAIN-SVM-QP-BASIC}) 
+(Equação \ref{EQ-TRAIN-SVM-QP-BASIC-PT}) 
 e suponha que $\aN$ e $\aM$ são os próximos multiplicadores de Lagrange
-a serem otimizados. A Equação \ref{EQ-TRAIN-SVM-QP-BASIC} pode ser 
+a serem otimizados. A Equação \ref{EQ-TRAIN-SVM-QP-BASIC-PT} pode ser 
 reescrita como uma função de $\aN$ e $\aM$, como pode ser visto a seguir:
 %---------------------------------
 \begin{multline}
@@ -826,6 +826,7 @@ W(\aN,\aM) =
 \end{multline}
 %---------------------------------
 onde $K_{ij} = K(\mathbf x_i,\mathbf x_j)$.
+
 Trocando os termos constantes por $\mathcal{C}_1$ e
 $\mathcal{C}_2$ tem-se:
 %---------------------------------
@@ -868,6 +869,7 @@ ou
 $$
 \aN y_N + \aM y_M = \mathcal{C}
 $$
+
 Multiplicando esta equação por $y_N$ (note que $y_i^2$ é sempre $1$ 
 uma vez que os alvos são $\pm 1$), tem-se:
 \begin{equation}
@@ -963,6 +965,7 @@ Representando a segunda derivada da Função
 $$
 \kappa = 2K_{NM}-K_{NN}-K_{MM}.
 $$
+
 A Equação \ref{EQ-BEFORE-K} é escrita como:
 %---------------------------------
 \begin{equation}
@@ -1011,14 +1014,14 @@ mais restritos para os multiplicadores de Lagrange.
 %-----------------------------------------------------------------
 \begin{figure}
 \centering
-\psfrag{EQ1}{$\aMo = \aNo - \gamma_1$}
-\psfrag{EQ2}{$\aMo = \aNo - \gamma_2$}
-\psfrag{V0}{$\aNo = 0$}
-\psfrag{VC}{$\aNo = C$}
-\psfrag{V0NEW}{$\aMn = \max(0,\aMo-\aNo)$}
-\psfrag{VCNEW}{$\aMn = \min(C,C-\aNo+\aMo)$}
-\includegraphics[scale=.4]{figs/yn_neq_ym.eps}
-%\includegraphics[scale=.4]{figs/yn_neq_ym2.eps}
+%\psfrag{EQ1}{$\aMo = \aNo - \gamma_1$}
+%\psfrag{EQ2}{$\aMo = \aNo - \gamma_2$}
+%\psfrag{V0}{$\aNo = 0$}
+%\psfrag{VC}{$\aNo = C$}
+%\psfrag{V0NEW}{$\aMn = \max(0,\aMo-\aNo)$}
+%\psfrag{VCNEW}{$\aMn = \min(C,C-\aNo+\aMo)$}
+%\includegraphics[scale=.4]{figs/yn_neq_ym.eps}
+\includegraphics[scale=.79]{figs/yn_neq_ym2.eps}
 \caption[Reta de restrição de igualdade (caso a)]
 {Caso a: 
 dois possíveis posicionamento para a reta de restrição de igualdade 
@@ -1050,12 +1053,14 @@ quando $\aNn$ alcança seu limite superior ($C$), gera:
 $$
 \aMn = \aNn - \gamma = C - \aNo + \aMo.
 $$
+
 Esta reta tem inclinação positiva, daí $\aN$ e $\aM$
-aumentan mas o limite superior ($C$) não pode ser excedido.
+aumentam mas o limite superior ($C$) não pode ser excedido.
 Assim, $\aMn$ pode ser dado por:
 $$
 \aMn = \min(C,C - \aNo + \aMo).
 $$
+
 Similarmente, quando $\aNn$ alcança seu limite inferior ($0$), $\aMn$
 deve ser pelo menos zero:
 $$
@@ -1067,7 +1072,7 @@ $$
 \\
 {\bf \noindent Case b) $y_M = y_N$ ($\beta=1$):}
 Agora $\aN$ e $\aM$ constituem uma reta com inclinação negativa
-($-45^\circ$ graus) e uando um aumenta o outro diminui
+($-45^\circ$ graus) e quando um aumenta o outro diminui
 (veja Figura \ref{FIG-NOVO-VELHO-ESQ}). 
 Quando $\aN$ alcança seu máximo ($C$), $\aMn$ deve ser pelo menos zero:
 $$
@@ -1076,6 +1081,7 @@ $$
 $$
 \aMn = \max(0,\aNo + \aMo -C).
 $$
+
 Similarmente, quando $\aN$ chega em zero,
 o limite superior para $\aMn$ deve ser:
 $$
@@ -1087,14 +1093,14 @@ $$
 
 \begin{figure}
 \centering
-\psfrag{EQ1}{$\aMo = -\aNo + \gamma_1$}
-\psfrag{EQ2}{$\aMo = -\aNo + \gamma_2$}
-\psfrag{V0}{$\aNo = 0$}
-\psfrag{VC}{$\aNo = C$}
-\psfrag{V0NEW}{$\aMn = \max(0,\aMo+\aNo-C)$}
-\psfrag{VCNEW}{$\aMn = \min(C,\aNo+\aMo)$}
-\includegraphics[scale=.8]{figs/yn_eq_ym.eps}
-%\includegraphics[scale=.4]{figs/yn_eq_ym2.eps}
+%\psfrag{EQ1}{$\aMo = -\aNo + \gamma_1$}
+%\psfrag{EQ2}{$\aMo = -\aNo + \gamma_2$}
+%\psfrag{V0}{$\aNo = 0$}
+%\psfrag{VC}{$\aNo = C$}
+%\psfrag{V0NEW}{$\aMn = \max(0,\aMo+\aNo-C)$}
+%\psfrag{VCNEW}{$\aMn = \min(C,\aNo+\aMo)$}
+%\includegraphics[scale=.4]{figs/yn_eq_ym.eps}
+\includegraphics[scale=.79]{figs/yn_eq_ym2.eps}
 \caption[Reta de restrição de igualdade (caso b)]
 {Case b: 
 dois possíveis posicionamento para a reta de restrição de igualdade 
@@ -1157,15 +1163,32 @@ Smola e Sch{\"o}lkopf, com modificações apresentadas em
 %------------------------------------------------------------------ 
 \section{Boosting}
 %------------------------------------------------------------------
-Um interessante ramo da teoria de aprendizagem é conhecida como modelo de aprendizagem PAC (Probably Approximately Correct) \cite{VALIANT84,MITCHEL,MICHAEL94}. Neste modelo, o \emph{aprendiz}, baseado num conjunto de exemplos de um \emph{conceito}, tenta formular uma regra de predição \emph{hipótese} que classifique corretamente novas instâncias (padrões) como pertencentes ao conceito ou não. Apesar de a confiabilidade de qualquer algoritmo de aprendizagem poder ser aumentada através da expansão do conjunto de exemplos \cite{HAUSSLER91}, aumentar a precisão da hipótese é uma tarefa complexa. Esta questão foi tratada por Kearns e Valiant \cite{KEARNS88,KEARNS89,KEARNS94}, através da definição de dois modelos PAC diferentes: aprendizagem PAC \emph{fraca} e \emph{forte}.
+Um interessante ramo da teoria de aprendizagem é conhecida como modelo de aprendizagem PAC (Probably Approximately Correct) 
+\cite{VALIANT84,MITCHEL,MICHAEL94}. Neste modelo, o \emph{aprendiz}, baseado num conjunto de 
+exemplos de um \emph{conceito}, tenta formular uma regra de predição \emph{hipótese} que classifique 
+corretamente novas instâncias (padrões) como pertencentes ao conceito ou não. Apesar de a confiabilidade 
+de qualquer algoritmo de aprendizagem poder ser aumentada através da expansão do conjunto de exemplos 
+\cite{HAUSSLER91}, aumentar a precisão da hipótese é uma tarefa complexa. Esta questão foi tratada por 
+Kearns e Valiant \cite{KEARNS88,KEARNS89,KEARNS94}, através da definição de dois modelos PAC diferentes: aprendizagem PAC \emph{fraca} e \emph{forte}.
 
-A diferença entre aprendizagem fraca e forte foi aceita ate 1990, quando Schapire \cite{SCHAPIRE90} provou que a aprendizagem PAC fraca e forte podem ser equivalentes. Schapire demonstrou que uma hipótese fraca pode ser impulsionada (\emph{boosted}) para gerar uma hipótese forte através do emprego de um algoritmo de Boosting. Com o algoritmo de Boosting, várias hipóteses fracas são combinadas para gerar uma hipótese forte, com a precisão requerida.
+A diferença entre aprendizagem fraca e forte foi aceita ate 1990, quando Schapire \cite{SCHAPIRE90} 
+provou que a aprendizagem PAC fraca e forte podem ser equivalentes. Schapire demonstrou que uma 
+hipótese fraca pode ser impulsionada (\emph{boosted}) para gerar uma hipótese forte através do 
+emprego de um algoritmo de Boosting. Com o algoritmo de Boosting, várias hipóteses fracas são 
+combinadas para gerar uma hipótese forte, com a precisão requerida.
 
 %------------------------------------------------------------------ 
 \subsection{O algoritmo AdaBoost}
 %------------------------------------------------------------------ 
 
-Considere um conjunto de treinamento $\{(\mathbf{x}_i,yi) \}_{i=1}^{p}$ com duas classes distintas, dadas por $(+1)$ e $(-1)$. Cada instância (padrão) pertence a um espaço de instâncias denotado por $\mathcal{X} \in \Re^m$. Além disso, considere $D_t(i)$ como uma distribuição (\emph{peso}) para o padrão $\mathbf{x}_i$ na rodada $t$. Inicialmente todas as instâncias tem o mesmo peso sendo que estes pesos são alterados durante o treinamento. Padrões incorretamente classificados tem os seus pesos incrementados enquanto pesos associados a padrões corretamente classificados sofrem um decréscimo nos seus pesos correspondentes. Desta forma, o algoritmo de aprendizagem concentra esforços nos padrões mais difíceis de serem aprendidos, como pode ser visto no algoritmo AdaBoost para conceitos binários, representado no Algoritmo \ref{ADABOOST-ALG-PT}.
+Considere um conjunto de treinamento $\{(\mathbf{x}_i,yi) \}_{i=1}^{p}$ com duas classes distintas, 
+dadas por $(+1)$ e $(-1)$. Cada instância (padrão) pertence a um espaço de instâncias denotado por 
+$\mathcal{X} \in \Re^m$. Além disso, considere $D_t(i)$ como uma distribuição (\emph{peso}) para o 
+padrão $\mathbf{x}_i$ na rodada $t$. Inicialmente todas as instâncias tem o mesmo peso sendo que estes 
+pesos são alterados durante o treinamento. Padrões incorretamente classificados tem os seus pesos 
+incrementados enquanto pesos associados a padrões corretamente classificados sofrem um decréscimo nos 
+seus pesos correspondentes. Desta forma, o algoritmo de aprendizagem concentra esforços nos padrões mais 
+difíceis de serem aprendidos, como pode ser visto no algoritmo AdaBoost para conceitos binários, representado no Algoritmo \ref{ADABOOST-ALG-PT}.
 % ------------------
 \begin{algorithm}
 \caption{\label{ADABOOST-ALG-PT} Algoritmo AdaBoost para conceitos binários }
@@ -1208,7 +1231,9 @@ Considere um conjunto de treinamento $\{(\mathbf{x}_i,yi) \}_{i=1}^{p}$ com duas
 \section{O algoritmo de treinamento SVM-EDR}
 %-----------------------------------------------------------
 
-O algoritmo de treinamento SVM-EDR é um algoritmo de Boosting que usa um agendamento determinístico baseado em erro para re-amostrar o conjunto de dados. Padrões relacionados a erros elevados apresentam seus multiplicadores de Lagrange atualizados com uma freqüência maior, através de uma estratégia de gradiente ascendente.
+O algoritmo de treinamento SVM-EDR é um algoritmo de Boosting que usa um agendamento determinístico 
+baseado em erro para re-amostrar o conjunto de dados. Padrões relacionados a erros elevados apresentam 
+seus multiplicadores de Lagrange atualizados com uma freqüência maior, através de uma estratégia de gradiente ascendente.
 O agendamento é calculado utilizando-se um procedimento EDR modificado para suportar o erro de saída da SVM. 
 O algoritmo é apresentado num formato similar ao algoritmo AdaBoost, com a sua distribuição de probabilidade
 $D_t(i)$ evidenciada. Note que a seleção de padrões é controlada por esta distribuição.
@@ -1220,7 +1245,10 @@ O segundo parâmetro é utilizado para controlar o formato da distribuição de prob
 %-----------------------------------------------------------
 \subsection{Repetição Dependente do Error (EDR)}
 %-----------------------------------------------------------
-A estratégia de seleção de padrões EDR foi introduzida em 1994 \cite{CACHIN9401}. Com EDR, a freqüência de apresentação de um padrão depende do seu erro: padrões associados com grandes erros de saída são selecionados mais freqüentemente do que padrões associados a erros menores. Isto pode ser feito empregando-se o seguinte procedimento, dividido aqui em duas fases para um melhor entendimento:
+A estratégia de seleção de padrões EDR foi introduzida em 1994 \cite{CACHIN9401}. Com EDR, a freqüência de 
+apresentação de um padrão depende do seu erro: padrões associados com grandes erros de saída são selecionados 
+mais freqüentemente do que padrões associados a erros menores. Isto pode ser feito empregando-se o seguinte 
+procedimento, dividido aqui em duas fases para um melhor entendimento:
 %
 \begin{itemize}
 \item {\bf Fase 1:} 
@@ -1242,7 +1270,9 @@ A estratégia de seleção de padrões EDR foi introduzida em 1994 \cite{CACHIN9401}
 		são selecionados para otimização. Neste caso, $n_E$ é menor ou igual ao número de padrões 		($p$).
 \end{itemize}
 %
-A quantidade de vetores presentes em cada iteração pode ser mudada através do emprego de expressões de comparação diferentes da apresentada na Equação \ref{EQ-SVMEDR-COMPAR-PT}. Para o SVM-EDR é usada uma função de comparação genérica com o parâmetro $p_E$ para controlar o expoente da função:
+A quantidade de vetores presentes em cada iteração pode ser mudada através do emprego de expressões 
+de comparação diferentes da apresentada na Equação \ref{EQ-SVMEDR-COMPAR-PT}. 
+Para o SVM-EDR é usada uma função de comparação genérica com o parâmetro $p_E$ para controlar o expoente da função:
 %----------
 %
 \begin{equation}
@@ -1283,7 +1313,12 @@ e_i^{'} = -e_iy_i
 \end{equation}
 %----------
 é possível ter uma medida de erro que não mais dependa da classes em questão. A Figura 
-\ref{FIG-ERRO-EDR-PT} ilustra quatro possíveis situações para um vetor de treinamento, representadas por números de 1 a 4 com um círculo ao redor. O vetor 1 (corretamente classificado) e o 2 (incorretamente classificado) pertencem a classe $(+1)$. Já os vetores 3 (corretamente classificados) e o 4 (incorretamente classificado) pertencem a classe $(-1)$. Na Tabela \ref{TAB-ERRO-EDR-PT}  está ilustrado como a transformação proposta muda o erro para gerar erros positivos para vetores incorretamente classificados e erros negativos para vetores corretamente classificados.
+\ref{FIG-ERRO-EDR-PT} ilustra quatro possíveis situações para um vetor de treinamento, representadas 
+por números de 1 a 4 com um círculo ao redor. O vetor 1 (corretamente classificado) e o 2 
+(incorretamente classificado) pertencem a classe $(+1)$. Já os vetores 3 (corretamente classificados) 
+e o 4 (incorretamente classificado) pertencem a classe $(-1)$. Na Tabela \ref{TAB-ERRO-EDR-PT}  
+está ilustrado como a transformação proposta muda o erro para gerar erros positivos para vetores 
+incorretamente classificados e erros negativos para vetores corretamente classificados.
 %---------------------
 \begin{figure}[htb]
 \centering
@@ -1299,7 +1334,8 @@ e_i^{'} = -e_iy_i
 \label{FIG-ERRO-EDR-PT}
 \end{figure}
 %------------------------------------
-A EDR assume que o erro de saída é positivo ou zero enquanto que o erro de saída dado por $e_{i}^{'}$ pode assumir qualquer valor real. Conseqüentemente, é necessário deslocar $e_{i}^{'}$, usando-se o erro mínimo:
+A EDR assume que o erro de saída é positivo ou zero enquanto que o erro de saída dado por 
+$e_{i}^{'}$ pode assumir qualquer valor real. Conseqüentemente, é necessário deslocar $e_{i}^{'}$, usando-se o erro mínimo:
 %----------
 \begin{equation}
 e_{i}^{\mathrm{svm}} = e_{i}^{'} - e_{\mathrm{min}}^{'}
@@ -1334,14 +1370,21 @@ e_{\mathrm{max}}^{'} = \max\{e_{i}^{'}\}_{i=1}^{p}
 $ 
 é o erro máximo, independente de classe.
 
-Recomenda-se aplicar o SVM-EDR de forma independente, para cada classe. A causa disso é que vetores de treinamento pertencentes a classes diferentes podem ter um erro considerável entre si, podendo ocorrer um favorecimento da classe com erro maior se a EDR não for aplicada por classe. 
+Recomenda-se aplicar o SVM-EDR de forma independente, para cada classe. A causa disso é que 
+vetores de treinamento pertencentes a classes diferentes podem ter um erro considerável entre si, 
+podendo ocorrer um favorecimento da classe com erro maior se a EDR não for aplicada por classe. 
 %---------------------------------------------------------
 \subsection{Entendendo e estimando $n_E$}
 \label{SEC-ESTIMATING-NE-PT}
 %---------------------------------------------------------
-O papel de $n_E$ é dividir os erros em $n_E$ grupos diferentes de acordo com seus valores. Na fase 2 do EDR cada grupo será selecionado com uma freqüência que é dependente destes valores. Na Figura \ref{FIG-EDR-GROUPS-PT} é mostrado um exemplo com $n_E$ igual a 5. Os erros estão ordenados, começando de $e_t(1)$ (erro mínimo) e indo até $e_t(p)$ (erro máximo).
+O papel de $n_E$ é dividir os erros em $n_E$ grupos diferentes de acordo com seus valores. 
+Na fase 2 do EDR cada grupo será selecionado com uma freqüência que é dependente destes valores. 
+Na Figura \ref{FIG-EDR-GROUPS-PT} é mostrado um exemplo com $n_E$ igual a 5. Os erros estão ordenados, 
+começando de $e_t(1)$ (erro mínimo) e indo até $e_t(p)$ (erro máximo).
 
-Apesar de a fase 1 da EDR ser necessária para determinar os valores de erro usados na fase 2 e também apresentar cada vetor pelo menos uma vez, quando se leva em consideração somente o número de vetores apresentados na iteração $t$, a fase 1 pode ser considerada como parte da fase 2, com $j=0$.
+Apesar de a fase 1 da EDR ser necessária para determinar os valores de erro usados na fase 2 e 
+também apresentar cada vetor pelo menos uma vez, quando se leva em consideração somente o número 
+de vetores apresentados na iteração $t$, a fase 1 pode ser considerada como parte da fase 2, com $j=0$.
 %---------------------------------------------
 \begin{figure}
 \centering
@@ -1394,7 +1437,9 @@ $e_t(1)\leftarrow$ $\rightarrow e_t(p)$ & \\
 \caption{\label{FIG-EDR-GROUPS-PT}Grupos gerados pela EDR, para $n_E = 5$.}
 \end{figure}
 %---------------------------------------------
-Um efeito de $n_E$ é mudar a quantidade de vetores apresentados em cada iteração, dado por $Z_t$. Este número poderia ser precisamente estimado se a distribuição dos erros $\mathcal{E}_t$ fosse conhecida mas, uma vez que a superfície de separação está sendo otimizada, a distribuição dos erros muda a cada iteração. 
+Um efeito de $n_E$ é mudar a quantidade de vetores apresentados em cada iteração, dado por $Z_t$. 
+Este número poderia ser precisamente estimado se a distribuição dos erros $\mathcal{E}_t$ fosse 
+conhecida mas, uma vez que a superfície de separação está sendo otimizada, a distribuição dos erros muda a cada iteração. 
 
 De uma forma geral, indicando-se $\pdf(e)$ como a distribuição dos erros, $Z_t$ pode ser calculado da seguinte forma:
 % -------
@@ -1410,12 +1455,16 @@ Z_t = \int\limits_{0}^{n_E}
 %-----------------------------------------------------------
 \subsection{SVM-EDR como um algoritmo de Boosting}
 %-----------------------------------------------------------
-O algoritmo de Boosting SVM-EDR realiza a re-amostragem de dados baseada em erros, como acontece em outros algoritmos de Boosting, apesar de terem implementações diferentes para cada caso.
+O algoritmo de Boosting SVM-EDR realiza a re-amostragem de dados baseada em erros, como acontece 
+em outros algoritmos de Boosting, apesar de terem implementações diferentes para cada caso.
 Duas grandes diferenças podem ser citadas:
 %
 \begin{itemize}
-\item Nos algoritmos de Boosting a seleção de padrões segue uma distribuição de probabilidade ao passo que na EDR é usado um escalonamento determinístico baseado nos erros.
-\item A decisão do Boosting usa uma hipótese final $H(\mathbf{x})$ representada como um conjunto de várias hipóteses fracas ($h_t$) ponderadas por $a_t$. Para SVM-EDR, este tipo de ponderação não é necessário: a mesma hipótese é refinada durante todo o treinamento, dependendo da evolução dos multiplicadores de Lagrange.
+\item Nos algoritmos de Boosting a seleção de padrões segue uma distribuição de probabilidade 
+ao passo que na EDR é usado um escalonamento determinístico baseado nos erros.
+\item A decisão do Boosting usa uma hipótese final $H(\mathbf{x})$ representada como um conjunto 
+de várias hipóteses fracas ($h_t$) ponderadas por $a_t$. Para SVM-EDR, este tipo de ponderação não 
+é necessário: a mesma hipótese é refinada durante todo o treinamento, dependendo da evolução dos multiplicadores de Lagrange.
 \end{itemize}
 %----
 % ------------------
@@ -1459,9 +1508,14 @@ Duas grandes diferenças podem ser citadas:
 \end{algorithmic}
 \end{algorithm}
 % ------------------
-Com algumas modificações, o SVM-EDR pode ser apresentado numa forma similar ao tradicional algoritmo AdaBoost \cite{FRESCHAP97}, como representado no Algoritmo \ref{EDR-BOOSTING-PT}. 
+Com algumas modificações, o SVM-EDR pode ser apresentado numa forma similar ao tradicional 
+algoritmo AdaBoost \cite{FRESCHAP97}, como representado no Algoritmo \ref{EDR-BOOSTING-PT}. 
 
-As variáveis $a_t$ são, na realidade, os multiplicadores de Lagrange na iteração $t$. Foi necessário introduzir o índice $i$ uma vez que existem vários multiplicadores de Lagrande e não somente um. Eles também variam inversamente em relação aos erros, como no algoritmo AdaBoost. Além disso, a distribuição $D_t$ não leva em consideração os valores anteriores, ($D_{t-1}$), apesar de possuir uma distribuição convergente, como provado a seguir:
+As variáveis $a_t$ são, na realidade, os multiplicadores de Lagrange na iteração $t$. 
+Foi necessário introduzir o índice $i$ uma vez que existem vários multiplicadores de Lagrande e 
+não somente um. Eles também variam inversamente em relação aos erros, como no algoritmo AdaBoost. 
+Além disso, a distribuição $D_t$ não leva em consideração os valores anteriores, ($D_{t-1}$), 
+apesar de possuir uma distribuição convergente, como provado a seguir:
 %-----
 \begin{thm}
 \label{THEO-EDR-1-PT}
@@ -1484,7 +1538,8 @@ $$
 \begin{proof}
 Considere $\mathcal{E}_t=\{e_t(i)\}_{i=1}^p$ um conjunto ordenado, na iteração $t$, de tal forma que $e_t(1)\leq e_t(2)\leq\cdots\leq e_t(p)$.
 Cada elemento $e_t(i)$ está relacionado com um único padrão de treinamento, representando o seu erro.
-Sem perda de generalização, considere ainda uma função de comparação linear sendo aplicada aos erros (Equação \ref{EQ-SVMEDR-COMPAR-PT}) de tal forma que o conjunto $\mathcal{E}_t^{E}$  (conjunto EDR) é definido como:
+Sem perda de generalização, considere ainda uma função de comparação linear sendo aplicada aos erros 
+(Equação \ref{EQ-SVMEDR-COMPAR-PT}) de tal forma que o conjunto $\mathcal{E}_t^{E}$  (conjunto EDR) é definido como:
  % ----
 \begin{equation}
 \mathcal{E}_t^{E} = \left\{ e_t(i) \;|\; 
@@ -1495,7 +1550,9 @@ Sem perda de generalização, considere ainda uma função de comparação linear send
 O número de vezes que o conjunto é percorrido é dado por $n_E$ e $p_t^E$ é definido como o tamanho do conjunto $\mathcal{E}_t^E$ na iteração $t$ e $p$ é o número de padrões.
 Note que $\mathcal{E}_t^E$ pode ter elementos repetidos.
 
-Cada padrão é selecionado pelo menos uma vez (fase 1 da EDR) e as outras seleções posteriores (fase 2 da EDR) irão depender do seu erro de saída. Suponha que o número de apresentações na iteração $t$ (fase 2 da EDR) para o padrão $i$ é expresso por $d_t(i)$. A distribuição $D_t(i)$ é dada por:
+Cada padrão é selecionado pelo menos uma vez (fase 1 da EDR) e as outras seleções posteriores (fase 2 da EDR) 
+irão depender do seu erro de saída. Suponha que o número de apresentações na iteração $t$ (fase 2 da EDR) 
+para o padrão $i$ é expresso por $d_t(i)$. A distribuição $D_t(i)$ é dada por:
 \begin{equation}
 D_{t}(i) = \frac{1+d_t(i)}{Z_t} 
 \end{equation}
@@ -1506,7 +1563,8 @@ Z_t=p + p_t^E \approx
 \int\limits_{e(j)}^{e_t(p)}
 g_t(e)dedj.
 $$
-Quando o hiperplano ótimo é encontrado (unicidade e mínimo garantido, como descrito em \cite{VAPNIK9801}, Teoremas 10.1 e 10.2), o conjunto $\mathcal{E}_t$ se torna fixo uma vez que a ordem e o valor dos seus elementos ($e_t(i)$) não muda mais.
+Quando o hiperplano ótimo é encontrado (unicidade e mínimo garantido, como descrito em \cite{VAPNIK9801}, 
+Teoremas 10.1 e 10.2), o conjunto $\mathcal{E}_t$ se torna fixo uma vez que a ordem e o valor dos seus elementos ($e_t(i)$) não muda mais.
 Nesta situação, $d_t(i)$, $g_t(e)$ e $Z_t$ se tornam fixo e a distribuição $D_t(i)$
 converge. Este estado é indicado sem o índice $t$, como visto na proposição
 do teorema.

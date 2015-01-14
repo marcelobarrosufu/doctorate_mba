@@ -64,9 +64,10 @@ incorreta.
 %---
 \begin{figure}[tb]
 \centering
-\psfrag{(a)}{(a)}
-\psfrag{(b)}{(b)}
-\includegraphics[scale=.4]{figs/hiperotimo.eps}\\
+%\psfrag{(a)}{(a)}
+%\psfrag{(b)}{(b)}
+%\includegraphics[scale=.4]{figs/hiperotimo.eps}\\
+\includegraphics[scale=.775]{figs/hiperotimo2.eps}\\
 \caption[SVMs e a margem ótima]
 {(a) Uma possível superfício de separação e (b) o hiper-plano 
 	com máxima margem de separação.}
@@ -339,27 +340,27 @@ sujeito a:
 %---
 \begin{figure}[tb]
 \centering
-\psfrag{in}{ \small \shortstack{Dados do espaço\\de entrada}}
-\psfrag{out}{\small \shortstack{Dados do espaço\\de saída}}
-\psfrag{fs}{ \small \shortstack{Espaço de\\características}}
-\psfrag{xg}{$\mathbf X$}
-\psfrag{kg}{$\mathbf K$}
-\psfrag{ys}{$\mathbf{\hat y}$}
-\psfrag{fx}{$\gbf{\varphi}(\mathbf X)$}
-\psfrag{t1}{$\gbf{\varphi}(\cdot)$}
-\psfrag{t2}{$\mathbf w^T\gbf{\varphi}(\mathbf X)$}
-\psfrag{t3}{$\gbf{\alpha}^T\mathbf{Ky}$}
-\psfrag{xgd}{
-\begin{tabular}{lcl}
-$\mathbf X$ & = & $[\mathbf x_1, \; \mathbf x_2,\; \cdots, \; \mathbf x_p]^T$ \\
-$\mathbf K$ & = & $\{k(\mathbf x_i,\mathbf x_j)\}_{i,j=1}^p$ \\
-$\mathbf w$ & = & $[w_1, \; w_2,\; \cdots, \; w_p]^T$ \\
-$\mathbf y$ & = & $[y_1, \; y_2,\; \cdots, \; y_p]^T$ \\
-$\mathbf{\hat y}$ &  = & $[\hat y_1, \; \hat y_2,\; \cdots, \; \hat y_p]^T$ \\
-$\gbf{\alpha}$ & = & $[\alpha_1, \; \alpha_2,\; \cdots, \; \alpha_p]^T$
-\end{tabular}
-}
-\includegraphics[scale=.4]{figs/implicitmapping.eps}\\
+%\psfrag{in}{ \small \shortstack{Input data \\space}}
+%\psfrag{out}{\small \shortstack{Output data \\space}}
+%\psfrag{fs}{ \small \shortstack{Feature \\space}}
+%\psfrag{xg}{$\mathbf X$}
+%\psfrag{kg}{$\mathbf K$}
+%\psfrag{ys}{$\mathbf{\hat y}$}
+%\psfrag{fx}{$\gbf{\varphi}(\mathbf X)$}
+%\psfrag{t1}{$\gbf{\varphi}(\cdot)$}
+%\psfrag{t2}{$\mathbf w^T\gbf{\varphi}(\mathbf X)$}
+%\psfrag{t3}{$\gbf{\alpha}^T\mathbf{Ky}$}
+%\psfrag{xgd}{
+%\begin{tabular}{lcl}
+%$\mathbf X$ & = & $[\mathbf x_1, \; \mathbf x_2,\; \cdots, \; \mathbf x_p]^T$ \\
+%$\mathbf K$ & = & $\{k(\mathbf x_i,\mathbf x_j)\}_{i,j=1}^p$ \\
+%$\mathbf w$ & = & $[w_1, \; w_2,\; \cdots, \; w_p]^T$ \\
+%$\mathbf y$ & = & $[y_1, \; y_2,\; \cdots, \; y_p]^T$ \\
+%$\mathbf{\hat y}$ &  = & $[\hat y_1, \; \hat y_2,\; \cdots, \; \hat y_p]^T$ \\
+%$\gbf{\alpha}$ & = & $[\alpha_1, \; \alpha_2,\; \cdots, \; \alpha_p]^T$
+%\end{tabular}
+%}
+\includegraphics[scale=.7]{figs/implicitmapping2.eps}\\
 \caption[SVMs e o mapeamento implícito]
 {Mapeamento realizado pela função $\gbf{\varphi}(\cdot)$ 
 e  mapeamento implícito executado pelas funções de kernel.}
@@ -492,7 +493,7 @@ a taxa de acerto no conjunto de teste foi, em média, 95.96\%.
 %---
 \begin{figure}[htb]
 \centering
-\includegraphics[scale=.5]{figs/exemplo_xadrez.ps}\\
+\includegraphics[scale=.775]{figs/exemplo_xadrez.ps}\\
 \caption{Conjunto de trainamento para o exemplo do tabuleiro.}
 \label{FIG-EXE-PT}
 \end{figure}
@@ -500,7 +501,7 @@ a taxa de acerto no conjunto de teste foi, em média, 95.96\%.
 %---
 \begin{figure}[bth]
 \centering
-\includegraphics[scale=.5]{figs/decisao_exemplo_xadrez.ps}\\
+\includegraphics[scale=.775]{figs/decisao_exemplo_xadrez.ps}\\
 \caption{Bordas de decisão no espaço de entrada para o exemplo do tabuleiro.}
 \label{FIG-EXE-DEC-PT}
 \end{figure}

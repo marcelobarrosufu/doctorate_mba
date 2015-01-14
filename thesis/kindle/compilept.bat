@@ -47,7 +47,7 @@ rem depois usar o kindlegen para converter
 
 pause
 
-C:\Users\marcelo\dados\Dropbox\theredpill\kindle\kindlegen.exe introsvmpt.epub -o introsvmpt.mobi
+rem C:\Users\marcelo\dados\Dropbox\theredpill\kindle\kindlegen.exe introsvmpt.epub -o introsvmpt.mobi
 
 del /q /s *.html
 del /q /s intro*.png 
